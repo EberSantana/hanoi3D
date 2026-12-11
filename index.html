@@ -10,6 +10,7 @@
 <style>
 :root{color-scheme:dark;--bg:#0b3a2c;--bg2:#072a20;--card:#0f4a38;--card2:#135943;--line:rgba(255,255,255,.12);--ink:#f1f7f3;--mut:#a7c8b8;--acc:#ff5a45;--ok:#7be08a;--hint:#ffe066;--r:16px}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Sora,Inter,sans-serif;line-height:1.08;margin:0}
 button,input,select{font:inherit;color:inherit}
@@ -39,14 +40,14 @@ nav a.on{background:var(--card2);color:var(--ink)}
 </style>
 <header>
  <div class="hbar">
-  <a class="logo" href="#jogar">
+  <a class="logo" href="#treino">
    <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="33" width="34" height="4" rx="2" fill="#c98a4b"/><rect x="19" y="6" width="2" height="28" fill="#dfe4ea"/><rect x="8" y="27" width="24" height="6" rx="3" fill="#ff5a45"/><rect x="11" y="21" width="18" height="6" rx="3" fill="#ffb03a"/><rect x="14" y="15" width="12" height="6" rx="3" fill="#7be08a"/></svg>
    <span><b>Hanói 3D</b><small id="campNome">Campeonato de Torre de Hanói 2027</small></span>
   </a>
   <nav aria-label="Seções">
-   <a href="#jogar" data-v="jogar">Jogar</a><a href="#ranking" data-v="ranking">Ranking</a><a href="#telao" data-v="telao">Telão</a><a href="#regras" data-v="regras">Regras</a>
+   <a href="#treino" data-v="treino">Treino</a><a href="#campeonato" data-v="campeonato">Campeonato</a><a href="#ranking" data-v="ranking">Ranking</a><a href="#telao" data-v="telao">Telão</a><a href="#regras" data-v="regras">Regras</a><a href="#professor" data-v="professor">Professor</a>
   </nav>
-  <div class="who"><span id="whoNome">Não identificado</span><i class="tag" id="whoTag">Treino</i><button id="btnId" type="button">Identificar</button></div>
+  <div class="who"><span id="whoNome">Modo Treino</span><i class="tag" id="whoTag">Treino</i><button id="btnSair" type="button" hidden>Sair</button></div>
  </div>
 </header>
 
@@ -78,9 +79,44 @@ main{max-width:1280px;margin:auto;padding:16px}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .acts button{flex:1 1 120px}
 #bDemo.on{background:var(--acc)}
+.modo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.seg{display:inline-flex;background:var(--bg2);border-radius:14px;padding:4px;gap:4px}
+.seg a{color:var(--mut);text-decoration:none;font-weight:700;padding:10px 18px;border-radius:10px;min-height:44px;display:inline-flex;align-items:center}
+.seg a.on{background:var(--ok);color:#06331f}
+.modo p{margin:0;color:var(--mut);font-size:14.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.idbox{max-width:620px;margin:0 auto 16px;display:grid;gap:14px}
+.idbox h2{font-size:clamp(24px,3vw,32px)}
+.step{display:grid;gap:6px}
+.step label{font-weight:700;font-size:15px;display:flex;gap:10px;align-items:center}
+.step label i{font-style:normal;flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--ok);color:#06331f;font:800 14px Sora}
+.step.off label i{background:var(--card2);color:var(--mut)}
+.step select,.step input,.fld{min-height:48px;font-size:16px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:0 12px;color:var(--ink);width:100%}
+.step input{text-transform:uppercase;letter-spacing:.2em;font-weight:700}
+.step select:disabled,.step input:disabled{opacity:.5}
+.err{color:#ffb4a8;font-weight:600;margin:0;min-height:1.4em}
+.okmsg{color:var(--ok);font-weight:600;margin:0}
+.pri{background:var(--ok);color:#06331f}
+.ghost{background:transparent;border:1px solid var(--line)}
+.aviso{background:var(--card);border-left:4px solid var(--hint);border-radius:12px;padding:14px 16px;margin:0 0 14px}
 </style>
 <main>
 <section class="view" id="v-jogar">
+ <div class="modo">
+  <div class="seg" role="tablist" aria-label="Modalidade"><a href="#treino" data-m="treino" role="tab">Treino</a><a href="#campeonato" data-m="campeonato" role="tab">Campeonato</a></div>
+  <p id="modoTxt">Treino livre: nada é enviado ao ranking.</p>
+ </div>
+ <div class="aviso" id="semServidor" hidden>O campeonato oficial e a área do professor funcionam no site <a href="https://ebersantana.github.io/hanoi3D/#campeonato" style="color:var(--ok)">ebersantana.github.io/hanoi3D</a>. Aqui você pode treinar à vontade.</div>
+ <form class="card idbox" id="idPanel" hidden novalidate>
+  <h2>Entrar no campeonato</h2>
+  <p class="note" style="margin:0">Escolha sua turma, depois o seu nome e digite o código da turma informado pelo professor.</p>
+  <div class="step" id="st1"><label for="selTurma"><i>1</i>Turma / Matrícula</label><select id="selTurma" required><option value="">Carregando turmas…</option></select></div>
+  <div class="step off" id="st2"><label for="selAluno"><i>2</i>Nome completo</label><select id="selAluno" required disabled><option value="">Escolha a turma primeiro</option></select></div>
+  <div class="step off" id="st3"><label for="iCodigo"><i>3</i>Código do campeonato</label><input id="iCodigo" required disabled maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="código da turma"></div>
+  <p class="err" id="idErr" role="alert"></p>
+  <button class="pri" type="submit" id="bEntrar" disabled>Entrar no campeonato</button>
+ </form>
+ <div id="gameArea">
  <div class="phases" id="phases"></div>
  <div class="play">
   <div>
@@ -133,11 +169,12 @@ main{max-width:1280px;margin:auto;padding:16px}
     <div class="kpi"><small>Dicas usadas</small><b id="kDica">0</b></div>
     <div class="kpi"><small>Desfazer</small><b id="kUndo">0</b></div>
     <div class="kpi"><small>Reinícios</small><b id="kRein">0</b></div>
-    <div class="kpi"><small>Recorde pessoal</small><b id="kBest">—</b></div>
+    <div class="kpi"><small id="kBestL">Recorde pessoal</small><b id="kBest">—</b></div>
    </div>
    <div><h3 style="margin-bottom:8px">Registro da partida</h3><ol id="log"></ol></div>
    <p class="note">Atalhos: 1/2/3 (ou A/B/C) escolhem o pino · Esc cancela · Z desfaz · H dica · R reinicia. Arraste a cena para girar a câmera.</p>
   </aside>
+ </div>
  </div>
 </section>
 
@@ -234,12 +271,76 @@ td.vazio{text-align:center;color:var(--mut);padding:28px}
     <li>Fase de 3 discos vale até 1.000 pontos; a de 8 discos, até 6.000.</li>
     <li>Rodadas com demonstração não pontuam.</li></ul>
   </article>
-  <article><h3>Participação oficial</h3><ul>
-   <li>Clique em Identificar e informe nome, turma e o código do campeonato dado pelo professor.</li>
-   <li>Com o código certo, sua melhor marca de cada fase vai para o ranking e para o Telão.</li>
-   <li>Sem código, você joga em modo Treino e o recorde fica só neste navegador.</li>
-   <li>O total é a soma das melhores marcas das seis fases.</li></ul>
+  <article><h3>Treino e Campeonato</h3><ul>
+   <li><b>Treino:</b> jogo livre, com demonstração; o recorde fica só neste navegador.</li>
+   <li><b>Campeonato:</b> escolha 1) a turma, 2) o seu nome e 3) digite o código da turma dado pelo professor.</li>
+   <li>No Campeonato a demonstração fica desligada e cada fase concluída é conferida pelo servidor, movimento a movimento.</li>
+   <li>Vale a melhor marca de cada fase; o total soma as seis fases. Empate: vence o menor tempo somado.</li></ul>
   </article>
+ </div>
+</section>
+
+<style>
+#v-professor .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px;align-items:start}
+#v-professor h3{font-size:19px;margin-bottom:10px}
+.form{display:grid;gap:10px}
+.form label{display:grid;gap:4px;font-weight:600;font-size:14.5px}
+textarea.fld{min-height:170px;padding:10px 12px;font:15px/1.45 Inter,sans-serif;resize:vertical}
+.chk{display:flex!important;flex-direction:row;gap:8px;align-items:center;font-weight:500!important}
+.chk input{width:20px;height:20px}
+.turmas{display:grid;gap:12px}
+.tc{background:var(--bg2);border-radius:14px;padding:14px 16px;display:grid;gap:10px}
+.tc-h{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center}
+.tc-h b{font:800 19px Sora}
+.cod{font:800 26px Sora;letter-spacing:.18em;color:var(--hint);background:var(--card);border-radius:10px;padding:4px 12px}
+.tc .acts2{display:flex;flex-wrap:wrap;gap:8px}
+.tc .acts2 button{min-height:40px;padding:0 12px;font-size:14px}
+.tc details summary{cursor:pointer;font-weight:600;color:var(--mut);min-height:32px}
+.al{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px;max-height:300px;overflow:auto}
+.al li{display:flex;justify-content:space-between;gap:8px;align-items:center;background:var(--card);border-radius:8px;padding:4px 4px 4px 10px;font-size:14.5px}
+.al li button{min-height:36px;padding:0 10px;font-size:13px;background:transparent;color:#ffb4a8}
+.prev{font-size:14px;color:var(--mut);margin:0}
+.danger{background:#5a1f1a;color:#ffd6cf}
+</style>
+<section class="view" id="v-professor">
+ <div class="top"><div><h2>Configurações do professor</h2><p class="note" id="profSub">Crie turmas, importe a lista de alunos e gere o código de cada turma.</p></div>
+  <button type="button" id="bProfSair" hidden>Sair da área do professor</button></div>
+ <form class="card form" id="fLogin" style="max-width:460px">
+  <h3>Acesso restrito</h3>
+  <label>Senha do professor<input class="fld" id="iSenha" type="password" autocomplete="current-password" required></label>
+  <p class="note" style="margin:0">A senha inicial está na aba <b>Config</b> da planilha (linha senha_professor).</p>
+  <p class="err" id="loginErr" role="alert"></p>
+  <button class="pri" type="submit">Entrar</button>
+ </form>
+ <div id="profPanel" hidden>
+  <p class="okmsg" id="profMsg" role="status" style="margin-bottom:12px"></p>
+  <div class="grid2">
+   <form class="card form" id="fNovaTurma">
+    <h3>Nova turma</h3>
+    <label>Nome da turma<input class="fld" id="tNome" maxlength="60" placeholder="ex.: 2º Informática Integrado" required></label>
+    <label>Lista de alunos <span class="note" style="font-weight:400">uma pessoa por linha; aceita colar do SUAP ou planilha (Matrícula;Nome)</span>
+     <textarea class="fld" id="tLista" placeholder="2025101234;ANA CLARA SOUZA&#10;2025101235;BRUNO LIMA DOS SANTOS&#10;Carla Dias"></textarea></label>
+    <label>…ou importar arquivo (.csv ou .txt)<input class="fld" id="tArq" type="file" accept=".csv,.txt,text/csv,text/plain" style="padding:10px"></label>
+    <label class="chk"><input type="checkbox" id="tTitulo" checked>Converter NOMES EM MAIÚSCULAS para Nomes Próprios</label>
+    <p class="prev" id="tPrev">Nenhum aluno na lista.</p>
+    <button class="pri" type="submit">Criar turma e gerar código</button>
+   </form>
+   <div class="card form">
+    <h3>Campeonato</h3>
+    <label>Nome do campeonato<input class="fld" id="cNome" maxlength="80"></label>
+    <label class="chk"><input type="checkbox" id="cAberto">Campeonato aberto (aceitando partidas oficiais)</label>
+    <button type="button" class="pri" id="bCfg">Salvar</button>
+    <hr style="border:0;border-top:1px solid var(--line);width:100%">
+    <h3>Ranking</h3>
+    <div class="acts2" style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" id="bCsv">Baixar ranking (CSV)</button><button type="button" id="bCsvCopy">Copiar ranking</button></div>
+    <hr style="border:0;border-top:1px solid var(--line);width:100%">
+    <h3>Trocar senha</h3>
+    <label>Nova senha (mín. 6 caracteres)<input class="fld" id="cSenha" type="password" autocomplete="new-password" minlength="6"></label>
+    <button type="button" id="bSenha">Trocar senha</button>
+   </div>
+  </div>
+  <h3 style="margin:22px 0 10px;font-size:22px">Turmas</h3>
+  <div class="turmas" id="turmasList"></div>
  </div>
 </section>
 </main>
@@ -263,17 +364,9 @@ dialog::backdrop{background:rgba(2,18,13,.7)}
  Hanói 3D · Prof. Eber Santana (@prof.ebersantana) · IFS Campus Tobias Barreto. Inspirado na “Torre de Hanói – Server Edition” do Prof. Me. Vagner Simões Santos (IFPR Campus Assis Chateaubriand).
 </footer>
 
-<dialog id="dId"><form class="dlg" id="fId">
- <h2>Identificação do competidor</h2>
- <p class="note">Com o código do campeonato, suas melhores marcas entram no ranking oficial e no Telão. Sem código, você treina livremente.</p>
- <label>Nome completo *<input id="iNome" required minlength="3" maxlength="60" autocomplete="name"></label>
- <label>Turma / matrícula<input id="iTurma" maxlength="40" placeholder="ex.: 2º Informática"></label>
- <label>Código do campeonato<input id="iCod" maxlength="30" autocomplete="off" placeholder="fornecido pelo professor"></label>
- <p class="note" id="idMsg"></p>
- <div class="row"><button type="button" id="bIdCancel">Cancelar</button><button class="pri" type="submit">Salvar identificação</button></div>
-</form></dialog>
 
-<dialog id="dConf"><div class="dlg"><h2>Confirmar</h2><p class="msg" id="cMsg"></p><div class="row"><button type="button" id="cNo">Cancelar</button><button class="pri" type="button" id="cYes">Confirmar</button></div></div></dialog>
+
+<dialog id="dConf"><div class="dlg"><h2>Confirmar</h2><p class="msg" id="cMsg"></p><input class="fld" id="cInp" maxlength="60" hidden><div class="row"><button type="button" id="cNo">Cancelar</button><button class="pri" type="button" id="cYes">Confirmar</button></div></div></dialog>
 
 <dialog id="dWin"><div class="dlg">
  <h2 id="wTit">Torre concluída!</h2>
@@ -336,14 +429,17 @@ const nf=v=>Number(v||0).toLocaleString('pt-BR');
 const norm=s=>String(s||'').trim().replace(/\s+/g,' ').toLowerCase();
 
 /* ---------- estado ---------- */
-let P=LS.get('h3d-id',{nome:'',turma:'',codigo:'',validado:false});
+let P=LS.get('h3d-comp',null);if(P&&!(P.turma&&P.aluno&&P.codigo))P=null;
+let MODO=LS.get('h3d-modo','treino')==='campeonato'?'campeonato':'treino';
 let BEST=LS.get('h3d-best',{});
 let somOn=LS.get('h3d-som',true);
 let cid=LS.get('h3d-cid','');if(!cid){cid=Math.random().toString(36).slice(2)+Date.now().toString(36);LS.set('h3d-cid',cid)}
 const fase0=LS.get('h3d-fase',3);
 const S={n:FASES.includes(fase0)?fase0:3,pegs:[[],[],[]],sel:-1,moves:0,hist:[],log:[],err:0,dic:0,und:0,rein:0,t0:0,tAcc:0,running:false,done:false,demo:false,busy:0};
 let SPD=1;const Q=[];const enq=f=>{if(Q.length<12)Q.push(f)};
-let backend='local',db=null,me=null,cfg=null,rows=null;
+const TESTE=/[?&]teste\b/.test(location.search);
+const GAS=(TESTE&&LS.get('h3d-gas-teste',''))||GAS_URL;
+let backend=(!window.claude&&GAS)?'gas':'local',rows=null;
 
 /* ---------- som ---------- */
 let AC=null;
@@ -351,7 +447,7 @@ function beep(f,d=.12,type='sine',v=.12){if(!somOn)return;try{AC=AC||new (window
 const sfx={up:()=>beep(520,.08),down:()=>beep(330,.1,'triangle'),err:()=>beep(140,.25,'sawtooth',.1),hint:()=>beep(880,.15),win:()=>[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.22,'triangle'),i*130))};
 
 /* ---------- 3D ---------- */
-const stage=$('#stage');
+const stage=$('#stage'),vJogar=$('#v-jogar'),gArea=$('#gameArea');
 const hasGL=!!window.THREE;let gl=false;
 let renderer,scene,camera,discs=[],pads=[],hits=[],baseTop=.25,H=.42,PX=[-4.4,0,4.4],PEGH=4.3,LIFT=0;
 const cam={th:0,ph:.17,d:21,ty:2.1};
@@ -445,6 +541,7 @@ let hover=-1,confetti=[];
 function loop(now){
  requestAnimationFrame(loop);
  const dt=Math.min(.05,(now-(loop.l||now))/1000);loop.l=now;
+ if(document.hidden||!vJogar.classList.contains('on')||gArea.hidden){if(S.busy||tweens.length)tickTweens(dt);return}
  tickTweens(dt);
  if(S.sel>=0&&!S.busy){const m=discs[S.pegs[S.sel].at(-1)];if(m&&!tweens.some(w=>w.m===m))m.position.y=LIFT+Math.sin(now/260)*.08}
  if(shake){shake.t+=dt;shake.m.position.x=shake.x+Math.sin(shake.t*60)*.12*Math.max(0,1-shake.t/.35);if(shake.t>.35){shake.m.position.x=shake.x;shake=null}}
@@ -497,6 +594,7 @@ async function pedirFase(n){
  setFase(n);
 }
 function clickPeg(p){
+ if($('#gameArea').hidden)return;
  if(S.demo){banner('Demonstração em andamento. Clique em “Parar demonstração” para jogar.');return}
  if(S.done){banner('Fase concluída! Clique em Reiniciar ou escolha outra fase.');return}
  if(S.busy||Q.length&&!clickPeg.fromQ){enq(()=>{clickPeg.fromQ=1;try{clickPeg(p)}finally{clickPeg.fromQ=0}});return}
@@ -551,6 +649,7 @@ function undo(){
 }
 let demoT=null;
 function startDemo(){
+ if(MODO==='campeonato')return;
  newRound(false);S.demo=true;S.won=false;$('#bDemo').textContent='Parar demonstração';$('#bDemo').classList.add('on');
  log('Demonstração iniciada: esta rodada não pontua.','di');banner('Demonstração automática da solução ótima');
  const sp=S.n<=4?8:S.n<=6?14:24;
@@ -566,8 +665,8 @@ function win(){
  $('#hTempo').textContent=fmt(S.tAcc);
  sfx.win();burst();
  const res={n:S.n,pts:Engine.pts(S.n,S.moves,S.tAcc,S.err,S.dic,S.und),mov:S.moves,tempo:+S.tAcc.toFixed(1),err:S.err,dic:S.dic,und:S.und,rein:S.rein,data:Date.now(),log:S.log.join(',')};
- const prev=BEST[S.n],rec=!prev||res.pts>prev.pts;
- if(rec){const{log:_,...b}=res;BEST[S.n]=b;LS.set('h3d-best',BEST)}
+ const prev=bestDe(S.n),rec=!prev||res.pts>prev.pts;
+ if(MODO==='treino'&&rec){const{log:_,...b}=res;BEST[S.n]=b;LS.set('h3d-best',BEST)}
  log(`Torre concluída: ${res.mov} movimentos em ${fmt(res.tempo)} · ${res.pts} pontos.`,'ok');
  showWin(res,rec);renderPhases();updUI();
  $('#wMsg').textContent='Registrando…';
@@ -587,7 +686,7 @@ function showWin(r,rec){
 function openDlg(s){const d=$(s);try{if(!d.open)d.showModal()}catch(e){d.setAttribute('open','')}}
 function closeDlg(s){const d=$(s);try{d.close()}catch(e){d.removeAttribute('open')}}
 let askRes=null;
-function ask(msg){return new Promise(r=>{askRes=r;$('#cMsg').textContent=msg;openDlg('#dConf');setTimeout(()=>$('#cNo').focus(),30)})}
+function ask(msg){return new Promise(r=>{askRes=r;$('#cInp').hidden=true;$('#cMsg').textContent=msg;openDlg('#dConf');setTimeout(()=>$('#cNo').focus(),30)})}
 $('#cYes').onclick=()=>{closeDlg('#dConf');askRes&&askRes(true);askRes=null};
 $('#cNo').onclick=()=>{closeDlg('#dConf');askRes&&askRes(false);askRes=null};
 $('#dConf').addEventListener('cancel',()=>{askRes&&askRes(false);askRes=null});
@@ -598,14 +697,14 @@ function updUI(){
  $('#hMov').textContent=`${S.moves} / ${min}`;$('#kMin').textContent=min;$('#kErr').textContent=S.err;$('#kDica').textContent=S.dic;$('#kUndo').textContent=S.und;$('#kRein').textContent=S.rein;
  $('#kEf').textContent=Math.round(ef*100)+'%';$('#mEf').style.width=ef*100+'%';$('#mEf').style.background=ef>.8?'var(--ok)':ef>.5?'var(--hint)':'var(--acc)';
  $('#kPts').textContent=S.demo?'—':nf(Engine.pts(S.n,Math.max(S.moves,min),elapsed(),S.err,S.dic,S.und));
- $('#kBest').textContent=BEST[S.n]?nf(BEST[S.n].pts):'—';
+ {const b=bestDe(S.n);$('#kBest').textContent=b?nf(b.pts):'—';$('#kBestL').textContent=MODO==='campeonato'?'Recorde oficial':'Recorde pessoal'}
  $$('#pegbtns button').forEach((b,i)=>{b.classList.toggle('sel',i===S.sel);b.classList.toggle('ok',S.sel>=0&&i!==S.sel&&Engine.valid(S.pegs,S.sel,i));b.setAttribute('aria-pressed',i===S.sel)});
  $('#bUndo').disabled=S.done||S.demo||!S.hist.length;$('#bDica').disabled=S.done||S.demo;
 }
 setInterval(()=>{if(S.running){$('#hTempo').textContent=fmt(elapsed());updUI()}},100);
 const NOMES={3:'Aquecimento',4:'Iniciante',5:'Intermediário',6:'Avançado',7:'Expert',8:'Mestre de Hanói'};
 function renderPhases(){
- $('#phases').innerHTML=FASES.map(n=>`<button type="button" class="ph${n===S.n?' on':''}" data-n="${n}" aria-pressed="${n===S.n}"><b>${n} discos</b><small>${NOMES[n]} · mín ${minOf(n)}</small><span class="best">${BEST[n]?'Recorde '+nf(BEST[n].pts)+' pts':'<span class="nj">Não jogado</span>'}</span></button>`).join('');
+ $('#phases').innerHTML=FASES.map(n=>`<button type="button" class="ph${n===S.n?' on':''}" data-n="${n}" aria-pressed="${n===S.n}"><b>${n} discos</b><small>${NOMES[n]} · mín ${minOf(n)}</small><span class="best">${bestDe(n)?'Recorde '+nf(bestDe(n).pts)+' pts':'<span class="nj">Não jogado</span>'}</span></button>`).join('');
 }
 $('#phases').addEventListener('click',e=>{const b=e.target.closest('.ph');if(b)pedirFase(+b.dataset.n)});
 $('#pegbtns').addEventListener('click',e=>{const b=e.target.closest('button');if(b)clickPeg(+b.dataset.p)});
@@ -621,7 +720,7 @@ const somTxt=()=>{$('#bSom').textContent='Som: '+(somOn?'ligado':'desligado');$(
 $('#bSom').onclick=()=>{somOn=!somOn;LS.set('h3d-som',somOn);somTxt()};
 document.addEventListener('keydown',e=>{
  if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
- if(document.querySelector('dialog[open]')||e.target.closest('input,select,textarea')||!$('#v-jogar').classList.contains('on'))return;
+ if(document.querySelector('dialog[open]')||e.target.closest('input,select,textarea')||!$('#v-jogar').classList.contains('on')||$('#gameArea').hidden)return;
  const k=e.key.toLowerCase();
  if(k==='1'||k==='2'||k==='3'||k==='a'||k==='b'||k==='c'){e.preventDefault();clickPeg('123'.includes(k)?+k-1:'abc'.indexOf(k))}
  else if(k==='z'){e.preventDefault();undo()}else if(k==='h'){e.preventDefault();dica()}else if(k==='r'){e.preventDefault();pedirReset()}
@@ -630,48 +729,94 @@ document.addEventListener('keydown',e=>{
 $('#bWinNext').onclick=()=>{closeDlg('#dWin');setFase(Math.min(8,S.n+1))};
 $('#bWinAgain').onclick=()=>{closeDlg('#dWin');newRound(false)};
 $('#bWinRank').onclick=()=>{closeDlg('#dWin');location.hash='ranking'};
+$('#dWin').addEventListener('close',()=>{});
 
-/* ---------- identificação ---------- */
-function oficial(){
- if(!P.nome||!P.codigo)return false;
- if(backend==='db')return !!(me&&cfg&&cfg.codigo&&P.codigo.trim().toUpperCase()===String(cfg.codigo).trim().toUpperCase());
- if(backend==='gas')return !!P.validado;
- return false;
-}
+/* ---------- modalidade e identificação ---------- */
 function updWho(){
- $('#whoNome').textContent=P.nome||'Não identificado';
- const of=oficial();$('#whoTag').textContent=of?'Oficial':'Treino';$('#whoTag').classList.toggle('of',of);
- $('#btnId').textContent=P.nome?'Alterar':'Identificar';
+ const camp=MODO==='campeonato'&&P;
+ $('#whoNome').textContent=camp?P.nome:(MODO==='campeonato'?'Não identificado':'Modo Treino');
+ $('#whoTag').textContent=camp?(P.turmaNome||'Oficial'):(MODO==='campeonato'?'Campeonato':'Treino');
+ $('#whoTag').classList.toggle('of',!!camp);
+ $('#btnSair').hidden=!camp;
 }
-function openId(){$('#iNome').value=P.nome;$('#iTurma').value=P.turma;$('#iCod').value=P.codigo;
- $('#idMsg').textContent=backend==='local'?'Ranking compartilhado indisponível nesta página: você jogará em modo Treino.':'';
- openDlg('#dId');setTimeout(()=>$('#iNome').focus(),30)}
-$('#btnId').onclick=openId;$('#bIdCancel').onclick=()=>closeDlg('#dId');
-$('#fId').addEventListener('submit',async e=>{e.preventDefault();
- const nome=$('#iNome').value.trim().replace(/\s+/g,' ').slice(0,60),turma=$('#iTurma').value.trim().replace(/\s+/g,' ').slice(0,40),codigo=$('#iCod').value.trim().slice(0,30);
- if(nome.length<3){$('#idMsg').textContent='Informe seu nome completo (mínimo de 3 letras).';$('#iNome').focus();return}
- const btn=$('#fId button[type=submit]');btn.disabled=true;
- let validado=false;
- if(codigo&&backend==='gas'){$('#idMsg').textContent='Validando código…';
-  try{const r=await gas({acao:'validar',codigo});validado=!!r.ok;if(!r.ok){$('#idMsg').textContent=r.msg||'Código inválido.'}}
-  catch(_){$('#idMsg').textContent='Sem conexão com o servidor do campeonato. Tente de novo.';btn.disabled=false;return}}
- btn.disabled=false;
- P={nome,turma,codigo,validado};LS.set('h3d-id',P);updWho();
- if(codigo&&!oficial()){log('Código do campeonato não confere: você está em modo Treino.','er');if(backend==='gas')return}
- else if(oficial())log(`Identificado como ${P.nome}: participação oficial ativa.`,'ok');
- else log(`Identificado como ${P.nome}: modo Treino.`,'');
- closeDlg('#dId');renderRank();
+function aplicarModo(){
+ $$('.seg a').forEach(a=>{const on=a.dataset.m===MODO;a.classList.toggle('on',on);a.setAttribute('aria-selected',on)});
+ const camp=MODO==='campeonato';
+ $('#semServidor').hidden=!(camp&&backend==='local');
+ const precisaId=camp&&backend==='gas'&&!P;
+ $('#idPanel').hidden=!precisaId;
+ $('#gameArea').hidden=precisaId||(camp&&backend==='local');
+ $('#bDemo').hidden=camp;
+ $('#modoTxt').textContent=camp?(P?`Valendo! ${P.nome} · ${P.turmaNome}. Cada fase concluída vai para o ranking.`:'Identifique-se para jogar valendo pontos.'):'Treino livre: nada é enviado ao ranking. A demonstração fica disponível.';
+ if(precisaId)carregarTurmas();
+ updWho();renderPhases();updUI();
+ if(!$('#gameArea').hidden)requestAnimationFrame(resize);
+}
+async function trocarModo(m){
+ if(m===MODO)return true;
+ if(S.moves>0&&!S.done&&!S.demo&&!(await ask(`Ir para ${m==='campeonato'?'o Campeonato':'o Treino'}? A partida atual (${S.moves} movimentos) será descartada.`)))return false;
+ if(S.demo)stopDemo(false,true);
+ MODO=m;LS.set('h3d-modo',m);newRound(false);aplicarModo();return true;
+}
+let turmasCarregadas=false;
+async function carregarTurmas(force){
+ if(turmasCarregadas&&!force)return;
+ const sel=$('#selTurma');sel.innerHTML='<option value="">Carregando turmas…</option>';sel.disabled=true;$('#idErr').textContent='';
+ try{
+  const r=await gasGet({acao:'turmas'});
+  if(!r.ok)throw new Error(r.msg);
+  if(r.nome){$('#campNome').textContent=r.nome;$('#tlTitulo').textContent=r.nome}
+  if(r.aberto===false){$('#idErr').textContent='O campeonato está encerrado no momento. Você pode jogar no Treino.'}
+  sel.innerHTML='<option value="">Selecione a sua turma</option>'+r.turmas.map(t=>`<option value="${esc(t.id)}">${esc(t.nome)}</option>`).join('');
+  sel.disabled=!r.turmas.length;if(!r.turmas.length)sel.innerHTML='<option value="">Nenhuma turma cadastrada ainda</option>';
+  turmasCarregadas=true;
+ }catch(err){console.warn('turmas',err);sel.innerHTML='<option value="">Sem conexão — toque para tentar de novo</option>';sel.disabled=false;$('#idErr').textContent='Não foi possível carregar as turmas. Verifique a internet.'}
+ passoId();
+}
+function passoId(){
+ const t=$('#selTurma').value,a=$('#selAluno').value,c=$('#iCodigo').value.trim();
+ $('#st2').classList.toggle('off',!t);$('#selAluno').disabled=!t;
+ $('#st3').classList.toggle('off',!a);$('#iCodigo').disabled=!a;
+ $('#bEntrar').disabled=!(t&&a&&c.length>=4);
+}
+$('#selTurma').addEventListener('focus',()=>{if(!turmasCarregadas)carregarTurmas(true)});
+$('#selTurma').addEventListener('change',async()=>{
+ const id=$('#selTurma').value,sa=$('#selAluno');$('#idErr').textContent='';$('#iCodigo').value='';
+ sa.innerHTML='<option value="">'+(id?'Carregando alunos…':'Escolha a turma primeiro')+'</option>';sa.disabled=true;passoId();
+ if(!id)return;
+ try{const r=await gasGet({acao:'alunos',turma:id});if($('#selTurma').value!==id)return;
+  if(!r.ok)throw new Error(r.msg);
+  sa.innerHTML='<option value="">Selecione o seu nome</option>'+r.alunos.map(a=>`<option value="${esc(a.id)}">${esc(a.nome)}</option>`).join('');
+  if(!r.alunos.length)sa.innerHTML='<option value="">Turma sem alunos cadastrados</option>';
+ }catch(_){sa.innerHTML='<option value="">Erro ao carregar</option>';$('#idErr').textContent='Não foi possível carregar os alunos. Tente de novo.'}
+ passoId();if(!sa.disabled)sa.focus();
 });
+$('#selAluno').addEventListener('change',()=>{$('#idErr').textContent='';passoId();if(!$('#iCodigo').disabled)$('#iCodigo').focus()});
+$('#iCodigo').addEventListener('input',()=>{$('#iCodigo').value=$('#iCodigo').value.toUpperCase().replace(/[^A-Z0-9]/g,'');$('#idErr').textContent='';passoId()});
+$('#idPanel').addEventListener('submit',async e=>{e.preventDefault();
+ const turma=$('#selTurma').value,aluno=$('#selAluno').value,codigo=$('#iCodigo').value.trim().toUpperCase();
+ if(!turma||!aluno||!codigo)return;
+ const b=$('#bEntrar');b.disabled=true;b.textContent='Conferindo…';$('#idErr').textContent='';
+ try{const r=await gas({acao:'validar',turma,aluno,codigo});
+  if(!r.ok){$('#idErr').textContent=r.msg||'Não foi possível entrar.';if(/Código/.test(r.msg||'')){$('#iCodigo').select()}return}
+  P={turma,aluno,codigo,nome:r.nome,turmaNome:r.turma};LS.set('h3d-comp',P);
+  log(`${P.nome} (${P.turmaNome}) entrou no campeonato.`,'ok');newRound(false);aplicarModo();loadRanking();
+ }catch(_){$('#idErr').textContent='Sem conexão com o servidor do campeonato. Tente de novo.'}
+ finally{b.textContent='Entrar no campeonato';passoId()}
+});
+async function sair(){
+ if(S.moves>0&&!S.done&&!(await ask('Sair do campeonato? A partida atual será descartada.')))return;
+ P=null;LS.set('h3d-comp',null);$('#iCodigo').value='';$('#selAluno').value='';newRound(false);aplicarModo();
+}
+$('#btnSair').onclick=sair;
 
 /* ---------- servidor: Google Apps Script ---------- */
-async function gas(body){
- const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),15000);
- try{
-  const r=body?await fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),signal:ctl.signal})
-             :await fetch(GAS_URL+'?acao=ranking&t='+Date.now(),{signal:ctl.signal});
-  if(!r.ok)throw new Error('HTTP '+r.status);return await r.json();
- }finally{clearTimeout(t)}
+async function gasFetch(url,opt){
+ const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),20000);
+ try{const r=await fetch(url,{...opt,signal:ctl.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(t)}
 }
+const gas=body=>gasFetch(GAS,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
+const gasGet=q=>gasFetch(GAS+'?'+new URLSearchParams({...q,t:Date.now()}));
 const FILA='h3d-fila';
 async function flushFila(){
  const f=LS.get(FILA,[]);if(!f.length||backend!=='gas')return;
@@ -680,43 +825,42 @@ async function flushFila(){
 }
 async function loadRanking(){
  if(backend!=='gas')return;
- try{const r=await gas();if(r.ok){rows=r.rows;if(r.nome){$('#campNome').textContent=r.nome;$('#tlTitulo').textContent=r.nome}renderRank();renderTelao()}}catch(_){if(!rows)$('#rkSrc').textContent='Sem conexão com o ranking agora. Tentando de novo…'}
+ try{const r=await gasGet({acao:'ranking'});if(r.ok){rows=r.rows;if(r.nome){$('#campNome').textContent=r.nome;$('#tlTitulo').textContent=r.nome}renderRank();renderTelao();renderPhases();updUI()}}
+ catch(_){if(!rows)$('#rkSrc').textContent='Sem conexão com o ranking agora. Tentando de novo…'}
 }
 
 /* ---------- envio de resultado ---------- */
 async function submit(res){
- const treino=P.nome?'Modo Treino: recorde salvo neste navegador. Informe o código do campeonato para valer no ranking.':'Modo Treino: identifique-se com o código do campeonato para entrar no ranking.';
- if(!oficial())return treino;
- if(backend==='gas'){
-  const body={acao:'registrar',codigo:P.codigo,nome:P.nome,turma:P.turma,cid,n:res.n,log:res.log,tempo:res.tempo,err:res.err,dic:res.dic,rein:res.rein,id:cid+'-'+res.data};
-  try{const r=await gas(body);
-   if(!r.ok){if(r.retry){LS.set(FILA,[...LS.get(FILA,[]),body]);return 'Servidor ocupado: sua marca será reenviada automaticamente.'}return 'Não registrado: '+(r.msg||'erro de validação.')}
-   loadRanking();return r.recorde?`Nova marca oficial registrada: ${nf(r.pts)} pts!`:`Registrado (${nf(r.pts)} pts). Sua melhor marca nesta fase continua ${nf(r.melhor)} pts.`;
-  }catch(_){LS.set(FILA,[...LS.get(FILA,[]),body]);return 'Sem conexão agora: a marca ficou guardada e será reenviada automaticamente.'}
- }
- const ref=db.doc('ranking/'+me);const s=await ref.get();const cur=s.exists?s.data():{};
- const fases={...(cur.fases||{})};const old=fases[res.n];const{log:_,...r}=res;
- if(old&&old.pts>=r.pts){if(cur.nome!==P.nome||cur.turma!==P.turma)await ref.set(docOf(fases));return `Registrado. Sua melhor marca oficial nesta fase continua ${nf(old.pts)} pts.`}
- fases[res.n]=r;await ref.set(docOf(fases));return 'Nova marca oficial registrada no ranking e no Telão!';
+ if(MODO!=='campeonato')return 'Treino: recorde salvo neste navegador. Para valer no ranking, jogue na aba Campeonato.';
+ if(backend!=='gas'||!P)return 'Partida não enviada: entre no campeonato pelo site oficial.';
+ const body={acao:'registrar',turma:P.turma,aluno:P.aluno,codigo:P.codigo,cid,n:res.n,log:res.log,tempo:res.tempo,err:res.err,dic:res.dic,rein:res.rein,id:cid+'-'+res.data};
+ try{const r=await gas(body);
+  if(!r.ok){
+   if(r.retry){LS.set(FILA,[...LS.get(FILA,[]),body]);return 'Servidor ocupado: sua marca será reenviada automaticamente.'}
+   if(/Código|Aluno|Turma/.test(r.msg||'')){P=null;LS.set('h3d-comp',null);setTimeout(aplicarModo,2500);return 'Não registrado: '+r.msg+' Entre de novo com o código atualizado.'}
+   return 'Não registrado: '+(r.msg||'erro de validação.');
+  }
+  loadRanking();
+  return r.recorde?`Nova marca oficial registrada: ${nf(r.pts)} pts!`:`Registrado (${nf(r.pts)} pts). Sua melhor marca nesta fase continua ${nf(r.melhor)} pts.`;
+ }catch(_){LS.set(FILA,[...LS.get(FILA,[]),body]);return 'Sem conexão agora: a marca ficou guardada e será reenviada automaticamente.'}
 }
-function docOf(fases){const total=Object.values(fases).reduce((a,f)=>a+(f.pts||0),0);return{nome:P.nome,turma:P.turma,fases,total,atualizado:Date.now()}}
 
 /* ---------- ranking e telão ---------- */
 const tempoTot=r=>Object.values(r.fases||{}).reduce((a,f)=>a+(+f.tempo||0),0);
 const ordena=a=>a.slice().sort((x,y)=>(y.total||0)-(x.total||0)||tempoTot(x)-tempoTot(y)||String(x.nome).localeCompare(String(y.nome)));
-function dataRows(){
- if(rows)return rows;
- if(!P.nome||!Object.keys(BEST).length)return[];
- return[{id:'local',nome:P.nome,turma:P.turma,fases:BEST,total:Object.values(BEST).reduce((a,f)=>a+f.pts,0)}];
+const dataRows=()=>rows||[];
+const isMe=r=>!!P&&r.id===P.aluno;
+function bestDe(n){
+ if(MODO==='campeonato'){const r=P&&dataRows().find(isMe);return r&&r.fases&&r.fases[n]?r.fases[n]:null}
+ return BEST[n]||null;
 }
-const isMe=r=>r.id==='local'||(me&&r.id===me)||(backend==='gas'&&norm(r.nome)===norm(P.nome)&&norm(r.turma)===norm(P.turma));
 function renderRank(){
  const all=ordena(dataRows());
  const turmas=[...new Set(all.map(r=>r.turma).filter(Boolean))].sort();
  const sel=$('#fTurma'),cv=sel.value;sel.innerHTML='<option value="">Todas as turmas</option>'+turmas.map(t=>`<option${t===cv?' selected':''}>${esc(t)}</option>`).join('');
  const q=norm($('#fBusca').value),tf=sel.value;
  const list=all.map((r,i)=>({...r,pos:i+1})).filter(r=>(!tf||r.turma===tf)&&(!q||norm(r.nome).includes(q)));
- $('#rkSrc').textContent=rows?`Ranking oficial · ${all.length} competidor${all.length===1?'':'es'} · empate desempatado pelo menor tempo somado`:(backend==='local'?'Ranking compartilhado indisponível: mostrando apenas seus recordes deste navegador.':'Carregando ranking…');
+ $('#rkSrc').textContent=rows?`Ranking oficial · ${all.length} competidor${all.length===1?'':'es'} · empate desempatado pelo menor tempo somado`:(backend==='local'?'O ranking oficial fica no site ebersantana.github.io/hanoi3D.':'Carregando ranking…');
  $('#rkBody').innerHTML=list.length?list.map(r=>`<tr class="${isMe(r)?'me':''}"><td class="pos">${r.pos}º</td><td>${esc(r.nome)}</td><td>${esc(r.turma||'—')}</td>${FASES.map(n=>`<td class="n">${r.fases&&r.fases[n]?nf(r.fases[n].pts):'—'}</td>`).join('')}<td class="n tot">${nf(r.total)}</td></tr>`).join(''):`<tr><td colspan="10" class="vazio">Nenhum competidor ainda. Seja o primeiro a concluir uma fase!</td></tr>`;
 }
 $('#fBusca').addEventListener('input',renderRank);$('#fTurma').addEventListener('change',renderRank);
@@ -731,44 +875,133 @@ function renderTelao(){
 }
 $('#bFull').onclick=()=>{const el=$('#v-telao');try{(el.requestFullscreen?el.requestFullscreen():Promise.reject()).catch(()=>{})}catch(_){}};
 
+/* ---------- área do professor ---------- */
+let senhaProf=null;try{senhaProf=sessionStorage.getItem('h3d-prof')}catch(_){}
+let painelDados=null;
+const PART=new Set(['da','de','do','das','dos','e','di','du','del','van','von']);
+function nomeProprio(s){return s.toLowerCase().split(' ').map((w,i)=>i>0&&PART.has(w)?w:w.replace(/^(\p{L})/u,c=>c.toUpperCase()).replace(/-(\p{L})/gu,(m,c)=>'-'+c.toUpperCase())).join(' ')}
+function parseLista(txt,titulo){
+ const out=[],vistos=new Set();
+ String(txt||'').replace(/\r/g,'').split('\n').forEach(linha=>{
+  linha=linha.replace(/^﻿/,'').trim();if(!linha)return;
+  let partes=linha.split(/\t|;/).map(x=>x.replace(/^"|"$/g,'').trim()).filter(Boolean);
+  if(partes.length===1&&linha.includes(','))partes=linha.split(',').map(x=>x.replace(/^"|"$/g,'').trim()).filter(Boolean);
+  if(partes.some(p=>/^nome\b/i.test(p))&&partes.some(p=>/matr/i.test(p)||/^nome$/i.test(p)))return;
+  if(partes.length===1&&/^nome( completo)?$/i.test(partes[0]))return;
+  const mat=partes.find(p=>/^[\d][\d.\-\/]*[\dA-Za-z]?$/.test(p))||'';
+  let nome=partes.find(p=>/\p{L}/u.test(p)&&/\s/.test(p)&&!p.includes('@'))||partes.filter(p=>/\p{L}/u.test(p)&&!p.includes('@')).sort((a,b)=>b.length-a.length)[0]||'';
+  nome=nome.replace(/\s+/g,' ').trim();
+  if(titulo&&(nome===nome.toUpperCase()||nome===nome.toLowerCase()))nome=nomeProprio(nome);
+  const k=norm(nome);if(nome.length<3||vistos.has(k))return;vistos.add(k);
+  out.push({nome,matricula:mat});
+ });
+ return out;
+}
+function prevLista(){const l=parseLista($('#tLista').value,$('#tTitulo').checked);$('#tPrev').textContent=l.length?`${l.length} aluno${l.length>1?'s':''} reconhecido${l.length>1?'s':''}: ${l.slice(0,4).map(a=>a.nome).join(', ')}${l.length>4?'…':''}`:'Nenhum aluno na lista.'}
+$('#tLista').addEventListener('input',prevLista);$('#tTitulo').addEventListener('change',prevLista);
+$('#tArq').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;
+ let txt=await f.text();if(txt.includes('�')){try{txt=new TextDecoder('windows-1252').decode(await f.arrayBuffer())}catch(_){}}
+ $('#tLista').value=txt;prevLista()});
+async function adm(op,extra={}){
+ const r=await gas({acao:'admin',senha:senhaProf,op,...extra});
+ if(r.auth===false){senhaProf=null;try{sessionStorage.removeItem('h3d-prof')}catch(_){}renderProf();}
+ return r;
+}
+function profMsg(t,erro){const m=$('#profMsg');m.textContent=t||'';m.className=erro?'err':'okmsg'}
+function renderProf(){
+ const local=backend==='local';
+ $('#fLogin').hidden=!!senhaProf||local;$('#profPanel').hidden=!senhaProf||local;$('#bProfSair').hidden=!senhaProf;
+ if(local){$('#profSub').textContent='A área do professor funciona no site ebersantana.github.io/hanoi3D.';return}
+ if(!senhaProf||!painelDados)return;
+ const d=painelDados,abertos=new Set($$('.tc details[open]').map(x=>x.closest('.tc').dataset.t));
+ $('#cNome').value=d.config.nome;$('#cAberto').checked=!!d.config.aberto;
+ $('#turmasList').innerHTML=d.turmas.length?d.turmas.map(t=>`<div class="tc" data-t="${esc(t.id)}">
+  <div class="tc-h"><div><b>${esc(t.nome)}</b><div class="note">${t.alunos.length} aluno${t.alunos.length===1?'':'s'}</div></div><span class="cod" title="Código da turma">${esc(t.codigo)}</span></div>
+  <div class="acts2"><button type="button" data-a="copiar">Copiar código</button><button type="button" data-a="novo">Gerar novo código</button><button type="button" data-a="renomear">Renomear</button><button type="button" data-a="excluir" class="danger">Excluir turma</button></div>
+  <details${abertos.has(t.id)?' open':''}><summary>Alunos e importação</summary>
+   <ul class="al">${t.alunos.map(a=>`<li><span>${esc(a.nome)}${a.matricula?` <small class="note">· ${esc(a.matricula)}</small>`:''}</span><button type="button" data-a="remover" data-al="${esc(a.id)}" aria-label="Remover ${esc(a.nome)}">Remover</button></li>`).join('')||'<li>Nenhum aluno.</li>'}</ul>
+   <div class="form" style="margin-top:10px"><textarea class="fld" data-add placeholder="Cole mais alunos (um por linha)" style="min-height:90px"></textarea><button type="button" data-a="add">Adicionar alunos</button></div>
+  </details></div>`).join(''):'<p class="note">Nenhuma turma ainda. Crie a primeira ao lado.</p>';
+}
+$('#fLogin').addEventListener('submit',async e=>{e.preventDefault();
+ const s=$('#iSenha').value;if(!s)return;$('#loginErr').textContent='Entrando…';
+ try{senhaProf=s;const r=await adm('painel');
+  if(!r.ok){senhaProf=null;$('#loginErr').textContent=r.msg||'Não foi possível entrar.';return}
+  try{sessionStorage.setItem('h3d-prof',s)}catch(_){}
+  $('#iSenha').value='';$('#loginErr').textContent='';painelDados=r;renderProf();profMsg('');
+ }catch(_){senhaProf=null;$('#loginErr').textContent='Sem conexão com o servidor.'}
+});
+$('#bProfSair').onclick=()=>{senhaProf=null;painelDados=null;try{sessionStorage.removeItem('h3d-prof')}catch(_){}renderProf()};
+async function admAcao(op,extra,okMsg){
+ profMsg('Salvando…');
+ try{const r=await adm(op,extra);if(!r.ok){profMsg(r.msg||'Não foi possível salvar.',true);return false}
+  painelDados=r;renderProf();profMsg(r.msg||okMsg||'Salvo.');turmasCarregadas=false;return true}
+ catch(_){profMsg('Sem conexão com o servidor.',true);return false}
+}
+$('#fNovaTurma').addEventListener('submit',async e=>{e.preventDefault();
+ const nome=$('#tNome').value.trim(),alunos=parseLista($('#tLista').value,$('#tTitulo').checked);
+ if(nome.length<2){profMsg('Informe o nome da turma.',true);return}
+ if(!alunos.length&&!(await ask('Criar a turma sem alunos? Você poderá adicionar a lista depois.')))return;
+ if(await admAcao('criarTurma',{nome,alunos})){$('#tNome').value='';$('#tLista').value='';$('#tArq').value='';prevLista()}
+});
+$('#bCfg').onclick=()=>admAcao('config',{nome:$('#cNome').value.trim(),aberto:$('#cAberto').checked});
+$('#bSenha').onclick=async()=>{const s=$('#cSenha').value;if(s.length<6){profMsg('A nova senha precisa ter pelo menos 6 caracteres.',true);return}
+ if(await admAcao('config',{novaSenha:s},'Senha alterada.')){senhaProf=s;try{sessionStorage.setItem('h3d-prof',s)}catch(_){}$('#cSenha').value=''}};
+$('#turmasList').addEventListener('click',async e=>{
+ const b=e.target.closest('button[data-a]');if(!b)return;
+ const card=b.closest('.tc'),id=card.dataset.t,t=painelDados.turmas.find(x=>x.id===id),a=b.dataset.a;
+ if(a==='copiar'){try{await navigator.clipboard.writeText(t.codigo);profMsg(`Código ${t.codigo} copiado.`)}catch(_){profMsg(`Código da turma ${t.nome}: ${t.codigo}`)}}
+ if(a==='novo'&&await ask(`Gerar um novo código para ${t.nome}? O código ${t.codigo} deixará de funcionar e os alunos precisarão do novo.`))admAcao('novoCodigo',{turma:id});
+ if(a==='excluir'&&await ask(`Excluir a turma ${t.nome} e seus ${t.alunos.length} alunos? Eles saem do ranking (as partidas ficam guardadas na planilha).`))admAcao('excluirTurma',{turma:id});
+ if(a==='renomear'){const nv=await askTexto(`Novo nome para a turma ${t.nome}:`,t.nome);if(nv&&nv!==t.nome)admAcao('renomearTurma',{turma:id,nome:nv})}
+ if(a==='remover'){const al=t.alunos.find(x=>x.id===b.dataset.al);if(al&&await ask(`Remover ${al.nome} da turma ${t.nome}?`))admAcao('removerAluno',{aluno:al.id})}
+ if(a==='add'){const l=parseLista(card.querySelector('[data-add]').value,true);if(!l.length){profMsg('Cole pelo menos um nome.',true);return}admAcao('addAlunos',{turma:id,alunos:l})}
+});
+function rankingCSV(){
+ const linhas=[['Posição','Nome','Turma',...FASES.map(n=>n+' discos'),'Total','Tempo somado (s)']];
+ ordena(dataRows()).forEach((r,i)=>linhas.push([i+1,r.nome,r.turma,...FASES.map(n=>r.fases&&r.fases[n]?r.fases[n].pts:''),r.total,Math.round(tempoTot(r)*10)/10]));
+ return linhas.map(l=>l.map(x=>{x=String(x??'');if(/^[=+\-@]/.test(x))x="'"+x;return /[;"\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x}).join(';')).join('\r\n');
+}
+$('#bCsv').onclick=async()=>{await loadRanking();const blob=new Blob(['﻿'+rankingCSV()],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ranking-hanoi3d.csv';document.body.append(a);a.click();a.remove();profMsg('Ranking baixado.')};
+$('#bCsvCopy').onclick=async()=>{await loadRanking();try{await navigator.clipboard.writeText(rankingCSV().replace(/;/g,'\t'));profMsg('Ranking copiado: cole direto numa planilha.')}catch(_){profMsg('Não foi possível copiar.',true)}};
+function askTexto(msg,valor){return new Promise(r=>{askRes=ok=>r(ok?$('#cInp').value.trim():null);$('#cMsg').textContent=msg;const i=$('#cInp');i.hidden=false;i.value=valor||'';openDlg('#dConf');setTimeout(()=>i.select(),30)})}
+
 /* ---------- navegação ---------- */
-function route(){const v=(location.hash||'#jogar').slice(1);const ok=['jogar','ranking','telao','regras'].includes(v)?v:'jogar';
- $$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+ok));$$('nav a').forEach(a=>{a.classList.toggle('on',a.dataset.v===ok);if(a.dataset.v===ok)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
- if(ok==='jogar')resize();if(ok==='ranking'){renderRank();loadRanking()}if(ok==='telao'){renderTelao();loadRanking()}}
+const VIEWS=['treino','campeonato','ranking','telao','regras','professor'];
+function route(){
+ let v=(location.hash||'#treino').slice(1);if(v==='jogar')v='treino';if(!VIEWS.includes(v))v='treino';
+ const jogo=v==='treino'||v==='campeonato';
+ if(jogo&&v!==MODO){MODO=v;LS.set('h3d-modo',v);if(S.moves&&!S.done)newRound(false)}
+ $$('.view').forEach(s=>s.classList.toggle('on',s.id===(jogo?'v-jogar':'v-'+v)));
+ $$('nav a').forEach(a=>{const on=a.dataset.v===v;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ if(jogo)aplicarModo();
+ if(v==='ranking'){renderRank();loadRanking()}if(v==='telao'){renderTelao();loadRanking()}
+ if(v==='professor'){renderProf();if(senhaProf&&!painelDados)adm('painel').then(r=>{if(r.ok){painelDados=r;renderProf()}}).catch(()=>{})}
+}
 addEventListener('hashchange',route);
+document.addEventListener('click',async e=>{
+ const a=e.target.closest('a[href="#treino"],a[href="#campeonato"]');if(!a)return;
+ const m=a.getAttribute('href').slice(1);
+ if(!$('#v-jogar').classList.contains('on')||m===MODO)return;
+ e.preventDefault();if(await trocarModo(m))history.replaceState(null,'','#'+m),route();
+});
 setInterval(()=>{const v=location.hash.slice(1);if(backend==='gas'&&(v==='telao'||v==='ranking')&&!document.hidden)loadRanking()},15000);
 setInterval(flushFila,60000);
 
 $('#stepsBars').innerHTML=FASES.map(n=>`<div><b>${n} discos</b><div class="trk"><span style="width:${Math.max(2,minOf(n)/255*100)}%"></span></div><small>${minOf(n)} mov.</small></div>`).join('');
 
 /* ---------- início ---------- */
-renderPhases();
 if(hasGL){try{setupGL();buildDiscs()}catch(e){gl=false;const l=$('#loading');if(l)l.textContent='Seu navegador não conseguiu abrir a cena 3D. Use os botões A, B e C.'}}
 else $('#loading').textContent='Não foi possível carregar o motor 3D. Use os botões A, B e C para jogar.';
 newRound(false);log(`Fase de ${S.n} discos carregada. Mínimo: ${minOf(S.n)} movimentos.`,'');
 
-if(/[?&]teste\b/.test(location.search)){
+if(TESTE){
  window.__H3D={Engine,S,click:clickPeg,undo,dica,setFase,newRound,startDemo,stopDemo,reset:pedirReset,
   speed:x=>{SPD=x},discY:()=>gl?discs.slice(1).map((d,i)=>({k:i+1,x:+d.position.x.toFixed(2),y:+d.position.y.toFixed(2)})):[],
-  geo:{PX,baseTop,H},q:()=>Q.length+tweens.length+(shake?1:0),backend:()=>backend,BEST:()=>BEST};
+  geo:{PX,baseTop,H},q:()=>Q.length+tweens.length+(shake?1:0),backend:()=>backend,BEST:()=>BEST,modo:()=>MODO,P:()=>P,parseLista};
 }
-
-if(window.claude&&typeof claude.use==='function'){backend='db';}
-else if(GAS_URL){backend='gas';}
-updWho();route();renderRank();renderTelao();
-if(!P.nome)setTimeout(()=>{if(!document.querySelector('dialog[open]'))openId()},700);
-
+route();renderRank();renderTelao();
 if(backend==='gas'){loadRanking();flushFila()}
-if(backend==='db')(async()=>{
- const tm=setTimeout(()=>{if(!rows)$('#rkSrc').textContent='Ranking compartilhado indisponível agora: mostrando seus recordes deste navegador.'},10000);
- try{
-  const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);db=d;if(u)me=await u.id();
-  if(!db){backend='local';clearTimeout(tm);updWho();renderRank();return}
-  try{const s=await db.doc('config/campeonato').get();if(s.exists){cfg=s.data();if(cfg.nome){$('#campNome').textContent=cfg.nome;$('#tlTitulo').textContent=cfg.nome}}}catch(e){}
-  updWho();
-  db.collection('ranking').onSnapshot(q=>{clearTimeout(tm);rows=q.docs.map(x=>({id:x.id,...x.data()}));renderRank();renderTelao()},()=>{clearTimeout(tm);renderRank()});
- }catch(e){clearTimeout(tm);backend='local';updWho()}
-})();
 }
 </script>
 </body>

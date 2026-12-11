@@ -66,6 +66,8 @@ async def main():
         check('cronômetro parado antes do 1º movimento', await pg.evaluate("!window.__H3D.S.running"))
         check('Desfazer desabilitado sem histórico', await pg.is_disabled('#bUndo'))
         check('estado consistente', not await pg.evaluate(CONSISTENT))
+        dup = await pg.evaluate("(()=>{const c={};document.querySelectorAll('[id]').forEach(e=>c[e.id]=(c[e.id]||0)+1);return Object.keys(c).filter(k=>c[k]>1)})()")
+        check('nenhum id duplicado no HTML', not dup, dup)
 
         print('\n[2] Resolver todas as fases (3 a 8 discos) jogando pelo teclado como um aluno')
         for n in [3, 4, 5, 6, 7, 8]:
@@ -197,16 +199,9 @@ async def main():
         await pg.mouse.move(box['x'] + 300, box['y'] + 200); await pg.mouse.down(); await pg.mouse.move(box['x'] + 420, box['y'] + 230, steps=6); await pg.mouse.up(); await settle(pg)
         check('arrastar gira a câmera sem mover discos', await pg.evaluate("window.__H3D.S.moves===1&&window.__H3D.S.sel===-1"))
 
-        print('\n[12] Identificação')
-        await pg.click('#btnId'); await pg.fill('#iNome', 'Al'); await pg.click('#fId button[type=submit]')
-        check('nome com menos de 3 letras é recusado', await pg.evaluate("document.querySelector('#dId').open"))
-        await pg.fill('#iNome', '  Maria   da  Silva '); await pg.fill('#iTurma', '2º Info'); await pg.click('#fId button[type=submit]')
-        check('nome normalizado e salvo', (await pg.text_content('#whoNome')) == 'Maria da Silva')
-        check('sem servidor: modo Treino', (await pg.text_content('#whoTag')) == 'Treino')
-        await pg.click('#btnId'); await pg.fill('#iNome', '<img src=x onerror=alert(1)>'); await pg.click('#fId button[type=submit]')
-        await pg.goto(URL.replace('?teste', '?teste#ranking')); await pg.wait_for_timeout(600)
-        check('nome com HTML não é executado (XSS)', await pg.evaluate("!document.querySelector('#rkBody img')"))
-
+        print('\n[12] Importação de lista de alunos')
+        lst = await pg.evaluate("window.__H3D.parseLista('2025;<img src=x onerror=alert(1)>  Silva\\nMARIA DA SILVA',true)")
+        check('importação de lista lê nome e matrícula e converte maiúsculas', lst[-1] == {'nome': 'Maria da Silva', 'matricula': ''}, lst)
         check('nenhum erro de JavaScript na sessão desktop', not errs, errs[:3])
         await pg.close()
 
