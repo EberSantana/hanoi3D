@@ -327,3 +327,53 @@ test('planilha antiga (sem colunas novas) é atualizada e continua funcionando',
   env.post(env.base(4, 'Ana Souza', { tempo: 15 }));
   assert.equal(env.sheets.Tentativas.d[0][17], 'Tempo final (s)');
 });
+
+/* ===================== fases escolhidas pelo professor ===================== */
+test('professor escolhe as fases que valem (ex.: 3, 4 e 5); total, completas e desempate seguem a escolha', () => {
+  const { admin, post, get, sheets, base } = comTurma();
+  assert.equal(admin('config', { fases: [] }).ok, false);
+  assert.equal(admin('config', { fases: [9, 'x'] }).ok, false);
+  const r = admin('config', { fases: [5, 3, 4, 4] });
+  assert.deepEqual(r.config.fases, [3, 4, 5]);
+  assert.deepEqual(get().fasesTempo, [3, 4, 5]);
+  [3, 4, 5].forEach(n => post(base(n, 'Ana Souza', { tempo: 10 * (n - 2) })));
+  post(base(6, 'Ana Souza', { tempo: 99 }));
+  const row = get().rows[0];
+  assert.equal(row.completas, 3); assert.equal(row.totalTempo, 60);
+  assert.equal(row.tfases[6], undefined, 'fase não escolhida não entra');
+  post(base(3, 'Bruno Lima', { tempo: 10 }));
+  assert.equal(sheets.Ranking.d[2][9], 'incompleto (1/3)');
+});
+
+test('desempate usa a fase mais difícil escolhida', () => {
+  const { admin, post, get, base } = comTurma();
+  admin('config', { fases: [3, 4] });
+  post(base(3, 'Ana Souza', { tempo: 8 })); post(base(4, 'Ana Souza', { tempo: 12 }));
+  post(base(3, 'Bruno Lima', { tempo: 10 })); post(base(4, 'Bruno Lima', { tempo: 10 }));
+  assert.equal(get().rows[0].nome, 'Bruno Lima', 'mesma soma (20), sem penalidades: menor tempo nos 4 discos vence');
+});
+
+/* ============================== Telão ao vivo ============================== */
+test('ao vivo: só finalista com a final aberta; estado validado; Telão recebe todos os finalistas', () => {
+  const { admin, post, get, t, al } = comTurma();
+  const ids = ['Ana Souza', 'Bruno Lima'].map(al);
+  const viv = (nome, extra = {}) => post({ acao: 'aovivo', turma: t.id, aluno: al(nome), codigo: t.codigo, pegs: [[3, 2], [], [1]], mov: 1, t: 1.5, ...extra });
+  assert.match(viv('Ana Souza').msg, /não está aberta/);
+  admin('final', { status: 'aberta', fase: 3, tentativas: 1, alunos: ids });
+  assert.match(viv('Carla Dias').msg, /finalistas/);
+  assert.match(viv('Ana Souza', { codigo: 'X' }).msg, /Código/);
+  assert.match(viv('Ana Souza', { pegs: [[3], [], []] }).msg, /inválido/, 'faltando discos');
+  assert.match(viv('Ana Souza', { pegs: [[9, 2], [], [1]] }).msg, /inválido/, 'disco inexistente');
+  assert.equal(viv('Ana Souza', { mov: -5, t: 'x' }).ok, true);
+  const v = get({ acao: 'aovivo' });
+  assert.equal(v.status, 'aberta'); assert.equal(v.fase, 3);
+  assert.deepEqual(v.jogadores.map(j => j.nome), ['Ana Souza', 'Bruno Lima']);
+  assert.deepEqual(v.jogadores[0].estado.pegs, [[3, 2], [], [1]]);
+  assert.equal(v.jogadores[0].estado.mov, 0); assert.equal(v.jogadores[0].estado.t, 0);
+  assert.equal(v.jogadores[1].estado, null, 'quem ainda não começou aparece sem estado');
+});
+
+test('ao vivo: final fechada devolve lista vazia', () => {
+  const { get } = mockEnv();
+  assert.deepEqual(get({ acao: 'aovivo' }).jogadores, []);
+});

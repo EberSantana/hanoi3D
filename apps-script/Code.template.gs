@@ -18,7 +18,8 @@
  */
 const SHEET_ID = '1mnSHH4GPM7WLbfdL-o3YDxWqU6c1AATDqQVsGFsf4-M';
 const FASES = [3, 4, 5, 6, 7, 8];
-const FASES_TEMPO = [3, 4, 5, 6];   // fases que valem na modalidade Tempo (7 e 8 são fases de honra)
+const FASES_TEMPO_PADRAO = [3, 4, 5, 6];   // fases que valem na modalidade Tempo (o professor pode mudar)
+const AO_VIVO_TTL = 120;                  // segundos que o estado ao vivo de um finalista fica guardado
 const SEG_MIN_POR_MOV = 0.3;        // tempo mínimo plausível por movimento (animação do jogo ≈ 0,4 s)
 const ALFABETO = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';   // sem 0/O, 1/I/L
 const CAB = {
@@ -39,7 +40,8 @@ function doGet(e) {
     const p = (e && e.parameter) || {};
     const acao = p.acao || 'ranking';
     if (acao === 'ranking') return saida(ranking());
-    if (acao === 'turmas') return saida({ ok: true, nome: config().nome, aberto: aberto(), modalidade: modalidade(), turmas: turmas().map(function (t) { return { id: t.id, nome: t.nome }; }) });
+    if (acao === 'aovivo') return saida(aoVivo());
+    if (acao === 'turmas') return saida({ ok: true, nome: config().nome, aberto: aberto(), modalidade: modalidade(), fasesTempo: fasesTempo(), turmas: turmas().map(function (t) { return { id: t.id, nome: t.nome }; }) });
     if (acao === 'alunos') return saida(alunosPublico(p.turma));
     if (acao === 'ping') return saida({ ok: true });
     return saida({ ok: false, msg: 'Ação desconhecida.' });
@@ -55,6 +57,7 @@ function doPost(e) {
   try {
     if (b.acao === 'validar') return saida(validar(b));
     if (b.acao === 'registrar') return saida(registrar(b));
+    if (b.acao === 'aovivo') return saida(enviarAoVivo(b));
     if (b.acao === 'admin') return saida(admin(b));
     return saida({ ok: false, msg: 'Ação desconhecida.' });
   } catch (err) {
@@ -111,6 +114,7 @@ function setup() {
   if (!atual.final_fase) add.push(['final_fase', '5']);
   if (!atual.final_tentativas) add.push(['final_tentativas', '1']);
   if (!atual.final_alunos) add.push(['final_alunos', '']);
+  if (!atual.fases_tempo) add.push(['fases_tempo', FASES_TEMPO_PADRAO.join(',')]);
   if (add.length) sh.getRange(sh.getLastRow() + 1, 1, add.length, 2).setValues(add);
   ['Turmas', 'Alunos', 'Ranking'].forEach(aba);
   atualizarCabecalho('Tentativas');
@@ -122,7 +126,7 @@ function setup() {
 function config() {
   const c = cache().get('config');
   if (c) return JSON.parse(c);
-  const cfg = { nome: 'Campeonato de Torre de Hanói', aberto: 'SIM', senha_professor: '', modalidade: 'PONTOS', final_status: 'NAO', final_fase: '5', final_tentativas: '1', final_alunos: '' };
+  const cfg = { nome: 'Campeonato de Torre de Hanói', aberto: 'SIM', senha_professor: '', modalidade: 'PONTOS', final_status: 'NAO', final_fase: '5', final_tentativas: '1', final_alunos: '', fases_tempo: FASES_TEMPO_PADRAO.join(',') };
   linhas('Config', 2).forEach(function (r) {
     const k = String(r[0]).trim().toLowerCase();
     if (k) cfg[k] = String(r[1]).trim();
@@ -137,6 +141,11 @@ function setConfig(k, v) {
 }
 function aberto() { return !/^(n|nao|não|false|0|encerrado|fechado)$/i.test(String(config().aberto || '').trim()); }
 function modalidade() { return /^tempo$/i.test(String(config().modalidade || '').trim()) ? 'tempo' : 'pontos'; }
+function fasesTempo() {
+  const v = String(config().fases_tempo || '').split(',').map(function (x) { return inteiro(x.trim()); }).filter(function (n) { return FASES.indexOf(n) >= 0; });
+  const u = v.filter(function (n, i) { return v.indexOf(n) === i; }).sort(function (a, b) { return a - b; });
+  return u.length ? u : FASES_TEMPO_PADRAO.slice();
+}
 function finalCfg() {
   const c = config();
   const st = String(c.final_status || '').trim().toUpperCase();
@@ -207,7 +216,7 @@ function validar(b) {
   const fc = finalCfg();
   const finalista = fc.status === 'aberta' && fc.alunos.indexOf(id.aluno.id) >= 0;
   if (!aberto() && !finalista) return { ok: false, msg: 'O campeonato está encerrado.' };
-  return { ok: true, nome: id.aluno.nome, turma: id.turma.nome, campeonato: config().nome, modalidade: modalidade() };
+  return { ok: true, nome: id.aluno.nome, turma: id.turma.nome, campeonato: config().nome, modalidade: modalidade(), fasesTempo: fasesTempo() };
 }
 
 function registrar(b) {
@@ -320,16 +329,17 @@ function classificacao(rows) {
   rows.forEach(function (j) {
     j.totalPts = Object.keys(j.fases).reduce(function (s, n) { return s + j.fases[n].pts; }, 0);
     j.tempoSomado = Math.round(Object.keys(j.fases).reduce(function (s, n) { return s + j.fases[n].tempo; }, 0) * 10) / 10;
-    const tf = FASES_TEMPO.filter(function (n) { return j.tfases[n]; });
+    const tf = fasesTempo().filter(function (n) { return j.tfases[n]; });
     j.completas = tf.length;
     j.totalTempo = Math.round(tf.reduce(function (s, n) { return s + j.tfases[n].tf; }, 0) * 10) / 10;
     j.penTotal = Math.round(tf.reduce(function (s, n) { return s + j.tfases[n].pen; }, 0) * 10) / 10;
-    j.tf6 = j.tfases[6] ? j.tfases[6].tf : Infinity;
-    j.concluiu = j.completas === FASES_TEMPO.length ? Math.max.apply(null, tf.map(function (n) { return j.tfases[n].quando; })) : Infinity;
+    const maior = fasesTempo()[fasesTempo().length - 1];
+    j.tfMaior = j.tfases[maior] ? j.tfases[maior].tf : Infinity;
+    j.concluiu = j.completas === fasesTempo().length ? Math.max.apply(null, tf.map(function (n) { return j.tfases[n].quando; })) : Infinity;
   });
   if (porTempo) {
     rows.sort(function (a, b) {
-      return b.completas - a.completas || a.totalTempo - b.totalTempo || a.penTotal - b.penTotal || a.tf6 - b.tf6 || a.concluiu - b.concluiu || a.nome.localeCompare(b.nome, 'pt-BR');
+      return b.completas - a.completas || a.totalTempo - b.totalTempo || a.penTotal - b.penTotal || a.tfMaior - b.tfMaior || a.concluiu - b.concluiu || a.nome.localeCompare(b.nome, 'pt-BR');
     });
   } else {
     rows.sort(function (a, b) { return b.totalPts - a.totalPts || a.tempoSomado - b.tempoSomado || a.nome.localeCompare(b.nome, 'pt-BR'); });
@@ -344,10 +354,10 @@ function escreverRanking(rows) {
   const porTempo = modalidade() === 'tempo';
   const dados = rows.map(function (j, i) {
     const cels = FASES.map(function (n) {
-      if (porTempo) return FASES_TEMPO.indexOf(n) >= 0 && j.tfases[n] ? j.tfases[n].tf : '';
+      if (porTempo) return fasesTempo().indexOf(n) >= 0 && j.tfases[n] ? j.tfases[n].tf : '';
       return j.fases[n] ? j.fases[n].pts : '';
     });
-    const total = porTempo ? (j.completas === FASES_TEMPO.length ? j.totalTempo : 'incompleto (' + j.completas + '/4)') : j.totalPts;
+    const total = porTempo ? (j.completas === fasesTempo().length ? j.totalTempo : 'incompleto (' + j.completas + '/' + fasesTempo().length + ')') : j.totalPts;
     const desemp = porTempo ? 'penalidades ' + j.penTotal + ' s' : 'tempo somado ' + j.tempoSomado + ' s';
     return [i + 1, celula(j.nome), celula(j.turma)].concat(cels).concat([total, desemp, new Date(j.atualizado)]);
   });
@@ -388,12 +398,12 @@ function ranking() {
   if (c) return JSON.parse(c);
   const rows = classificacao(agregar()).map(function (j) {
     const tf = {};
-    FASES_TEMPO.forEach(function (n) { if (j.tfases[n]) tf[n] = { tf: j.tfases[n].tf, tempo: j.tfases[n].tempo, pen: j.tfases[n].pen }; });
+    fasesTempo().forEach(function (n) { if (j.tfases[n]) tf[n] = { tf: j.tfases[n].tf, tempo: j.tfases[n].tempo, pen: j.tfases[n].pen }; });
     return { id: j.id, nome: j.nome, turma: j.turma, fases: j.fases, total: j.totalPts, tfases: tf, completas: j.completas, totalTempo: j.totalTempo, penTotal: j.penTotal, atualizado: j.atualizado };
   });
   const fc = finalCfg();
   const res = {
-    ok: true, nome: config().nome, aberto: aberto(), modalidade: modalidade(), fasesTempo: FASES_TEMPO, pen: Engine.PEN, rows: rows,
+    ok: true, nome: config().nome, aberto: aberto(), modalidade: modalidade(), fasesTempo: fasesTempo(), pen: Engine.PEN, rows: rows,
     final: { status: fc.status, fase: fc.fase, tentativas: fc.tentativas, alunos: fc.alunos, resultado: fc.status === 'nao' ? [] : resultadoFinal() }
   };
   const s = JSON.stringify(res);
@@ -440,7 +450,7 @@ function painel() {
   const a = alunos(), fc = finalCfg();
   return {
     ok: true,
-    config: { nome: config().nome, aberto: aberto(), modalidade: modalidade() },
+    config: { nome: config().nome, aberto: aberto(), modalidade: modalidade(), fases: fasesTempo() },
     final: { status: fc.status, fase: fc.fase, tentativas: fc.tentativas, alunos: fc.alunos },
     turmas: turmas().map(function (t) {
       return { id: t.id, nome: t.nome, codigo: t.codigo, alunos: a.filter(function (x) { return x.turma === t.id; }).map(function (x) { return { id: x.id, nome: x.nome, matricula: x.matricula }; }) };
@@ -538,6 +548,11 @@ function salvarConfig(b) {
     if (['pontos', 'tempo'].indexOf(b.modalidade) < 0) return { ok: false, msg: 'Modalidade inválida.' };
     setConfig('modalidade', b.modalidade.toUpperCase());
   }
+  if (b.fases != null) {
+    const f = Array.isArray(b.fases) ? b.fases.map(inteiro).filter(function (n, i, a) { return FASES.indexOf(n) >= 0 && a.indexOf(n) === i; }).sort(function (x, y) { return x - y; }) : [];
+    if (!f.length) return { ok: false, msg: 'Escolha pelo menos uma fase.' };
+    setConfig('fases_tempo', f.join(','));
+  }
   if (b.novaSenha != null) {
     const s = String(b.novaSenha);
     if (s.length < 6) return { ok: false, msg: 'A nova senha precisa ter pelo menos 6 caracteres.' };
@@ -563,4 +578,43 @@ function salvarFinal(b) {
   setConfig('final_alunos', lista.join(','));
   const msgs = { nao: 'Grande Final salva (ainda fechada).', aberta: 'Grande Final ABERTA para ' + lista.length + ' finalistas.', encerrada: 'Grande Final encerrada. O pódio está no Telão.' };
   return { ok: true, msg: msgs[status] };
+}
+
+/* ====================================================== Telão ao vivo */
+/** Finalista envia o estado do tabuleiro durante a Grande Final (guardado só no cache, não na planilha). */
+function enviarAoVivo(b) {
+  const fc = finalCfg();
+  if (fc.status !== 'aberta') return { ok: false, msg: 'A Grande Final não está aberta.' };
+  const id = identificar(b);
+  if (id.erro) return { ok: false, msg: id.erro };
+  if (fc.alunos.indexOf(id.aluno.id) < 0) return { ok: false, msg: 'Você não está entre os finalistas.' };
+  const n = fc.fase;
+  const pegs = Array.isArray(b.pegs) && b.pegs.length === 3 ? b.pegs.map(function (st) {
+    return Array.isArray(st) ? st.map(inteiro).filter(function (k) { return k >= 1 && k <= n; }).slice(0, n) : [];
+  }) : [[], [], []];
+  const total = pegs[0].length + pegs[1].length + pegs[2].length;
+  if (total !== n) return { ok: false, msg: 'Estado inválido.' };
+  const num = function (v, max) { v = Number(v); return isFinite(v) && v >= 0 ? Math.min(v, max) : 0; };
+  const estado = {
+    id: id.aluno.id, pegs: pegs, mov: num(b.mov, 100000), t: Math.round(num(b.t, 14400) * 10) / 10,
+    err: num(b.err, 100000), dic: num(b.dic, 100000), und: num(b.und, 100000), fim: b.fim === true, em: Date.now()
+  };
+  cache().put('aovivo:' + id.aluno.id, JSON.stringify(estado), AO_VIVO_TTL);
+  return { ok: true };
+}
+
+/** Estado ao vivo de todos os finalistas, para o Telão. */
+function aoVivo() {
+  const fc = finalCfg();
+  if (fc.status === 'nao') return { ok: true, status: 'nao', jogadores: [] };
+  const got = cache().getAll(fc.alunos.map(function (a) { return 'aovivo:' + a; })) || {};
+  const amap = {}, tmap = {};
+  alunos().forEach(function (a) { amap[a.id] = a; });
+  turmas().forEach(function (t) { tmap[t.id] = t; });
+  const jogadores = fc.alunos.filter(function (a) { return amap[a]; }).map(function (aid) {
+    const al = amap[aid], raw = got['aovivo:' + aid];
+    const e = raw ? JSON.parse(raw) : null;
+    return { id: aid, nome: al.nome, turma: tmap[al.turma] ? tmap[al.turma].nome : '', estado: e };
+  });
+  return { ok: true, status: fc.status, fase: fc.fase, tentativas: fc.tentativas, agora: Date.now(), jogadores: jogadores };
 }

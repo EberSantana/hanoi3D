@@ -34,7 +34,7 @@ export function mockEnv() {
     SpreadsheetApp: { openById: () => ss, flush() {} },
     ContentService: { MimeType: { JSON: 'json' }, createTextOutput: s => ({ s, setMimeType() { return JSON.parse(s); } }) },
     LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock() {} }) },
-    CacheService: { getScriptCache: () => ({ get: k => store[k] ?? null, put: (k, v) => { store[k] = v; }, remove: k => { delete store[k]; }, removeAll: ks => ks.forEach(k => delete store[k]) }) },
+    CacheService: { getScriptCache: () => ({ get: k => store[k] ?? null, getAll: ks => Object.fromEntries(ks.filter(k => k in store).map(k => [k, store[k]])), put: (k, v) => { store[k] = v; }, remove: k => { delete store[k]; }, removeAll: ks => ks.forEach(k => delete store[k]) }) },
   };
   vm.createContext(ctx);
   vm.runInContext(code + '\nthis.API={doGet,doPost,setup,Engine,config};', ctx);
