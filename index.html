@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hanói 3D — Campeonato 2027</title>
+<meta name="claude:search" content="Plataforma de campeonato da Torre de Hanói em 3D: o jogador se identifica, escolhe uma fase de 3 a 8 discos e move os discos coloridos entre três pinos numa cena 3D girável. Mostra cronômetro, movimentos, eficiência, dicas e pontuação, com ranking compartilhado e um modo Telão para projetar a classificação ao vivo. Parecido com um jogo de quebra-cabeça clássico em mesa de madeira, com fundo verde-escuro.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b3a2c;--bg2:#072a20;--card:#0f4a38;--card2:#135943;--line:rgba(255,255,255,.12);--ink:#f1f7f3;--mut:#a7c8b8;--acc:#ff5a45;--ok:#7be08a;--hint:#ffe066;--r:16px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;line-height:1.08;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 16px;background:var(--card2);font-weight:600}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--hint);outline-offset:2px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:sticky;top:0;z-index:20;background:var(--bg2);border-bottom:1px solid var(--line)}
+.hbar{max-width:1280px;margin:auto;padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.logo{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--ink)}
+.logo svg{flex:none}
+.logo b{font:800 20px Sora}.logo small{display:block;color:var(--mut);font-size:12.5px;line-height:1.2}
+nav{display:flex;gap:4px;margin-inline-start:auto;flex-wrap:wrap}
+nav a{color:var(--mut);text-decoration:none;padding:10px 14px;border-radius:10px;font-weight:600;font-size:15px}
+nav a.on{background:var(--card2);color:var(--ink)}
+.who{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 14px;min-height:44px}
+.who span{font-weight:600;font-size:14px;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:999px;background:#2b6a55;color:var(--mut)}
+.tag.of{background:var(--ok);color:#06331f}
+.who button{min-height:36px;padding:0 12px;font-size:13.5px;border-radius:999px}
+</style>
+<header>
+ <div class="hbar">
+  <a class="logo" href="#jogar">
+   <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="33" width="34" height="4" rx="2" fill="#c98a4b"/><rect x="19" y="6" width="2" height="28" fill="#dfe4ea"/><rect x="8" y="27" width="24" height="6" rx="3" fill="#ff5a45"/><rect x="11" y="21" width="18" height="6" rx="3" fill="#ffb03a"/><rect x="14" y="15" width="12" height="6" rx="3" fill="#7be08a"/></svg>
+   <span><b>Hanói 3D</b><small id="campNome">Campeonato de Torre de Hanói 2027</small></span>
+  </a>
+  <nav aria-label="Seções">
+   <a href="#jogar" data-v="jogar">Jogar</a><a href="#ranking" data-v="ranking">Ranking</a><a href="#telao" data-v="telao">Telão</a><a href="#regras" data-v="regras">Regras</a>
+  </nav>
+  <div class="who"><span id="whoNome">Não identificado</span><i class="tag" id="whoTag">Treino</i><button id="btnId" type="button">Identificar</button></div>
+ </div>
+</header>
+
+<style>
+main{max-width:1280px;margin:auto;padding:16px}
+.view{display:none}.view.on{display:block}
+.phases{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:12px}
+.ph{text-align:start;padding:10px 12px;background:var(--card);border:2px solid transparent;display:grid;gap:2px;line-height:1.25}
+.ph b{font:700 16px Sora}.ph small{color:var(--mut);font-size:13px}
+.ph.on{border-color:var(--ok);background:var(--card2)}
+.ph .best{color:var(--ok);font-weight:700;font-size:13px}
+.play{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;align-items:start}
+@media(max-width:900px){.play{grid-template-columns:minmax(0,1fr)}}
+.stagebox{background:radial-gradient(120% 90% at 50% 10%,#1a6a50 0%,#0b3a2c 60%,#072a20 100%);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;position:relative}
+#stage{height:clamp(330px,56vh,600px);touch-action:none;cursor:grab}
+#stage canvas{display:block;width:100%!important;height:100%!important}
+.hud{position:absolute;inset:12px 12px auto 12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;flex-wrap:wrap}
+.hud div{background:rgba(4,30,22,.72);backdrop-filter:blur(4px);border-radius:12px;padding:6px 12px;font-weight:600;font-size:14px}
+.hud strong{font:800 22px Sora;display:block;line-height:1.1}
+#banner{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:rgba(4,30,22,.85);padding:8px 16px;border-radius:999px;font-weight:600;font-size:14px;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-weight:600}
+.pegbtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.pegbtns button{min-height:56px;font:800 18px Sora;background:var(--card)}
+.pegbtns button.sel{background:var(--ok);color:#06331f}
+.pegbtns small{display:block;font:500 12.5px Inter;color:var(--mut)}
+.pegbtns button.sel small{color:#06331f}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.acts button{flex:1 1 120px}
+#bDemo.on{background:var(--acc)}
+</style>
+<main>
+<section class="view" id="v-jogar">
+ <div class="phases" id="phases"></div>
+ <div class="play">
+  <div>
+   <div class="stagebox">
+    <div id="stage" aria-label="Cena 3D da Torre de Hanói. Use os botões A, B e C abaixo ou as teclas 1, 2 e 3."><div class="loading" id="loading">Carregando a arena 3D…</div></div>
+    <div class="hud"><div>Tempo<strong id="hTempo">00:00.0</strong></div><div style="text-align:end">Movimentos<strong id="hMov">0 / 7</strong></div></div>
+    <div id="banner">Clique em um pino para pegar o disco do topo</div>
+   </div>
+   <div class="pegbtns" id="pegbtns">
+    <button type="button" data-p="0">A<small>Origem · tecla 1</small></button>
+    <button type="button" data-p="1">B<small>Auxiliar · tecla 2</small></button>
+    <button type="button" data-p="2">C<small>Destino · tecla 3</small></button>
+   </div>
+   <div class="acts">
+    <button type="button" id="bUndo">Desfazer (Z)</button>
+    <button type="button" id="bDica">Dica (H)</button>
+    <button type="button" id="bReset">Reiniciar (R)</button>
+    <button type="button" id="bDemo">Demonstração</button>
+    <button type="button" id="bCam">Centralizar câmera</button>
+    <button type="button" id="bSom" aria-pressed="true">Som: ligado</button>
+   </div>
+  </div>
+
+<style>
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:14px}
+.panel h3{font-size:17px}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.kpi{background:var(--bg2);border-radius:12px;padding:10px 12px}
+.kpi small{color:var(--mut);font-size:13px;display:block}
+.kpi b{font:800 24px Sora}
+.meter{height:10px;background:var(--bg2);border-radius:99px;overflow:hidden}
+.meter i{display:block;height:100%;width:100%;background:var(--ok);transition:width .3s}
+.pts{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.pts b{font:800 34px Sora;color:var(--ok)}
+#log{list-style:none;margin:0;padding:0;max-height:210px;overflow:auto;font-size:13.5px;display:grid;gap:4px}
+#log li{padding:5px 8px;border-radius:8px;background:var(--bg2)}
+#log li.er{color:#ffb4a8}#log li.di{color:var(--hint)}#log li.ok{color:var(--ok)}
+#log time{color:var(--mut);margin-inline-end:6px}
+.note{color:var(--mut);font-size:13.5px;margin:0}
+</style>
+  <aside class="panel" aria-label="Telemetria da rodada">
+   <div class="pts"><h3>Pontuação prevista</h3><b id="kPts">0</b></div>
+   <div>
+    <div class="pts" style="margin-bottom:6px"><span>Eficiência</span><b id="kEf" style="font-size:20px">100%</b></div>
+    <div class="meter"><i id="mEf"></i></div>
+   </div>
+   <div class="kpis">
+    <div class="kpi"><small>Mínimo possível</small><b id="kMin">7</b></div>
+    <div class="kpi"><small>Erros de regra</small><b id="kErr">0</b></div>
+    <div class="kpi"><small>Dicas usadas</small><b id="kDica">0</b></div>
+    <div class="kpi"><small>Desfazer</small><b id="kUndo">0</b></div>
+    <div class="kpi"><small>Reinícios</small><b id="kRein">0</b></div>
+    <div class="kpi"><small>Recorde pessoal</small><b id="kBest">—</b></div>
+   </div>
+   <div><h3 style="margin-bottom:8px">Registro da partida</h3><ol id="log"></ol></div>
+   <p class="note">Arraste a cena para girar a câmera e use a roda do mouse para aproximar.</p>
+  </aside>
+ </div>
+</section>
+
+<style>
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;margin:6px 0 14px}
+.top h2{font-size:clamp(28px,4vw,42px)}
+.filters{display:flex;flex-wrap:wrap;gap:8px}
+.filters input,.filters select{min-height:44px;font-size:16px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 12px}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:var(--r);overflow:hidden}
+th,td{padding:10px 12px;text-align:start;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:13px;color:var(--mut);font-weight:600;background:var(--bg2)}
+td.n,th.n{text-align:end;font-variant-numeric:tabular-nums}
+tr.me td{background:rgba(123,224,138,.12)}
+td.tot{font:800 17px Sora;color:var(--ok)}
+.pos{font:800 16px Sora}
+.src{margin-top:10px}
+</style>
+<section class="view" id="v-ranking">
+ <div class="top">
+  <div><h2>Classificação geral</h2><p class="note" id="rkSrc">Carregando ranking…</p></div>
+  <div class="filters">
+   <input id="fBusca" type="search" placeholder="Buscar nome" aria-label="Buscar nome">
+   <select id="fTurma" aria-label="Filtrar por turma"><option value="">Todas as turmas</option></select>
+  </div>
+ </div>
+ <div class="scroll"><table><thead><tr><th>#</th><th>Competidor</th><th>Turma</th><th class="n">3</th><th class="n">4</th><th class="n">5</th><th class="n">6</th><th class="n">7</th><th class="n">8</th><th class="n">Total</th></tr></thead><tbody id="rkBody"></tbody></table></div>
+ <p class="note src">Colunas 3 a 8: melhor pontuação em cada fase (número de discos). O total soma as melhores marcas.</p>
+</section>
+
+<style>
+#v-telao{padding:6px 0 30px}
+.tl-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;margin-bottom:18px}
+.tl-head h2{font-size:clamp(32px,5vw,56px)}
+.live{display:inline-flex;align-items:center;gap:8px;font-weight:700;color:var(--acc)}
+.live i{width:12px;height:12px;border-radius:50%;background:var(--acc);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.tl-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:18px}
+.tl-stats div{background:var(--card);border-radius:var(--r);padding:14px 16px}
+.tl-stats b{display:block;font:800 clamp(28px,4vw,44px) Sora}
+.tl-stats small{color:var(--mut)}
+.tl-list{display:grid;gap:8px}
+.tl-row{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--card);border-radius:var(--r);padding:12px 16px;position:relative;overflow:hidden}
+.tl-row .bar{position:absolute;inset:0 auto 0 0;background:rgba(123,224,138,.13)}
+.tl-row>*{position:relative}
+.tl-row .p{font:800 clamp(24px,3vw,36px) Sora;text-align:center}
+.tl-row:nth-child(1) .p{color:#ffd23f}.tl-row:nth-child(2) .p{color:#dfe6ee}.tl-row:nth-child(3) .p{color:#e39a5b}
+.tl-row .nm{font:700 clamp(18px,2.3vw,28px) Sora;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tl-row .tm{color:var(--mut);font-size:15px}
+.tl-row .sc{font:800 clamp(22px,3vw,38px) Sora;color:var(--ok);font-variant-numeric:tabular-nums}
+.empty{background:var(--card);border-radius:var(--r);padding:28px;text-align:center;color:var(--mut)}
+</style>
+<section class="view" id="v-telao">
+ <div class="tl-head">
+  <div><span class="live"><i></i>AO VIVO</span><h2 id="tlTitulo">Campeonato de Torre de Hanói 2027</h2></div>
+  <button type="button" id="bFull">Tela cheia</button>
+ </div>
+ <div class="tl-stats">
+  <div><b id="tsPart">0</b><small>competidores</small></div>
+  <div><b id="tsFases">0</b><small>fases concluídas</small></div>
+  <div><b id="tsTop8">—</b><small>melhor marca com 8 discos</small></div>
+  <div><b id="tsUlt">—</b><small>última atualização</small></div>
+ </div>
+ <div class="tl-list" id="tlList"></div>
+</section>
+
+<style>
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+.rules article{background:var(--card);border-radius:var(--r);padding:18px 20px}
+.rules h3{font-size:20px;margin-bottom:8px}
+.rules ol,.rules ul{padding-inline-start:20px;margin:0}
+.rules li{margin:4px 0}
+.formula{background:var(--bg2);border-radius:12px;padding:12px;font-size:15px;margin:10px 0}
+.steps{display:grid;gap:6px;margin-top:8px}
+.steps div{display:grid;grid-template-columns:70px minmax(0,1fr) 70px;gap:8px;align-items:center;font-size:14px}
+.steps span{height:12px;border-radius:99px;background:var(--ok)}
+</style>
+<section class="view" id="v-regras">
+ <div class="top"><h2>Regras do campeonato</h2></div>
+ <div class="rules">
+  <article><h3>O desafio</h3><ol>
+   <li>Leve todos os discos do pino A para o pino C.</li>
+   <li>Mova um disco por vez, sempre o do topo de um pino.</li>
+   <li>Nunca coloque um disco maior sobre um menor.</li>
+   <li>Com n discos, o mínimo de movimentos é 2ⁿ − 1.</li></ol>
+   <div class="steps" id="stepsBars"></div>
+  </article>
+  <article><h3>Pontuação por fase</h3>
+   <div class="formula">Pontos = (700 × eficiência + 300 × bônus de tempo − penalidades) × (n − 2)</div>
+   <ul>
+    <li>Eficiência = mínimo ÷ movimentos feitos.</li>
+    <li>Bônus de tempo cheio até 1,5 s por movimento mínimo + 5 s.</li>
+    <li>Penalidades: dica 40, desfazer 15, erro de regra 10.</li>
+    <li>Fase de 3 discos vale até 1.000 pontos; a de 8 discos, até 6.000.</li>
+    <li>Rodadas com demonstração não pontuam.</li></ul>
+  </article>
+  <article><h3>Participação oficial</h3><ul>
+   <li>Clique em Identificar e informe nome, turma e o código do campeonato dado pelo professor.</li>
+   <li>Com o código certo, sua melhor marca de cada fase vai para o ranking e para o Telão.</li>
+   <li>Sem código, você joga em modo Treino e o recorde fica só neste navegador.</li>
+   <li>O total é a soma das melhores marcas das seis fases.</li></ul>
+  </article>
+ </div>
+</section>
+</main>
+
+<style>
+footer{max-width:1280px;margin:10px auto 0;padding:18px 16px 30px;color:var(--mut);font-size:13.5px;border-top:1px solid var(--line)}
+dialog{border:0;border-radius:20px;background:var(--card);color:var(--ink);padding:0;width:min(520px,94vw)}
+dialog::backdrop{background:rgba(2,18,13,.7)}
+.dlg{padding:22px;display:grid;gap:12px}
+.dlg h2{font-size:26px}
+.dlg label{display:grid;gap:4px;font-weight:600;font-size:14.5px}
+.dlg input{min-height:46px;font-size:16px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:0 12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.pri{background:var(--ok);color:#06331f}
+.brk{display:grid;gap:6px;background:var(--bg2);border-radius:12px;padding:12px;font-size:15px}
+.brk div{display:flex;justify-content:space-between;gap:10px}
+.big{font:800 52px Sora;color:var(--ok);line-height:1}
+.msg{font-weight:600}
+</style>
+<footer>
+ Hanói 3D · Prof. Eber Santana (@prof.ebersantana) · IFS Campus Tobias Barreto. Inspirado na “Torre de Hanói – Server Edition” do Prof. Me. Vagner Simões Santos (IFPR Campus Assis Chateaubriand).
+</footer>
+
+<dialog id="dId"><form class="dlg" id="fId">
+ <h2>Identificação do competidor</h2>
+ <p class="note">Com o código do campeonato, suas melhores marcas entram no ranking oficial e no Telão. Sem código, você treina livremente.</p>
+ <label>Nome completo *<input id="iNome" required maxlength="60" autocomplete="name"></label>
+ <label>Turma / matrícula<input id="iTurma" maxlength="40" placeholder="ex.: 2º Informática"></label>
+ <label>Código do campeonato<input id="iCod" maxlength="30" autocomplete="off" placeholder="fornecido pelo professor"></label>
+ <p class="note" id="idMsg"></p>
+ <div class="row"><button type="button" id="bIdCancel">Cancelar</button><button class="pri" type="submit">Salvar identificação</button></div>
+</form></dialog>
+
+<dialog id="dWin"><div class="dlg">
+ <h2 id="wTit">Torre concluída!</h2>
+ <div class="big" id="wPts">0</div>
+ <div class="brk" id="wBrk"></div>
+ <p class="msg" id="wMsg"></p>
+ <div class="row"><button type="button" id="bWinRank">Ver ranking</button><button type="button" id="bWinAgain">Jogar de novo</button><button class="pri" type="button" id="bWinNext">Próxima fase</button></div>
+</div></dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const FASES=[3,4,5,6,7,8], PEGS=['A','B','C'];
+const minOf=n=>2**n-1;
+const fmt=s=>{s=Math.max(0,s);const m=Math.floor(s/60),r=s-m*60;return String(m).padStart(2,'0')+':'+r.toFixed(1).padStart(4,'0')};
+function calcPts(n,mov,t,err,dic,und){
+ const min=minOf(n),ef=mov?Math.min(1,min/mov):1,alvo=min*1.5+5,tb=Math.min(1,alvo/Math.max(t,0.1));
+ return Math.max(0,Math.round((ef*700+tb*300-(dic*40+und*15+err*10))*(n-2)));
+}
+
+/* ---------- estado ---------- */
+let P=LS.get('h3d-id',{nome:'',turma:'',codigo:''});
+let BEST=LS.get('h3d-best',{});
+let somOn=LS.get('h3d-som',true);
+const S={n:LS.get('h3d-fase',3),pegs:[[],[],[]],sel:-1,moves:0,hist:[],err:0,dic:0,und:0,rein:0,t0:0,tAcc:0,running:false,done:false,demo:false,busy:0};
+let db=null,me=null,cfg=null,rows=null,lastUpd=0;
+
+/* ---------- som ---------- */
+let AC=null;
+function beep(f,d=.12,type='sine',v=.12){if(!somOn)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+const sfx={up:()=>beep(520,.08),down:()=>beep(330,.1,'triangle'),err:()=>beep(140,.25,'sawtooth',.1),hint:()=>beep(880,.15),win:()=>[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.22,'triangle'),i*130))};
+
+/* ---------- 3D ---------- */
+const stage=$('#stage');
+const hasGL=!!window.THREE;let gl=false;
+let renderer,scene,camera,discs=[],pads=[],hits=[],baseTop=.25,H=.42,PX=[-4.4,0,4.4],PEGH=4.3,LIFT=0;
+const cam={th:0,ph:.17,d:21,ty:2.1};
+const tweens=[];
+function setupGL(){
+ renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+ $('#loading').remove();stage.appendChild(renderer.domElement);
+ scene=new THREE.Scene();const L=h=>new THREE.Color(h).convertSRGBToLinear();scene.background=L(0x0d4232);scene.fog=new THREE.Fog(L(0x0d4232),24,55);
+ camera=new THREE.PerspectiveCamera(28,1,.1,120);
+ scene.add(new THREE.HemisphereLight(0xeafff2,0x0b3a2c,.6));
+ const sun=new THREE.DirectionalLight(0xffffff,1.15);sun.position.set(5,11,8);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+ Object.assign(sun.shadow.camera,{left:-10,right:10,top:8,bottom:-6,near:1,far:40});sun.shadow.bias=-.0005;scene.add(sun);
+ const rim=new THREE.PointLight(0xffc89a,.6,30);rim.position.set(-7,6,-6);scene.add(rim);
+ const floor=new THREE.Mesh(new THREE.CircleGeometry(80,64),new THREE.MeshStandardMaterial({color:L(0x0b3a2c),roughness:1}));
+ floor.rotation.x=-Math.PI/2;floor.position.y=-.26;floor.receiveShadow=true;scene.add(floor);
+ // madeira procedural
+ const cv=document.createElement('canvas');cv.width=1024;cv.height=128;const g=cv.getContext('2d');
+ g.fillStyle='#a8713f';g.fillRect(0,0,1024,128);
+ for(let i=0;i<90;i++){g.strokeStyle=`rgba(${70+Math.random()*40|0},${40+Math.random()*20|0},20,${.08+Math.random()*.18})`;g.lineWidth=1+Math.random()*3;g.beginPath();const y=Math.random()*128;g.moveTo(0,y);for(let x=0;x<=1024;x+=64)g.lineTo(x,y+Math.sin(x/90+i)*4);g.stroke()}
+ const tex=new THREE.CanvasTexture(cv);tex.encoding=THREE.sRGBEncoding;
+ const base=new THREE.Mesh(new THREE.BoxGeometry(14,.5,4),new THREE.MeshStandardMaterial({map:tex,roughness:.55}));
+ base.castShadow=base.receiveShadow=true;scene.add(base);
+ const pegMat=new THREE.MeshStandardMaterial({color:0xdfe4ea,metalness:.85,roughness:.22});
+ PX.forEach((x,i)=>{
+  const p=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,PEGH,24),pegMat);p.position.set(x,baseTop+PEGH/2,0);p.castShadow=true;scene.add(p);
+  const cap=new THREE.Mesh(new THREE.SphereGeometry(.17,24,16),pegMat);cap.position.set(x,baseTop+PEGH,0);scene.add(cap);
+  const pad=new THREE.Mesh(new THREE.RingGeometry(2.08,2.3,64),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false}));
+  pad.rotation.x=-Math.PI/2;pad.position.set(x,baseTop+.01,0);scene.add(pad);pads.push(pad);
+  const hit=new THREE.Mesh(new THREE.BoxGeometry(4.3,6.5,4),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));
+  hit.position.set(x,3,0);hit.userData.peg=i;scene.add(hit);hits.push(hit);
+  scene.add(label(PEGS[i]+(i===2?' · destino':''),x,i===2));
+ });
+ const ro=new ResizeObserver(resize);ro.observe(stage);resize();updCam();
+ bindPointer();requestAnimationFrame(loop);gl=true;
+}
+function label(t,x,dest){
+ const c=document.createElement('canvas');c.width=512;c.height=128;const g=c.getContext('2d');
+ g.font='800 64px Sora, Inter, sans-serif';g.textAlign='center';g.textBaseline='middle';
+ g.fillStyle=dest?'#7be08a':'#f1f7f3';g.fillText(t,256,64);
+ const tx=new THREE.CanvasTexture(c);tx.encoding=THREE.sRGBEncoding;
+ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,depthWrite:false}));sp.scale.set(2.6,.65,1);sp.position.set(x,-.05,2.55);return sp;
+}
+function ringGeo(r0,R,h){
+ const c=Math.min(h*.38,(R-r0)*.3),pts=[],A=(cx,cy,a0,a1)=>{for(let i=0;i<=6;i++){const a=a0+(a1-a0)*i/6;pts.push(new THREE.Vector2(cx+Math.cos(a)*c,cy+Math.sin(a)*c))}};
+ A(R-c,c,-Math.PI/2,0);A(R-c,h-c,0,Math.PI/2);A(r0+c,h-c,Math.PI/2,Math.PI);A(r0+c,c,Math.PI,Math.PI*1.5);pts.push(pts[0].clone());
+ const geo=new THREE.LatheGeometry(pts,72);geo.computeVertexNormals();return geo;
+}
+function buildDiscs(){
+ discs.forEach(d=>{scene.remove(d);d.geometry.dispose();d.material.dispose()});discs=[];
+ const n=S.n,Rmin=.62,Rmax=2.0;
+ for(let k=1;k<=n;k++){
+  const R=n===1?Rmax:Rmin+(Rmax-Rmin)*(k-1)/(n-1);
+  const col=new THREE.Color().setHSL(((k-1)/n)*.82,.8,.55).convertSRGBToLinear();
+  const m=new THREE.Mesh(ringGeo(.19,R,H*.94),new THREE.MeshPhysicalMaterial({color:col,roughness:.32,clearcoat:.7,clearcoatRoughness:.2,emissive:col,emissiveIntensity:0}));
+  m.castShadow=m.receiveShadow=true;m.userData.k=k;scene.add(m);discs[k]=m;
+ }
+ LIFT=baseTop+PEGH+.55;
+}
+function placeAll(){S.pegs.forEach((st,p)=>st.forEach((k,i)=>{discs[k].position.set(PX[p],baseTop+i*H,0);discs[k].rotation.set(0,0,0)}))}
+function resize(){if(!renderer)return;const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;
+ cam.d=w/h<1?31:w/h<1.4?25:21;camera.updateProjectionMatrix();updCam()}
+function updCam(){const{th,ph,d,ty}=cam;camera.position.set(d*Math.cos(ph)*Math.sin(th),ty+d*Math.sin(ph),d*Math.cos(ph)*Math.cos(th));camera.lookAt(0,ty,0)}
+const ease=t=>t<.5?2*t*t:1-(-2*t+2)**2/2;
+function tweenPath(m,pts,speed,cb,free){
+ for(let j=tweens.length-1;j>=0;j--)if(tweens[j].m===m){if(!tweens[j].free)S.busy--;tweens.splice(j,1)}
+ const segs=[];let tot=0;for(let i=1;i<pts.length;i++){const L=pts[i].distanceTo(pts[i-1]);if(L>.001){segs.push([pts[i-1],pts[i],L]);tot+=L}}
+ if(!segs.length){cb&&cb();return}
+ if(!free)S.busy++;tweens.push({m,segs,i:0,t:0,speed,cb,free});
+}
+function tickTweens(dt){
+ for(let j=tweens.length-1;j>=0;j--){const w=tweens[j],s=w.segs[w.i];w.t+=dt*w.speed/s[2];
+  const e=ease(Math.min(1,w.t));w.m.position.lerpVectors(s[0],s[1],e);
+  if(w.t>=1){w.i++;w.t=0;if(w.i>=w.segs.length){tweens.splice(j,1);if(!w.free)S.busy--;w.cb&&w.cb()}}}
+ if(!S.busy&&pend!==null){const p=pend;pend=null;clickPeg(p)}
+}
+const V=(x,y)=>new THREE.Vector3(x,y,0);
+function liftTop(p){const k=S.pegs[p].at(-1),m=discs[k];tweenPath(m,[m.position.clone(),V(PX[p],LIFT)],16,null,true);m.material.emissiveIntensity=.35}
+function lowerTop(p,cb){const k=S.pegs[p].at(-1),m=discs[k];m.material.emissiveIntensity=0;tweenPath(m,[m.position.clone(),V(PX[p],baseTop+(S.pegs[p].length-1)*H)],16,cb,true)}
+function animMove(k,a,b,speed,cb){
+ const m=discs[k];m.material.emissiveIntensity=0;const y=baseTop+(S.pegs[b].length-1)*H;
+ tweenPath(m,[m.position.clone(),V(PX[a],LIFT),V(PX[b],LIFT),V(PX[b],y)],speed,cb);
+}
+let shake=null;
+function shakeDisc(k){shake={m:discs[k],t:0}}
+const flashes=[];
+function flashPad(p,color,ms=700,op=.6){flashes.push({pad:pads[p],color,until:performance.now()+ms,op})}
+let hover=-1,confetti=[];
+function loop(now){
+ requestAnimationFrame(loop);
+ const dt=Math.min(.05,(now-(loop.l||now))/1000);loop.l=now;
+ tickTweens(dt);
+ if(S.sel>=0&&!S.busy){const m=discs[S.pegs[S.sel].at(-1)];if(m&&!tweens.some(w=>w.m===m))m.position.y=LIFT+Math.sin(now/260)*.08}
+ if(shake){shake.t+=dt;shake.m.position.x+=Math.sin(shake.t*60)*.04*(1-shake.t/.35);if(shake.t>.35){shake=null}}
+ pads.forEach((p,i)=>{let c=0xffffff,o=0;if(i===2){c=0x7be08a;o=.22}if(i===hover&&!S.demo){c=0xffffff;o=.35}if(i===S.sel){c=0x7be08a;o=.75}
+  for(const f of flashes)if(f.pad===p&&f.until>now){c=f.color;o=f.op}p.material.color.setHex(c);p.material.opacity=o});
+ for(let i=flashes.length-1;i>=0;i--)if(flashes[i].until<now)flashes.splice(i,1);
+ for(let i=confetti.length-1;i>=0;i--){const c=confetti[i];c.v.y-=9*dt;c.position.addScaledVector(c.v,dt);c.rotation.x+=c.r*dt;c.rotation.y+=c.r*dt;c.life-=dt;
+  if(c.life<=0||c.position.y<-.2){scene.remove(c);c.geometry.dispose();c.material.dispose();confetti.splice(i,1)}}
+ if(S.running)$('#hTempo').textContent=fmt(elapsed());
+ renderer.render(scene,camera);
+}
+function burst(){for(let i=0;i<160;i++){const m=new THREE.Mesh(new THREE.PlaneGeometry(.16,.1),new THREE.MeshBasicMaterial({color:new THREE.Color().setHSL(Math.random(),.85,.6),side:THREE.DoubleSide}));
+ m.position.set(PX[2]+(Math.random()-.5)*2,LIFT,(Math.random()-.5)*2);m.v=new THREE.Vector3((Math.random()-.5)*9,4+Math.random()*7,(Math.random()-.5)*6);m.r=(Math.random()-.5)*20;m.life=3.5;scene.add(m);confetti.push(m)}}
+function bindPointer(){
+ const el=renderer.domElement,ray=new THREE.Raycaster(),nd=new THREE.Vector2();let down=null;
+ const pick=e=>{const r=el.getBoundingClientRect();nd.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(nd,camera);const h=ray.intersectObjects(hits)[0];return h?h.object.userData.peg:-1};
+ el.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,th:cam.th,ph:cam.ph,drag:false};el.setPointerCapture(e.pointerId)});
+ el.addEventListener('pointermove',e=>{
+  if(down){const dx=e.clientX-down.x,dy=e.clientY-down.y;if(Math.hypot(dx,dy)>6)down.drag=true;
+   if(down.drag){cam.th=Math.max(-1.1,Math.min(1.1,down.th-dx*.006));cam.ph=Math.max(.08,Math.min(1.2,down.ph+dy*.005));updCam();stage.style.cursor='grabbing'}}
+  else{hover=pick(e);stage.style.cursor=hover>=0?'pointer':'grab'}});
+ el.addEventListener('pointerup',e=>{if(down&&!down.drag){const p=pick(e);if(p>=0)clickPeg(p)}down=null;stage.style.cursor='grab'});
+ el.addEventListener('pointerleave',()=>{hover=-1});
+ el.addEventListener('wheel',e=>{e.preventDefault();cam.d=Math.max(12,Math.min(38,cam.d+e.deltaY*.012));updCam()},{passive:false});
+}
+
+/* ---------- jogo ---------- */
+function elapsed(){return S.tAcc+(S.running?(performance.now()-S.t0)/1000:0)}
+function newRound(countRestart){
+ pend=null;
+ if(countRestart&&S.moves>0&&!S.done&&!S.demo){S.rein++;log('Partida reiniciada.','')}
+ tweens.length=0;S.busy=0;
+ S.pegs=[[],[],[]];for(let k=S.n;k>=1;k--)S.pegs[0].push(k);
+ Object.assign(S,{sel:-1,moves:0,hist:[],err:0,dic:0,und:0,t0:0,tAcc:0,running:false,done:false});
+ if(!countRestart)S.rein=0;
+ if(gl){if(discs.length-1!==S.n)buildDiscs();discs.forEach(d=>d&&(d.material.emissiveIntensity=0));placeAll()}
+ $('#hTempo').textContent=fmt(0);banner('Clique em um pino para pegar o disco do topo');updUI();
+}
+function setFase(n){if(S.demo)stopDemo();S.n=n;LS.set('h3d-fase',n);if(gl)buildDiscs();newRound(false);$('#log').innerHTML='';log(`Fase de ${n} discos carregada. Mínimo: ${minOf(n)} movimentos.`,'');renderPhases()}
+function cancelSel(){if(S.sel<0)return;S.sel=-1;if(gl){discs.forEach(d=>d&&(d.material.emissiveIntensity=0));placeAll()}}
+function valid(a,b){const A=S.pegs[a],B=S.pegs[b];return A.length&&(!B.length||B.at(-1)>A.at(-1))}
+let pend=null;
+function clickPeg(p){
+ if(S.done||S.demo)return;
+ if(S.busy){pend=p;return}
+ if(S.sel<0){
+  if(!S.pegs[p].length){flashPad(p,0xff5a45,400,.5);banner(`O pino ${PEGS[p]} está vazio.`);return}
+  S.sel=p;if(gl)liftTop(p);sfx.up();banner(`Disco ${S.pegs[p].at(-1)} selecionado. Escolha o pino de destino.`);updUI();return;
+ }
+ const a=S.sel;
+ if(p===a){S.sel=-1;if(gl)lowerTop(a);sfx.down();banner('Seleção cancelada.');updUI();return}
+ if(valid(a,p)){S.sel=-1;doMove(a,p,'user');return}
+ S.err++;const k=S.pegs[a].at(-1);sfx.err();flashPad(p,0xff5a45,800,.75);
+ log(`Erro: disco ${k} não pode ficar sobre o disco ${S.pegs[p].at(-1)} (pino ${PEGS[p]}).`,'er');
+ banner('Movimento inválido: disco maior sobre menor.');
+ S.sel=-1;if(gl){lowerTop(a,()=>shakeDisc(k))}updUI();
+}
+function doMove(a,b,kind,speed=22){
+ const k=S.pegs[a].pop();S.pegs[b].push(k);S.moves++;
+ if(kind!=='undo')S.hist.push([a,b]);
+ if(!S.running&&!S.done&&!S.demo){S.running=true;S.t0=performance.now()}
+ const fim=()=>{sfx.down();checkWin()};
+ if(gl)animMove(k,a,b,speed,fim);else fim();
+ if(kind!=='demo')log(`${kind==='undo'?'Desfeito: ':''}disco ${k} de ${PEGS[a]} para ${PEGS[b]}`,'');
+ banner(`${S.moves} movimento${S.moves>1?'s':''} · mínimo ${minOf(S.n)}`);updUI();
+}
+function nextMove(k,t){for(;k>=1;k--){const p=S.pegs.findIndex(s=>s.includes(k));if(p!==t){return nextMove(k-1,3-p-t)||[p,t]}}return null}
+function dica(){
+ if(S.done||S.demo||S.busy)return;
+ cancelSel();
+ const m=nextMove(S.n,2);if(!m)return;S.dic++;sfx.hint();
+ flashPad(m[0],0xffe066,1800,.8);flashPad(m[1],0x7be08a,1800,.8);
+ log(`Dica: mova o disco do topo de ${PEGS[m[0]]} para ${PEGS[m[1]]}.`,'di');banner(`Dica: ${PEGS[m[0]]} → ${PEGS[m[1]]}`);updUI();
+}
+function undo(){
+ if(S.done||S.demo||S.busy||!S.hist.length)return;
+ cancelSel();
+ const[a,b]=S.hist.pop();S.und++;doMove(b,a,'undo');
+}
+let demoT=null;
+function startDemo(){
+ newRound(false);S.demo=true;$('#bDemo').textContent='Parar demonstração';$('#bDemo').classList.add('on');
+ log('Demonstração iniciada: esta rodada não pontua.','di');banner('Demonstração automática da solução ótima');
+ const sp=S.n<=4?7:S.n<=6?11:16;
+ demoT=setInterval(()=>{if(S.busy)return;const m=nextMove(S.n,2);if(!m){stopDemo(true);return}doMove(m[0],m[1],'demo',sp)},40);
+ updUI();
+}
+function stopDemo(fim){clearInterval(demoT);demoT=null;S.demo=false;$('#bDemo').textContent='Demonstração';$('#bDemo').classList.remove('on');
+ if(fim){log(`Demonstração concluída em ${S.moves} movimentos. Agora é a sua vez!`,'ok');banner('Demonstração concluída. Reinicie para jogar valendo.');S.done=true}
+ else newRound(false);updUI()}
+function checkWin(){
+ if(S.done||S.pegs[2].length!==S.n)return;
+ if(S.demo)return;
+ S.tAcc=elapsed();S.running=false;S.done=true;$('#hTempo').textContent=fmt(S.tAcc);
+ sfx.win();if(gl)burst();
+ const res={pts:calcPts(S.n,S.moves,S.tAcc,S.err,S.dic,S.und),mov:S.moves,tempo:+S.tAcc.toFixed(1),err:S.err,dic:S.dic,und:S.und,rein:S.rein,data:Date.now()};
+ const prev=BEST[S.n];const rec=!prev||res.pts>prev.pts;
+ if(rec){BEST[S.n]=res;LS.set('h3d-best',BEST)}
+ log(`Torre concluída: ${res.mov} movimentos em ${fmt(res.tempo)} · ${res.pts} pontos.`,'ok');
+ showWin(res,rec);renderPhases();updUI();
+ submit(S.n,res).then(st=>{$('#wMsg').textContent=st}).catch(()=>{$('#wMsg').textContent='Não foi possível enviar ao ranking agora. Seu recorde ficou salvo neste navegador.'});
+}
+function showWin(r,rec){
+ const min=minOf(S.n);
+ $('#wTit').textContent=`${S.n} discos concluídos${rec?' · novo recorde!':''}`;
+ $('#wPts').textContent=r.pts.toLocaleString('pt-BR')+' pts';
+ const L=[['Movimentos',`${r.mov} (mínimo ${min})`],['Eficiência',Math.round(Math.min(1,min/r.mov)*100)+'%'],['Tempo',fmt(r.tempo)],['Erros de regra',r.err],['Dicas',r.dic],['Desfazer',r.und],['Reinícios',r.rein]];
+ $('#wBrk').innerHTML=L.map(([a,b])=>`<div><span>${a}</span><b>${esc(b)}</b></div>`).join('');
+ $('#wMsg').textContent='Registrando…';$('#bWinNext').hidden=S.n>=8;
+ try{$('#dWin').showModal()}catch(e){$('#dWin').setAttribute('open','')}
+}
+
+/* ---------- interface ---------- */
+function banner(t){$('#banner').textContent=t}
+function log(t,cls){const li=document.createElement('li');if(cls)li.className=cls;const tm=document.createElement('time');tm.textContent=new Date().toLocaleTimeString('pt-BR');li.append(tm,document.createTextNode(t));$('#log').prepend(li);while($('#log').children.length>60)$('#log').lastChild.remove()}
+function updUI(){
+ const min=minOf(S.n),ef=S.moves?Math.min(1,min/S.moves):1;
+ $('#hMov').textContent=`${S.moves} / ${min}`;$('#kMin').textContent=min;$('#kErr').textContent=S.err;$('#kDica').textContent=S.dic;$('#kUndo').textContent=S.und;$('#kRein').textContent=S.rein;
+ $('#kEf').textContent=Math.round(ef*100)+'%';$('#mEf').style.width=ef*100+'%';$('#mEf').style.background=ef>.8?'var(--ok)':ef>.5?'var(--hint)':'var(--acc)';
+ $('#kPts').textContent=S.demo?'—':calcPts(S.n,Math.max(S.moves,min),elapsed(),S.err,S.dic,S.und).toLocaleString('pt-BR');
+ $('#kBest').textContent=BEST[S.n]?BEST[S.n].pts.toLocaleString('pt-BR'):'—';
+ $$('#pegbtns button').forEach((b,i)=>b.classList.toggle('sel',i===S.sel));
+}
+setInterval(()=>{if(S.running)updUI()},500);
+function renderPhases(){
+ const nomes={3:'Aquecimento',4:'Iniciante',5:'Intermediário',6:'Avançado',7:'Expert',8:'Mestre de Hanói'};
+ $('#phases').innerHTML=FASES.map(n=>`<button type="button" class="ph${n===S.n?' on':''}" data-n="${n}"><b>${n} discos</b><small>${nomes[n]} · mín ${minOf(n)}</small><span class="best">${BEST[n]?'Recorde '+BEST[n].pts.toLocaleString('pt-BR')+' pts':'<span style="color:var(--mut);font-weight:500">Não jogado</span>'}</span></button>`).join('');
+}
+$('#phases').addEventListener('click',e=>{const b=e.target.closest('.ph');if(b)setFase(+b.dataset.n)});
+$('#pegbtns').addEventListener('click',e=>{const b=e.target.closest('button');if(b)clickPeg(+b.dataset.p)});
+$('#bUndo').onclick=undo;$('#bDica').onclick=dica;$('#bReset').onclick=()=>{if(S.demo)stopDemo();newRound(true)};
+$('#bDemo').onclick=()=>S.demo?stopDemo():startDemo();
+$('#bCam').onclick=()=>{cam.th=0;cam.ph=.17;resize()};
+const somTxt=()=>{$('#bSom').textContent='Som: '+(somOn?'ligado':'desligado');$('#bSom').setAttribute('aria-pressed',somOn)};somTxt();
+$('#bSom').onclick=()=>{somOn=!somOn;LS.set('h3d-som',somOn);somTxt()};
+document.addEventListener('keydown',e=>{
+ if(e.target.closest('input,select,textarea,dialog')||!$('#v-jogar').classList.contains('on'))return;
+ const k=e.key.toLowerCase();
+ if(k==='1'||k==='2'||k==='3'){clickPeg(+k-1)}else if(k==='z')undo();else if(k==='h')dica();else if(k==='r'){if(S.demo)stopDemo();newRound(true)}
+});
+$('#bWinNext').onclick=()=>{$('#dWin').close();setFase(Math.min(8,S.n+1))};
+$('#bWinAgain').onclick=()=>{$('#dWin').close();newRound(false)};
+$('#bWinRank').onclick=()=>{$('#dWin').close();location.hash='ranking'};
+
+/* ---------- identificação ---------- */
+function oficial(){return !!(db&&me&&cfg&&cfg.codigo&&P.nome&&P.codigo&&P.codigo.trim().toUpperCase()===String(cfg.codigo).trim().toUpperCase())}
+function updWho(){
+ $('#whoNome').textContent=P.nome||'Não identificado';
+ const of=oficial();$('#whoTag').textContent=of?'Oficial':'Treino';$('#whoTag').classList.toggle('of',of);
+ $('#btnId').textContent=P.nome?'Alterar':'Identificar';
+}
+function openId(){$('#iNome').value=P.nome;$('#iTurma').value=P.turma;$('#iCod').value=P.codigo;
+ $('#idMsg').textContent=!window.claude?'Ranking compartilhado indisponível nesta visualização: você jogará em modo Treino.':db?'':'Conectando ao ranking compartilhado…';
+ try{$('#dId').showModal()}catch(e){$('#dId').setAttribute('open','')}}
+$('#btnId').onclick=openId;$('#bIdCancel').onclick=()=>$('#dId').close();
+$('#fId').addEventListener('submit',e=>{e.preventDefault();
+ P={nome:$('#iNome').value.trim().slice(0,60),turma:$('#iTurma').value.trim().slice(0,40),codigo:$('#iCod').value.trim().slice(0,30)};
+ if(!P.nome){$('#idMsg').textContent='Informe seu nome.';return}
+ LS.set('h3d-id',P);updWho();
+ if(P.codigo&&cfg&&!oficial())log('Código do campeonato não confere: você está em modo Treino.','er');
+ else if(oficial())log(`Identificado como ${P.nome}: participação oficial ativa.`,'ok');
+ else log(`Identificado como ${P.nome}: modo Treino.`,'');
+ $('#dId').close();renderRank();
+ if(oficial())syncLocalBest();
+});
+
+/* ---------- ranking compartilhado ---------- */
+async function submit(n,res){
+ if(!oficial())return P.nome?'Modo Treino: recorde salvo neste navegador. Informe o código do campeonato para valer no ranking.':'Modo Treino: identifique-se com o código do campeonato para entrar no ranking.';
+ const ref=db.doc('ranking/'+me);const s=await ref.get();const cur=s.exists?s.data():{};
+ const fases={...(cur.fases||{})};const old=fases[n];
+ if(old&&old.pts>=res.pts)return `Enviado. Sua melhor marca oficial nesta fase continua ${old.pts.toLocaleString('pt-BR')} pts.`;
+ fases[n]=res;await ref.set(docOf(fases));return 'Nova marca oficial registrada no ranking e no Telão!';
+}
+function docOf(fases){const total=Object.values(fases).reduce((a,f)=>a+(f.pts||0),0);return{nome:P.nome,turma:P.turma,fases,total,atualizado:Date.now()}}
+async function syncLocalBest(){try{
+ const ref=db.doc('ranking/'+me);const s=await ref.get();const cur=s.exists?s.data():{};const fases={...(cur.fases||{})};
+ let mud=!s.exists||cur.nome!==P.nome||cur.turma!==P.turma;
+ if(mud&&s.exists)await ref.set(docOf(fases));
+}catch(e){}}
+function dataRows(){
+ if(rows)return rows;
+ if(!P.nome||!Object.keys(BEST).length)return[];
+ const t=Object.values(BEST).reduce((a,f)=>a+f.pts,0);return[{id:'local',nome:P.nome,turma:P.turma,fases:BEST,total:t}];
+}
+function renderRank(){
+ const all=dataRows().slice().sort((a,b)=>(b.total||0)-(a.total||0));
+ const turmas=[...new Set(all.map(r=>r.turma).filter(Boolean))].sort();
+ const sel=$('#fTurma'),cv=sel.value;sel.innerHTML='<option value="">Todas as turmas</option>'+turmas.map(t=>`<option${t===cv?' selected':''}>${esc(t)}</option>`).join('');
+ const q=$('#fBusca').value.trim().toLowerCase(),tf=sel.value;
+ const list=all.map((r,i)=>({...r,pos:i+1})).filter(r=>(!tf||r.turma===tf)&&(!q||String(r.nome).toLowerCase().includes(q)));
+ $('#rkSrc').textContent=rows?`Ranking oficial compartilhado · ${all.length} competidor${all.length===1?'':'es'}`:'Ranking compartilhado indisponível: mostrando apenas seus recordes deste navegador.';
+ $('#rkBody').innerHTML=list.length?list.map(r=>`<tr class="${r.id===me||r.id==='local'?'me':''}"><td class="pos">${r.pos}º</td><td>${esc(r.nome)}</td><td>${esc(r.turma||'—')}</td>${FASES.map(n=>`<td class="n">${r.fases&&r.fases[n]?Number(r.fases[n].pts).toLocaleString('pt-BR'):'—'}</td>`).join('')}<td class="n tot">${Number(r.total||0).toLocaleString('pt-BR')}</td></tr>`).join(''):`<tr><td colspan="10" style="text-align:center;color:var(--mut);padding:28px">Nenhum competidor ainda. Seja o primeiro a concluir uma fase!</td></tr>`;
+}
+$('#fBusca').addEventListener('input',renderRank);$('#fTurma').addEventListener('change',renderRank);
+function renderTelao(){
+ const all=dataRows().slice().sort((a,b)=>(b.total||0)-(a.total||0)),top=all.slice(0,10),mx=top[0]?.total||1;
+ $('#tsPart').textContent=all.length;
+ $('#tsFases').textContent=all.reduce((a,r)=>a+Object.keys(r.fases||{}).length,0);
+ const b8=all.map(r=>r.fases&&r.fases[8]).filter(Boolean).sort((a,b)=>b.pts-a.pts)[0];
+ $('#tsTop8').textContent=b8?fmt(b8.tempo):'—';
+ const up=Math.max(0,...all.map(r=>r.atualizado||0));$('#tsUlt').textContent=up?new Date(up).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'—';
+ $('#tlList').innerHTML=top.length?top.map((r,i)=>`<div class="tl-row"><i class="bar" style="width:${Math.max(4,(r.total||0)/mx*100)}%"></i><span class="p">${i+1}</span><div><div class="nm">${esc(r.nome)}</div><div class="tm">${esc(r.turma||'')} · ${Object.keys(r.fases||{}).length} de 6 fases</div></div><span class="sc">${Number(r.total||0).toLocaleString('pt-BR')}</span></div>`).join(''):'<div class="empty">Aguardando os primeiros competidores…</div>';
+}
+$('#bFull').onclick=()=>{const el=$('#v-telao');(el.requestFullscreen?el.requestFullscreen():Promise.reject()).catch(()=>{})};
+
+/* ---------- navegação ---------- */
+function route(){const v=(location.hash||'#jogar').slice(1);const ok=['jogar','ranking','telao','regras'].includes(v)?v:'jogar';
+ $$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+ok));$$('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===ok));
+ if(ok==='jogar')resize();if(ok==='ranking')renderRank();if(ok==='telao')renderTelao()}
+addEventListener('hashchange',route);
+
+/* ---------- regras: barras ---------- */
+$('#stepsBars').innerHTML=FASES.map(n=>`<div><b>${n} discos</b><div style="background:var(--bg2);border-radius:99px"><span style="display:block;width:${Math.max(2,minOf(n)/255*100)}%"></span></div><small>${minOf(n)} mov.</small></div>`).join('');
+
+/* ---------- início ---------- */
+renderPhases();updWho();
+if(hasGL){try{setupGL();buildDiscs()}catch(e){gl=false;$('#loading').textContent='Seu navegador não conseguiu abrir a cena 3D. Use os botões A, B e C.'}}
+else $('#loading').textContent='Não foi possível carregar o motor 3D. Use os botões A, B e C para jogar.';
+newRound(false);log(`Fase de ${S.n} discos carregada. Mínimo: ${minOf(S.n)} movimentos.`,'');
+route();renderRank();renderTelao();
+if(!P.nome)setTimeout(openId,600);
+
+(async()=>{
+ if(!window.claude){updWho();return}
+ const tm=setTimeout(()=>{if(!rows){$('#rkSrc').textContent='Ranking compartilhado indisponível agora: mostrando seus recordes deste navegador.'}},10000);
+ try{
+  const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);db=d;if(u)me=await u.id();
+  if(!db){clearTimeout(tm);renderRank();return}
+  try{const s=await db.doc('config/campeonato').get();if(s.exists){cfg=s.data();if(cfg.nome){$('#campNome').textContent=cfg.nome;$('#tlTitulo').textContent=cfg.nome}}}catch(e){}
+  updWho();$('#idMsg').textContent='';
+  db.collection('ranking').onSnapshot(q=>{clearTimeout(tm);rows=q.docs.map(x=>({id:x.id,...x.data()}));renderRank();renderTelao()},()=>{clearTimeout(tm);renderRank()});
+  if(oficial())syncLocalBest();
+ }catch(e){clearTimeout(tm);updWho()}
+})();
+}
+</script>
+</body>
+</html>
