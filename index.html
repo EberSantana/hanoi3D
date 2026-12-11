@@ -387,7 +387,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
 /* URL do Web App do Google Apps Script (banco de dados na planilha). */
-const GAS_URL='';
+const GAS_URL='https://script.google.com/macros/s/AKfycbx-VjgMm2l-7peawsnjuFsWH87SACCnj42REIOz27GRIcfKVQNGkMVrpZYeBxVWbMwL0A/exec';
 
 /*ENGINE*/
 const Engine=(()=>{
@@ -883,7 +883,7 @@ function nomeProprio(s){return s.toLowerCase().split(' ').map((w,i)=>i>0&&PART.h
 function parseLista(txt,titulo){
  const out=[],vistos=new Set();
  String(txt||'').replace(/\r/g,'').split('\n').forEach(linha=>{
-  linha=linha.replace(/^﻿/,'').trim();if(!linha)return;
+  linha=linha.replace(/^\uFEFF/,'').trim();if(!linha)return;
   let partes=linha.split(/\t|;/).map(x=>x.replace(/^"|"$/g,'').trim()).filter(Boolean);
   if(partes.length===1&&linha.includes(','))partes=linha.split(',').map(x=>x.replace(/^"|"$/g,'').trim()).filter(Boolean);
   if(partes.some(p=>/^nome\b/i.test(p))&&partes.some(p=>/matr/i.test(p)||/^nome$/i.test(p)))return;
@@ -900,7 +900,7 @@ function parseLista(txt,titulo){
 function prevLista(){const l=parseLista($('#tLista').value,$('#tTitulo').checked);$('#tPrev').textContent=l.length?`${l.length} aluno${l.length>1?'s':''} reconhecido${l.length>1?'s':''}: ${l.slice(0,4).map(a=>a.nome).join(', ')}${l.length>4?'…':''}`:'Nenhum aluno na lista.'}
 $('#tLista').addEventListener('input',prevLista);$('#tTitulo').addEventListener('change',prevLista);
 $('#tArq').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;
- let txt=await f.text();if(txt.includes('�')){try{txt=new TextDecoder('windows-1252').decode(await f.arrayBuffer())}catch(_){}}
+ let txt=await f.text();if(txt.includes('\uFFFD')){try{txt=new TextDecoder('windows-1252').decode(await f.arrayBuffer())}catch(_){}}
  $('#tLista').value=txt;prevLista()});
 async function adm(op,extra={}){
  const r=await gas({acao:'admin',senha:senhaProf,op,...extra});
@@ -962,7 +962,7 @@ function rankingCSV(){
  ordena(dataRows()).forEach((r,i)=>linhas.push([i+1,r.nome,r.turma,...FASES.map(n=>r.fases&&r.fases[n]?r.fases[n].pts:''),r.total,Math.round(tempoTot(r)*10)/10]));
  return linhas.map(l=>l.map(x=>{x=String(x??'');if(/^[=+\-@]/.test(x))x="'"+x;return /[;"\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x}).join(';')).join('\r\n');
 }
-$('#bCsv').onclick=async()=>{await loadRanking();const blob=new Blob(['﻿'+rankingCSV()],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ranking-hanoi3d.csv';document.body.append(a);a.click();a.remove();profMsg('Ranking baixado.')};
+$('#bCsv').onclick=async()=>{await loadRanking();const blob=new Blob(['\uFEFF'+rankingCSV()],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ranking-hanoi3d.csv';document.body.append(a);a.click();a.remove();profMsg('Ranking baixado.')};
 $('#bCsvCopy').onclick=async()=>{await loadRanking();try{await navigator.clipboard.writeText(rankingCSV().replace(/;/g,'\t'));profMsg('Ranking copiado: cole direto numa planilha.')}catch(_){profMsg('Não foi possível copiar.',true)}};
 function askTexto(msg,valor){return new Promise(r=>{askRes=ok=>r(ok?$('#cInp').value.trim():null);$('#cMsg').textContent=msg;const i=$('#cInp');i.hidden=false;i.value=valor||'';openDlg('#dConf');setTimeout(()=>i.select(),30)})}
 
