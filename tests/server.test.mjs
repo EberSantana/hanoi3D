@@ -22,9 +22,9 @@ test('setup cria as abas e uma senha de professor aleatória', () => {
   assert.match(senha, /^[A-Z2-9]{10}$/);
 });
 
-test('professor: senha errada é recusada e há bloqueio após 10 tentativas', () => {
+test('professor: senha errada é recusada e há bloqueio após 20 tentativas', () => {
   const { post, admin } = mockEnv();
-  for (let i = 0; i < 10; i++) assert.equal(post({ acao: 'admin', senha: 'x', op: 'painel' }).ok, false);
+  for (let i = 0; i < 20; i++) assert.equal(post({ acao: 'admin', senha: 'x', op: 'painel' }).ok, false);
   assert.match(admin('painel').msg, /Muitas tentativas/);
 });
 
@@ -376,4 +376,42 @@ test('ao vivo: só finalista com a final aberta; estado validado; Telão recebe 
 test('ao vivo: final fechada devolve lista vazia', () => {
   const { get } = mockEnv();
   assert.deepEqual(get({ acao: 'aovivo' }).jogadores, []);
+});
+
+/* ============== regressão: Config com chaves repetidas ============== */
+test('setup rodado várias vezes não duplica chaves vazias (ex.: final_alunos)', () => {
+  const { ctx, sheets } = mockEnv();
+  ctx.API.setup(); ctx.API.setup(); ctx.API.setup();
+  const chaves = sheets.Config.d.slice(1).filter(Boolean).map(r => r[0]);
+  assert.equal(chaves.length, new Set(chaves).size, 'nenhuma chave repetida: ' + chaves.join(','));
+});
+
+test('planilha que já tem chave repetida: setup limpa e a final funciona (vale a primeira linha)', () => {
+  const env = comTurma();
+  env.sheets.Config.d.push(['final_alunos', '']);          // situação real encontrada na planilha
+  env.store.config && delete env.store.config;
+  const ids = ['Ana Souza', 'Bruno Lima'].map(env.al);
+  const r = env.admin('final', { status: 'aberta', fase: 3, tentativas: 1, alunos: ids });
+  assert.equal(r.ok, true);
+  assert.deepEqual(r.final.alunos, ids, 'finalistas lidos da primeira linha, mesmo com duplicada vazia');
+  assert.equal(env.get({ acao: 'aovivo' }).jogadores.length, 2);
+  env.ctx.API.setup();
+  const chaves = env.sheets.Config.d.slice(1).filter(Boolean).map(x => x[0]);
+  assert.equal(chaves.filter(k => k === 'final_alunos').length, 1, 'setup remove a duplicada');
+  assert.deepEqual(env.get().final.alunos, ids);
+});
+
+test('LGPD: professor pode abreviar nomes no Ranking/Telão/ao vivo; identificação continua com nome completo', () => {
+  const { admin, post, get, base, t, al } = comTurma(['Ana Clara de Souza', 'Bruno Lima']);
+  post(base(3, 'Ana Clara de Souza'));
+  assert.equal(get().rows[0].nome, 'Ana Clara de Souza');
+  const r = admin('config', { abreviar: true });
+  assert.equal(r.config.abreviar, true);
+  assert.equal(get().rows[0].nome, 'Ana C. S.');
+  admin('final', { status: 'aberta', fase: 3, tentativas: 1, alunos: [al('Ana Clara de Souza'), al('Bruno Lima')] });
+  assert.deepEqual(get({ acao: 'aovivo' }).jogadores.map(j => j.nome), ['Ana C. S.', 'Bruno L.']);
+  assert.deepEqual(get().final.resultado.map(j => j.nome).sort(), ['Ana C. S.', 'Bruno L.']);
+  assert.ok(get({ acao: 'alunos', turma: t.id }).alunos.some(a => a.nome === 'Ana Clara de Souza'), 'lista para o aluno se identificar continua completa');
+  admin('config', { abreviar: false });
+  assert.equal(get().rows[0].nome, 'Ana Clara de Souza');
 });

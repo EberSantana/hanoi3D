@@ -104,18 +104,21 @@ function limparCache() { cache().removeAll(['config', 'ranking', 'turmas', 'alun
 function setup() {
   const sh = aba('Config');
   const atual = {};
-  linhas('Config', 2).forEach(function (r) { atual[String(r[0]).trim()] = r[1]; });
+  linhas('Config', 2).forEach(function (r) { const k = String(r[0]).trim().toLowerCase(); if (k && !(k in atual)) atual[k] = r[1]; });
+  const tem = function (k) { return Object.prototype.hasOwnProperty.call(atual, k); };
   const add = [];
-  if (!atual.nome) add.push(['nome', 'Campeonato de Torre de Hanói 2027 · IFS Tobias Barreto']);
-  if (!atual.aberto) add.push(['aberto', 'SIM']);
-  if (!atual.senha_professor) add.push(['senha_professor', gerarCodigo(10)]);
-  if (!atual.modalidade) add.push(['modalidade', 'TEMPO']);
-  if (!atual.final_status) add.push(['final_status', 'NAO']);
-  if (!atual.final_fase) add.push(['final_fase', '5']);
-  if (!atual.final_tentativas) add.push(['final_tentativas', '1']);
-  if (!atual.final_alunos) add.push(['final_alunos', '']);
-  if (!atual.fases_tempo) add.push(['fases_tempo', FASES_TEMPO_PADRAO.join(',')]);
+  if (!tem('nome')) add.push(['nome', 'Campeonato de Torre de Hanói 2027 · IFS Tobias Barreto']);
+  if (!tem('aberto')) add.push(['aberto', 'SIM']);
+  if (!tem('senha_professor')) add.push(['senha_professor', gerarCodigo(10)]);
+  if (!tem('modalidade')) add.push(['modalidade', 'TEMPO']);
+  if (!tem('final_status')) add.push(['final_status', 'NAO']);
+  if (!tem('final_fase')) add.push(['final_fase', '5']);
+  if (!tem('final_tentativas')) add.push(['final_tentativas', '1']);
+  if (!tem('final_alunos')) add.push(['final_alunos', '']);
+  if (!tem('nomes_publicos')) add.push(['nomes_publicos', 'COMPLETO']);
+  if (!tem('fases_tempo')) add.push(['fases_tempo', FASES_TEMPO_PADRAO.join(',')]);
   if (add.length) sh.getRange(sh.getLastRow() + 1, 1, add.length, 2).setValues(add);
+  removerDuplicadasConfig();
   ['Turmas', 'Alunos', 'Ranking'].forEach(aba);
   atualizarCabecalho('Tentativas');
   atualizarCabecalho('Ranking');
@@ -126,10 +129,11 @@ function setup() {
 function config() {
   const c = cache().get('config');
   if (c) return JSON.parse(c);
-  const cfg = { nome: 'Campeonato de Torre de Hanói', aberto: 'SIM', senha_professor: '', modalidade: 'PONTOS', final_status: 'NAO', final_fase: '5', final_tentativas: '1', final_alunos: '', fases_tempo: FASES_TEMPO_PADRAO.join(',') };
+  const cfg = { nome: 'Campeonato de Torre de Hanói', aberto: 'SIM', senha_professor: '', modalidade: 'PONTOS', final_status: 'NAO', final_fase: '5', final_tentativas: '1', final_alunos: '', fases_tempo: FASES_TEMPO_PADRAO.join(','), nomes_publicos: 'COMPLETO' };
+  const vistos = {};
   linhas('Config', 2).forEach(function (r) {
     const k = String(r[0]).trim().toLowerCase();
-    if (k) cfg[k] = String(r[1]).trim();
+    if (k && !vistos[k]) { vistos[k] = 1; cfg[k] = String(r[1] == null ? '' : r[1]).trim(); }   // vale a primeira linha de cada chave
   });
   cache().put('config', JSON.stringify(cfg), 60);
   return cfg;
@@ -138,6 +142,26 @@ function setConfig(k, v) {
   const sh = aba('Config'), rows = linhas('Config', 2);
   for (let i = 0; i < rows.length; i++) if (String(rows[i][0]).trim().toLowerCase() === k) { sh.getRange(i + 2, 2).setValue(v); cache().remove('config'); return; }
   sh.appendRow([k, v]); cache().remove('config');
+}
+/** Remove linhas repetidas da aba Config (mantém a primeira de cada chave). */
+function removerDuplicadasConfig() {
+  const sh = aba('Config'), rows = linhas('Config', 1), vistos = {};
+  for (let i = 0; i < rows.length; i++) {
+    const k = String(rows[i][0]).trim().toLowerCase();
+    if (k) { if (vistos[k]) vistos[k].push(i + 2); else vistos[k] = []; }
+  }
+  const apagar = [];
+  Object.keys(vistos).forEach(function (k) { apagar.push.apply(apagar, vistos[k]); });
+  apagar.sort(function (a, b) { return b - a; }).forEach(function (l) { sh.deleteRow(l); });
+  if (apagar.length) cache().remove('config');
+  return apagar.length;
+}
+/** LGPD: no Ranking/Telão o professor pode exibir só o primeiro nome + iniciais (ex.: "Ana C. S."). */
+function abreviar() { return /^abrev/i.test(String(config().nomes_publicos || '')); }
+function nomePublico(nome) {
+  if (!abreviar()) return nome;
+  const p = String(nome).split(' ').filter(String), part = ['da', 'de', 'do', 'das', 'dos', 'e'];
+  return p.length < 2 ? nome : p[0] + ' ' + p.slice(1).filter(function (x) { return part.indexOf(x.toLowerCase()) < 0; }).map(function (x) { return x.charAt(0).toUpperCase() + '.'; }).join(' ');
 }
 function aberto() { return !/^(n|nao|não|false|0|encerrado|fechado)$/i.test(String(config().aberto || '').trim()); }
 function modalidade() { return /^tempo$/i.test(String(config().modalidade || '').trim()) ? 'tempo' : 'pontos'; }
@@ -376,7 +400,7 @@ function resultadoFinal() {
   const res = {};
   fc.alunos.forEach(function (aid) {
     const al = amap[aid]; if (!al) return;
-    res[aid] = { id: aid, nome: al.nome, turma: tmap[al.turma] ? tmap[al.turma].nome : '', tf: null, tempo: null, pen: null, usadas: 0, classif: pos[aid] || 9999 };
+    res[aid] = { id: aid, nome: nomePublico(al.nome), turma: tmap[al.turma] ? tmap[al.turma].nome : '', tf: null, tempo: null, pen: null, usadas: 0, classif: pos[aid] || 9999 };
   });
   linhas('Tentativas', T.TF).forEach(function (v) {
     if (String(v[T.FINAL - 1]) !== 'SIM' || Number(v[T.N - 1]) !== fc.fase) return;
@@ -399,7 +423,7 @@ function ranking() {
   const rows = classificacao(agregar()).map(function (j) {
     const tf = {};
     fasesTempo().forEach(function (n) { if (j.tfases[n]) tf[n] = { tf: j.tfases[n].tf, tempo: j.tfases[n].tempo, pen: j.tfases[n].pen }; });
-    return { id: j.id, nome: j.nome, turma: j.turma, fases: j.fases, total: j.totalPts, tfases: tf, completas: j.completas, totalTempo: j.totalTempo, penTotal: j.penTotal, atualizado: j.atualizado };
+    return { id: j.id, nome: nomePublico(j.nome), turma: j.turma, fases: j.fases, total: j.totalPts, tfases: tf, completas: j.completas, totalTempo: j.totalTempo, penTotal: j.penTotal, atualizado: j.atualizado };
   });
   const fc = finalCfg();
   const res = {
@@ -415,10 +439,10 @@ function ranking() {
 function admin(b) {
   const c = cache();
   const falhas = Number(c.get('falhas') || 0);
-  if (falhas >= 10) return { ok: false, msg: 'Muitas tentativas de senha. Aguarde 10 minutos.' };
+  if (falhas >= 20) return { ok: false, msg: 'Muitas tentativas de senha. Aguarde 5 minutos.' };
   const senha = String(config().senha_professor || '');
   if (!senha || String(b.senha || '') !== senha) {
-    c.put('falhas', String(falhas + 1), 600);
+    c.put('falhas', String(falhas + 1), 300);
     return { ok: false, auth: false, msg: 'Senha do professor incorreta.' };
   }
   const op = b.op;
@@ -450,7 +474,7 @@ function painel() {
   const a = alunos(), fc = finalCfg();
   return {
     ok: true,
-    config: { nome: config().nome, aberto: aberto(), modalidade: modalidade(), fases: fasesTempo() },
+    config: { nome: config().nome, aberto: aberto(), modalidade: modalidade(), fases: fasesTempo(), abreviar: abreviar() },
     final: { status: fc.status, fase: fc.fase, tentativas: fc.tentativas, alunos: fc.alunos },
     turmas: turmas().map(function (t) {
       return { id: t.id, nome: t.nome, codigo: t.codigo, alunos: a.filter(function (x) { return x.turma === t.id; }).map(function (x) { return { id: x.id, nome: x.nome, matricula: x.matricula }; }) };
@@ -544,6 +568,7 @@ function excluirTurma(turmaId) {
 function salvarConfig(b) {
   if (b.nome != null) { const n = texto(b.nome, 80); if (n.length < 3) return { ok: false, msg: 'Nome do campeonato inválido.' }; setConfig('nome', celula(n)); }
   if (b.aberto != null) setConfig('aberto', b.aberto ? 'SIM' : 'NÃO');
+  if (b.abreviar != null) setConfig('nomes_publicos', b.abreviar ? 'ABREVIADO' : 'COMPLETO');
   if (b.modalidade != null) {
     if (['pontos', 'tempo'].indexOf(b.modalidade) < 0) return { ok: false, msg: 'Modalidade inválida.' };
     setConfig('modalidade', b.modalidade.toUpperCase());
@@ -614,7 +639,7 @@ function aoVivo() {
   const jogadores = fc.alunos.filter(function (a) { return amap[a]; }).map(function (aid) {
     const al = amap[aid], raw = got['aovivo:' + aid];
     const e = raw ? JSON.parse(raw) : null;
-    return { id: aid, nome: al.nome, turma: tmap[al.turma] ? tmap[al.turma].nome : '', estado: e };
+    return { id: aid, nome: nomePublico(al.nome), turma: tmap[al.turma] ? tmap[al.turma].nome : '', estado: e };
   });
   return { ok: true, status: fc.status, fase: fc.fase, tentativas: fc.tentativas, agora: Date.now(), jogadores: jogadores };
 }
