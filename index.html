@@ -773,11 +773,11 @@ function updUI(){
  $('#bUndo').disabled=S.done||S.demo||!S.hist.length;$('#bDica').disabled=S.done||S.demo;
 }
 setInterval(()=>{if(S.running){$('#hTempo').textContent=fmt(elapsed());updUI()}},100);
-const NOMES={3:'Aquecimento',4:'Iniciante',5:'Intermediário',6:'Avançado',7:'Expert',8:'Mestre de Hanói'};
+const NOMES={3:'Aprendiz',4:'Explorador',5:'Estrategista',6:'Especialista',7:'Mestre',8:'Grão-Mestre'};
 function renderPhases(){
  const fin=isFinalista(),honra=n=>MODO==='campeonato'&&porTempo()&&!FT.includes(n);
  $('#phases').innerHTML=FASES.map(n=>{const b=bestDe(n),off=fin&&n!==FINAL.fase;
-  const sub=fin&&n===FINAL.fase?'Grande Final':honra(n)?'Fase de honra · não conta':`${NOMES[n]} · mín ${minOf(n)}`;
+  const sub=`${NOMES[n]} · `+(fin&&n===FINAL.fase?'Grande Final':honra(n)?'fase de honra':`mín ${minOf(n)}`);
   return `<button type="button" class="ph${n===S.n?' on':''}" data-n="${n}" aria-pressed="${n===S.n}"${off?' disabled':''}><b>${n} discos</b><small>${sub}</small><span class="best">${b?(porTempo()?'Melhor '+fmtS(b.tf):'Recorde '+nf(b.pts)+' pts'):'<span class="nj">Não jogado</span>'}</span></button>`}).join('');
 }
 $('#phases').addEventListener('click',e=>{const b=e.target.closest('.ph');if(b)pedirFase(+b.dataset.n)});
