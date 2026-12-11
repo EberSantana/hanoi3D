@@ -332,7 +332,7 @@ function criarTurma(b) {
   aba('Turmas').appendRow([id, celula(nome), codigo, new Date()]);
   cache().remove('turmas');
   const r = addAlunos(id, b.alunos);
-  return { ok: true, turma: id, msg: 'Turma "' + nome + '" criada com código ' + codigo + (r.inseridos ? ' e ' + r.inseridos + ' alunos.' : '.') };
+  return { ok: true, turma: id, msg: 'Turma "' + nome + '" criada com código ' + codigo + (r.inseridos ? ' e ' + r.inseridos + (r.inseridos === 1 ? ' aluno.' : ' alunos.') : '.') };
 }
 
 function codigoUnico() {
