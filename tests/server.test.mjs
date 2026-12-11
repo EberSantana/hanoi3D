@@ -77,7 +77,8 @@ test('novo código invalida o anterior', () => {
 });
 
 test('registrar todas as fases: pontos recalculados; nome e turma vêm da planilha', () => {
-  const { post, get, base } = comTurma();
+  const { post, get, base, admin } = comTurma();
+  admin('config', { modalidade: 'pontos' });
   let total = 0;
   for (const n of [3, 4, 5, 6, 7, 8]) {
     const r = post(base(n, 'Ana Souza', { pts: 999999, nome: 'Hacker' }));
@@ -112,8 +113,9 @@ test('envio repetido (mesmo id) não duplica', () => {
   assert.equal(sheets.Tentativas.getLastRow(), 2);
 });
 
-test('ranking: melhor marca por fase, desempate por tempo, aba Ranking preenchida', () => {
-  const { post, get, sheets, base } = comTurma();
+test('modalidade PONTOS: melhor marca por fase, desempate por tempo, aba Ranking preenchida', () => {
+  const { post, get, sheets, base, admin } = comTurma();
+  admin('config', { modalidade: 'pontos' });
   post(base(3, 'Ana Souza', { tempo: 60 }));
   assert.equal(post(base(3, 'Ana Souza', { tempo: 4 })).recorde, true);
   const r3 = post(base(3, 'Ana Souza', { tempo: 90 }));
@@ -144,6 +146,11 @@ test('remover aluno e excluir turma tiram do ranking mas preservam as tentativas
   assert.deepEqual(get().rows, []);
   assert.equal(sheets.Tentativas.getLastRow(), 3);
   assert.equal(get({ acao: 'turmas' }).turmas.length, 0);
+});
+
+test('setup usa a modalidade TEMPO por padrão', () => {
+  const { get } = mockEnv();
+  assert.equal(get().modalidade, 'tempo');
 });
 
 test('renomear turma reflete no ranking', () => {
@@ -181,4 +188,142 @@ test('motor do servidor é idêntico ao do jogo', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const code = readFileSync(new URL('../apps-script/Code.gs', import.meta.url), 'utf8');
   assert.ok(code.includes(html.split('/*ENGINE*/')[1].split('/*/ENGINE*/')[0].trim()));
+});
+
+/* ======================== modalidade TEMPO ======================== */
+const tf = (E, n, tempo, extra = {}) => E.tempoFinal(n, extra.mov ?? 2 ** n - 1, tempo, extra.err || 0, extra.dic || 0, extra.und || 0);
+
+test('tempo final = tempo + penalidades (2 s/mov extra, 10 s/dica, 3 s/desfazer, 5 s/erro)', () => {
+  const { Engine: E } = mockEnv();
+  assert.equal(E.tempoFinal(3, 7, 10, 0, 0, 0), 10);
+  assert.equal(E.tempoFinal(3, 9, 10, 0, 0, 0), 14);
+  assert.equal(E.tempoFinal(3, 7, 10, 1, 1, 1), 28);
+  assert.equal(E.tempoFinal(3, 7, 10.04, 0, 0, 0), 10);
+  assert.equal(E.penal(4, 15, 0, 0, 0), 0);
+});
+
+test('TEMPO: servidor responde com tempo final e recorde = menor tempo', () => {
+  const { post, base } = comTurma();
+  const r1 = post(base(3, 'Ana Souza', { tempo: 9 }));
+  assert.equal(r1.modalidade, 'tempo'); assert.equal(r1.tf, 9); assert.equal(r1.recorde, true);
+  const r2 = post(base(3, 'Ana Souza', { tempo: 12 }));
+  assert.equal(r2.recorde, false); assert.equal(r2.melhor, 9);
+  const r3 = post(base(3, 'Ana Souza', { tempo: 6, dic: 1 }));
+  assert.equal(r3.tf, 16); assert.equal(r3.pen, 10); assert.equal(r3.recorde, false);
+  const r4 = post(base(3, 'Ana Souza', { tempo: 5 }));
+  assert.equal(r4.recorde, true); assert.equal(r4.melhor, 5);
+});
+
+test('TEMPO: só quem completou as 4 fases (3–6) disputa o pódio; menor soma vence', () => {
+  const { post, get, base } = comTurma();
+  const joga = (nome, tempos) => [3, 4, 5, 6].forEach((n, i) => tempos[i] != null && post(base(n, nome, { tempo: tempos[i] })));
+  joga('Ana Souza', [5, 10, 20, 40]);      // 75
+  joga('Bruno Lima', [4, 9, 19, 38]);      // 70
+  joga('Carla Dias', [3, 8, 18, null]);    // incompleta, mesmo sendo mais rápida
+  post(base(8, 'Carla Dias', { tempo: 200 }));   // fase de honra não conta
+  const rows = get().rows;
+  assert.deepEqual(rows.map(r => r.nome), ['Bruno Lima', 'Ana Souza', 'Carla Dias']);
+  assert.equal(rows[0].totalTempo, 70); assert.equal(rows[0].completas, 4);
+  assert.equal(rows[2].completas, 3);
+  assert.equal(rows[2].tfases[8], undefined);
+});
+
+test('TEMPO: desempate 1) menos penalidades 2) melhor tempo na fase de 6 3) quem concluiu primeiro', () => {
+  const { post, get, base } = comTurma(['Ana Souza', 'Bruno Lima', 'Carla Dias', 'Davi Reis']);
+  const joga = (nome, n3, extra3 = {}, n6 = 40) => { post(base(3, nome, { tempo: n3, ...extra3 })); post(base(4, nome, { tempo: 10 })); post(base(5, nome, { tempo: 20 })); post(base(6, nome, { tempo: n6 })); };
+  joga('Ana Souza', 0, { dic: 1 }, 40);    // 3 discos: tempo 0? inválido → usa 10 + dica = 20
+  joga('Bruno Lima', 20, {}, 40);          // total igual (sem penalidade)
+  const rows = get().rows.filter(r => ['Ana Souza', 'Bruno Lima'].includes(r.nome));
+  // Ana: o envio com tempo 0 é recusado; refaz com tempo 10 + 1 dica = 20
+  assert.equal(rows.find(r => r.nome === 'Ana Souza').completas, 3);
+  post(base(3, 'Ana Souza', { tempo: 10, dic: 1 }));
+  let r = get().rows;
+  const ana = r.find(x => x.nome === 'Ana Souza'), bru = r.find(x => x.nome === 'Bruno Lima');
+  assert.equal(ana.totalTempo, bru.totalTempo);
+  assert.ok(r.indexOf(bru) < r.indexOf(ana), 'menos penalidades vence');
+  // critério 2: mesma soma e mesmas penalidades, melhor tempo na fase de 6
+  post(base(3, 'Carla Dias', { tempo: 25 })); post(base(4, 'Carla Dias', { tempo: 10 })); post(base(5, 'Carla Dias', { tempo: 20 })); post(base(6, 'Carla Dias', { tempo: 35 }));
+  r = get().rows;
+  assert.equal(r[0].nome, 'Carla Dias', 'mesma soma (90) e 0 penalidade, mas 6 discos mais rápido');
+  // critério 3: tudo igual → quem concluiu primeiro (Bruno concluiu antes de Davi)
+  post(base(3, 'Davi Reis', { tempo: 20 })); post(base(4, 'Davi Reis', { tempo: 10 })); post(base(5, 'Davi Reis', { tempo: 20 })); post(base(6, 'Davi Reis', { tempo: 40 }));
+  r = get().rows.map(x => x.nome);
+  assert.ok(r.indexOf('Bruno Lima') < r.indexOf('Davi Reis'), 'empate total: vence quem concluiu primeiro');
+});
+
+test('TEMPO: aba Ranking mostra tempos e "incompleto (x/4)"', () => {
+  const { post, sheets, base } = comTurma();
+  post(base(3, 'Ana Souza', { tempo: 5 }));
+  const linha = sheets.Ranking.d[1];
+  assert.equal(linha[3], 5);
+  assert.equal(linha[9], 'incompleto (1/4)');
+  assert.match(String(linha[10]), /penalidades/);
+});
+
+/* ========================== Grande Final ========================== */
+function comFinal() {
+  const env = comTurma(['Ana Souza', 'Bruno Lima', 'Carla Dias', 'Davi Reis']);
+  const ids = ['Ana Souza', 'Bruno Lima', 'Carla Dias'].map(env.al);
+  return { ...env, ids };
+}
+
+test('final: exige pelo menos 2 finalistas e parâmetros válidos', () => {
+  const { admin, ids } = comFinal();
+  assert.equal(admin('final', { status: 'aberta', fase: 5, tentativas: 1, alunos: [ids[0]] }).ok, false);
+  assert.equal(admin('final', { status: 'aberta', fase: 9, tentativas: 1, alunos: ids }).ok, false);
+  assert.equal(admin('final', { status: 'aberta', fase: 5, tentativas: 9, alunos: ids }).ok, false);
+  assert.equal(admin('final', { status: 'xx', fase: 5, tentativas: 1, alunos: ids }).ok, false);
+  const r = admin('final', { status: 'aberta', fase: 5, tentativas: 1, alunos: [...ids, 'inexistente', ids[0]] });
+  assert.equal(r.ok, true);
+  assert.deepEqual(r.final.alunos, ids, 'ids inválidos e repetidos removidos');
+});
+
+test('final: só finalistas, só a fase escolhida, limite de tentativas; separada da classificatória', () => {
+  const { admin, post, get, base, ids } = comFinal();
+  assert.match(post(base(5, 'Ana Souza', { final: true })).msg, /não está aberta/);
+  admin('final', { status: 'aberta', fase: 5, tentativas: 2, alunos: ids });
+  assert.match(post(base(5, 'Davi Reis', { final: true })).msg, /finalistas/);
+  assert.match(post(base(4, 'Ana Souza', { final: true })).msg, /5 discos/);
+  const r1 = post(base(5, 'Ana Souza', { final: true, tempo: 30 }));
+  assert.equal(r1.ok, true); assert.equal(r1.final, true); assert.equal(r1.tentativa, 1); assert.equal(r1.de, 2);
+  const r2 = post(base(5, 'Ana Souza', { final: true, tempo: 25 }));
+  assert.equal(r2.recorde, true); assert.equal(r2.tentativa, 2);
+  assert.match(post(base(5, 'Ana Souza', { final: true, tempo: 20 })).msg, /já usou/);
+  assert.deepEqual(get().rows, [], 'tentativas da final não entram na classificatória');
+  const fr = get().final;
+  assert.equal(fr.status, 'aberta');
+  assert.equal(fr.resultado[0].nome, 'Ana Souza'); assert.equal(fr.resultado[0].tf, 25); assert.equal(fr.resultado[0].usadas, 2);
+});
+
+test('final: pódio por menor tempo final; empate decidido pela classificatória; quem não jogou fica no fim', () => {
+  const { admin, post, get, base, ids } = comFinal();
+  // classificatória: Bruno à frente de Carla
+  [3, 4, 5, 6].forEach(n => { post(base(n, 'Bruno Lima', { tempo: 10 * (n - 2) })); post(base(n, 'Carla Dias', { tempo: 11 * (n - 2) })); });
+  admin('final', { status: 'aberta', fase: 5, tentativas: 1, alunos: ids });
+  post(base(5, 'Carla Dias', { final: true, tempo: 20 }));
+  post(base(5, 'Bruno Lima', { final: true, tempo: 20 }));
+  admin('final', { status: 'encerrada', fase: 5, tentativas: 1, alunos: ids });
+  const res = get().final.resultado;
+  assert.deepEqual(res.map(r => r.nome), ['Bruno Lima', 'Carla Dias', 'Ana Souza']);
+  assert.equal(res[2].tf, null);
+  assert.match(post(base(5, 'Ana Souza', { final: true })).msg, /não está aberta/, 'final encerrada não aceita envios');
+});
+
+test('final aberta permite finalista entrar mesmo com a classificatória encerrada', () => {
+  const { admin, post, t, al, ids } = comFinal();
+  admin('config', { aberto: false });
+  admin('final', { status: 'aberta', fase: 5, tentativas: 1, alunos: ids });
+  assert.equal(post({ acao: 'validar', turma: t.id, aluno: al('Ana Souza'), codigo: t.codigo }).ok, true);
+  assert.match(post({ acao: 'validar', turma: t.id, aluno: al('Davi Reis'), codigo: t.codigo }).msg, /encerrado/);
+});
+
+test('planilha antiga (sem colunas novas) é atualizada e continua funcionando', () => {
+  const env = comTurma();
+  env.post(env.base(3, 'Ana Souza', { tempo: 9 }));
+  env.sheets.Tentativas.d[0] = env.sheets.Tentativas.d[0].slice(0, 16);
+  env.sheets.Tentativas.d[1] = env.sheets.Tentativas.d[1].slice(0, 16);   // linha antiga sem "Tempo final"
+  env.store.ranking && delete env.store.ranking;
+  assert.equal(env.get().rows[0].tfases[3].tf, 9, 'tempo final recalculado quando a coluna não existe');
+  env.post(env.base(4, 'Ana Souza', { tempo: 15 }));
+  assert.equal(env.sheets.Tentativas.d[0][17], 'Tempo final (s)');
 });

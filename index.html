@@ -158,7 +158,7 @@ main{max-width:1280px;margin:auto;padding:16px}
 .note{color:var(--mut);font-size:13.5px;margin:0}
 </style>
   <aside class="panel" aria-label="Telemetria da rodada">
-   <div class="pts"><h3>Pontuação prevista</h3><b id="kPts">0</b></div>
+   <div class="pts"><h3 id="kPtsL">Pontuação prevista</h3><b id="kPts">0</b></div>
    <div>
     <div class="pts" style="margin-bottom:6px"><span>Eficiência</span><b id="kEf" style="font-size:20px">100%</b></div>
     <div class="meter"><i id="mEf"></i></div>
@@ -201,8 +201,8 @@ td.vazio{text-align:center;color:var(--mut);padding:28px}
    <select id="fTurma" aria-label="Filtrar por turma"><option value="">Todas as turmas</option></select>
   </div>
  </div>
- <div class="scroll"><table><thead><tr><th>#</th><th>Competidor</th><th>Turma</th><th class="n">3</th><th class="n">4</th><th class="n">5</th><th class="n">6</th><th class="n">7</th><th class="n">8</th><th class="n">Total</th></tr></thead><tbody id="rkBody"></tbody></table></div>
- <p class="note src">Colunas 3 a 8: melhor pontuação em cada fase (número de discos). O total soma as melhores marcas.</p>
+ <div class="scroll"><table><thead id="rkHead"></thead><tbody id="rkBody"></tbody></table></div>
+ <p class="note src" id="rkNota"></p>
 </section>
 
 <style>
@@ -226,16 +226,26 @@ td.vazio{text-align:center;color:var(--mut);padding:28px}
 .tl-row .tm{color:var(--mut);font-size:15px}
 .tl-row .sc{font:800 clamp(22px,3vw,38px) Sora;color:var(--ok);font-variant-numeric:tabular-nums}
 .empty{background:var(--card);border-radius:var(--r);padding:28px;text-align:center;color:var(--mut)}
+.podio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end;margin:10px 0 18px}
+.pd{border-radius:var(--r) var(--r) 0 0;text-align:center;padding:16px 10px;display:grid;gap:4px;align-content:end}
+.pd .lug{font:800 clamp(34px,6vw,64px) Sora;line-height:1}
+.pd .nm{font:800 clamp(16px,2.4vw,26px) Sora;overflow-wrap:anywhere}
+.pd .tm{font-size:14px;opacity:.85}
+.pd .t{font:800 clamp(20px,3vw,34px) Sora}
+.pd.p1{background:#ffd23f;color:#3a2a00;min-height:300px}.pd.p2{background:#dfe6ee;color:#1d2833;min-height:240px}.pd.p3{background:#e39a5b;color:#3a1c05;min-height:200px}
+.finhead{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:8px}
+.finhead b{font:800 clamp(22px,3vw,32px) Sora;color:var(--hint)}
 </style>
 <section class="view" id="v-telao">
  <div class="tl-head">
-  <div><span class="live"><i></i>AO VIVO</span><h2 id="tlTitulo">Campeonato de Torre de Hanói 2027</h2></div>
+  <div><span class="live"><i></i>AO VIVO</span><h2 id="tlTitulo">Campeonato de Torre de Hanói 2027</h2><p class="note" id="tlSub" style="margin:4px 0 0"></p></div>
   <button type="button" id="bFull">Tela cheia</button>
  </div>
- <div class="tl-stats">
+ <div id="tlFinal" hidden></div>
+ <div class="tl-stats" id="tlStats">
   <div><b id="tsPart">0</b><small>competidores</small></div>
   <div><b id="tsFases">0</b><small>fases concluídas</small></div>
-  <div><b id="tsTop8">—</b><small>melhor marca com 8 discos</small></div>
+  <div><b id="tsTop8">—</b><small id="tsTop8L">melhor marca com 8 discos</small></div>
   <div><b id="tsUlt">—</b><small>última atualização</small></div>
  </div>
  <div class="tl-list" id="tlList"></div>
@@ -270,6 +280,17 @@ td.vazio{text-align:center;color:var(--mut);padding:28px}
     <li>Penalidades: dica 40, desfazer 15, erro de regra 10.</li>
     <li>Fase de 3 discos vale até 1.000 pontos; a de 8 discos, até 6.000.</li>
     <li>Rodadas com demonstração não pontuam.</li></ul>
+  </article>
+  <article><h3>Modalidade Tempo</h3><ul>
+   <li>Vale o <b>menor tempo final</b> em cada fase de <b>3, 4, 5 e 6 discos</b>; 7 e 8 são fases de honra.</li>
+   <li>Tempo final = tempo real + penalidades: <b>+2 s</b> por movimento acima do mínimo, <b>+10 s</b> por dica, <b>+3 s</b> por desfazer, <b>+5 s</b> por erro de regra.</li>
+   <li>Classificação: soma dos 4 melhores tempos; só quem completou as 4 fases disputa o pódio.</li>
+   <li>Desempate: 1) menos penalidades, 2) melhor tempo na fase de 6 discos, 3) quem concluiu primeiro.</li></ul>
+  </article>
+  <article><h3>Grande Final</h3><ul>
+   <li>Os melhores da classificatória são chamados pelo professor para a final presencial.</li>
+   <li>Todos jogam a mesma fase, em tentativa única ou melhor de 3.</li>
+   <li>Menor tempo final define 1º, 2º e 3º lugar; empate: vence quem ficou à frente na classificatória.</li></ul>
   </article>
   <article><h3>Treino e Campeonato</h3><ul>
    <li><b>Treino:</b> jogo livre, com demonstração; o recorde fica só neste navegador.</li>
@@ -328,6 +349,7 @@ textarea.fld{min-height:170px;padding:10px 12px;font:15px/1.45 Inter,sans-serif;
    <div class="card form">
     <h3>Campeonato</h3>
     <label>Nome do campeonato<input class="fld" id="cNome" maxlength="80"></label>
+    <label>Modalidade<select class="fld" id="cModal"><option value="tempo">Tempo — menor tempo vence (fases 3 a 6)</option><option value="pontos">Pontos — maior pontuação vence</option></select></label>
     <label class="chk"><input type="checkbox" id="cAberto">Campeonato aberto (aceitando partidas oficiais)</label>
     <button type="button" class="pri" id="bCfg">Salvar</button>
     <hr style="border:0;border-top:1px solid var(--line);width:100%">
@@ -338,6 +360,17 @@ textarea.fld{min-height:170px;padding:10px 12px;font:15px/1.45 Inter,sans-serif;
     <label>Nova senha (mín. 6 caracteres)<input class="fld" id="cSenha" type="password" autocomplete="new-password" minlength="6"></label>
     <button type="button" id="bSenha">Trocar senha</button>
    </div>
+  </div>
+  <div class="card form" id="finalCard" style="margin-top:14px">
+   <div class="tc-h"><h3 style="margin:0">Grande Final</h3><span class="tag" id="fStatus">fechada</span></div>
+   <div class="grid2" style="gap:10px">
+    <label>Fase da final<select class="fld" id="fFase"><option value="3">3 discos</option><option value="4">4 discos</option><option value="5" selected>5 discos</option><option value="6">6 discos</option><option value="7">7 discos</option><option value="8">8 discos</option></select></label>
+    <label>Tentativas<select class="fld" id="fTent"><option value="1">Tentativa única</option><option value="2">2 tentativas</option><option value="3">Melhor de 3</option></select></label>
+   </div>
+   <div class="acts2" style="display:flex;flex-wrap:wrap;gap:8px"><span class="note" style="align-self:center">Sugerir finalistas:</span><button type="button" id="fTop8">8 melhores</button><button type="button" id="fTurma2">2 melhores por turma</button><button type="button" id="fLimpar">Limpar</button></div>
+   <ul class="al" id="fLista" style="max-height:340px"></ul>
+   <p class="prev" id="fCont">0 finalistas selecionados.</p>
+   <div class="acts2" style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="pri" id="fAbrir">Abrir Grande Final</button><button type="button" id="fEncerrar">Encerrar e mostrar pódio</button><button type="button" class="danger" id="fCancelar">Cancelar final</button></div>
   </div>
   <h3 style="margin:22px 0 10px;font-size:22px">Turmas</h3>
   <div class="turmas" id="turmasList"></div>
@@ -404,6 +437,10 @@ const Engine=(()=>{
   const m=min(n),ef=mov>0?Math.min(1,m/mov):1,alvo=m*1.5+5,tb=Math.min(1,alvo/Math.max(t,0.1));
   return Math.max(0,Math.round((ef*700+tb*300-(dic*40+und*15+err*10))*(n-2)));
  };
+ /* modalidade Tempo: tempo real + penalidades (segundos) */
+ const PEN={mov:2,dic:10,und:3,err:5};
+ const penal=(n,mov,err,dic,und)=>PEN.mov*Math.max(0,mov-min(n))+PEN.dic*dic+PEN.und*und+PEN.err*err;
+ const tempoFinal=(n,mov,t,err,dic,und)=>Math.round((Math.max(0,t)+penal(n,mov,err,dic,und))*10)/10;
  /* log: tokens "ab" (movimento) ou "uab" (desfazer) separados por vírgula */
  const replay=(n,log)=>{
   if(!Number.isInteger(n)||n<1||n>12)return{ok:false,erro:'n inválido'};
@@ -419,7 +456,7 @@ const Engine=(()=>{
   }
   return{ok:true,mov:toks.length,und,solved:solved(p,n)};
  };
- return{min,init,valid,apply,next,solved,pts,replay,where};
+ return{min,init,valid,apply,next,solved,pts,replay,where,PEN,penal,tempoFinal};
 })();
 /*/ENGINE*/
 
@@ -431,7 +468,13 @@ const norm=s=>String(s||'').trim().replace(/\s+/g,' ').toLowerCase();
 /* ---------- estado ---------- */
 let P=LS.get('h3d-comp',null);if(P&&!(P.turma&&P.aluno&&P.codigo))P=null;
 let MODO=LS.get('h3d-modo','treino')==='campeonato'?'campeonato':'treino';
-let BEST=LS.get('h3d-best',{});
+let BEST=LS.get('h3d-best',{}),BESTT=LS.get('h3d-bestt',{});
+let MODAL=LS.get('h3d-modal','tempo')==='pontos'?'pontos':'tempo',FINAL=null;
+const porTempo=()=>MODAL==='tempo';
+const fmtS=s=>s==null||!isFinite(s)?'—':Number(s).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+' s';
+const setModal=m=>{if(m!=='tempo'&&m!=='pontos')return;if(m!==MODAL){MODAL=m;LS.set('h3d-modal',m)}};
+const isFinalista=()=>!!(MODO==='campeonato'&&P&&FINAL&&FINAL.status==='aberta'&&FINAL.alunos.includes(P.aluno));
+const finalUsadas=()=>{const r=FINAL&&FINAL.resultado&&FINAL.resultado.find(x=>P&&x.id===P.aluno);return r?r.usadas:0};
 let somOn=LS.get('h3d-som',true);
 let cid=LS.get('h3d-cid','');if(!cid){cid=Math.random().toString(36).slice(2)+Date.now().toString(36);LS.set('h3d-cid',cid)}
 const fase0=LS.get('h3d-fase',3);
@@ -589,6 +632,7 @@ function setFase(n){
  $('#log').innerHTML='';log(`Fase de ${n} discos carregada. Mínimo: ${minOf(n)} movimentos.`,'');renderPhases();
 }
 async function pedirFase(n){
+ if(isFinalista()&&n!==FINAL.fase){banner(`Na Grande Final vale apenas a fase de ${FINAL.fase} discos.`);return}
  if(n===S.n&&!S.done&&!S.moves)return;
  if(S.moves>0&&!S.done&&!S.demo&&!(await ask(`Trocar para ${n} discos? A partida atual (${S.moves} movimentos) será perdida.`)))return;
  setFase(n);
@@ -664,21 +708,24 @@ function stopDemo(fim,silent){
 function win(){
  $('#hTempo').textContent=fmt(S.tAcc);
  sfx.win();burst();
- const res={n:S.n,pts:Engine.pts(S.n,S.moves,S.tAcc,S.err,S.dic,S.und),mov:S.moves,tempo:+S.tAcc.toFixed(1),err:S.err,dic:S.dic,und:S.und,rein:S.rein,data:Date.now(),log:S.log.join(',')};
- const prev=bestDe(S.n),rec=!prev||res.pts>prev.pts;
- if(MODO==='treino'&&rec){const{log:_,...b}=res;BEST[S.n]=b;LS.set('h3d-best',BEST)}
- log(`Torre concluída: ${res.mov} movimentos em ${fmt(res.tempo)} · ${res.pts} pontos.`,'ok');
+ const tempo=+S.tAcc.toFixed(1);
+ const res={n:S.n,pts:Engine.pts(S.n,S.moves,tempo,S.err,S.dic,S.und),tf:Engine.tempoFinal(S.n,S.moves,tempo,S.err,S.dic,S.und),mov:S.moves,tempo,err:S.err,dic:S.dic,und:S.und,rein:S.rein,data:Date.now(),log:S.log.join(','),final:isFinalista()&&S.n===FINAL.fase};
+ const prev=bestDe(S.n),rec=!prev||(porTempo()?res.tf<prev.tf:res.pts>prev.pts);
+ if(MODO==='treino'){const{log:_,...b}=res;if(!BEST[S.n]||b.pts>BEST[S.n].pts){BEST[S.n]=b;LS.set('h3d-best',BEST)}if(!BESTT[S.n]||b.tf<BESTT[S.n].tf){BESTT[S.n]=b;LS.set('h3d-bestt',BESTT)}}
+ log(`Torre concluída: ${res.mov} movimentos em ${fmt(res.tempo)} · `+(porTempo()?`tempo final ${fmtS(res.tf)}.`:`${res.pts} pontos.`),'ok');
  showWin(res,rec);renderPhases();updUI();
  $('#wMsg').textContent='Registrando…';
  submit(res).then(st=>{$('#wMsg').textContent=st}).catch(()=>{$('#wMsg').textContent='Não foi possível enviar agora. A marca ficou guardada e será reenviada automaticamente.'});
 }
 function showWin(r,rec){
  const min=minOf(r.n);
- $('#wTit').textContent=`${r.n} discos concluídos${rec?' · novo recorde!':''}`;
- $('#wPts').textContent=nf(r.pts)+' pts';
- const L=[['Movimentos',`${r.mov} (mínimo ${min})`],['Eficiência',Math.round(Math.min(1,min/r.mov)*100)+'%'],['Tempo',fmt(r.tempo)],['Erros de regra',r.err],['Dicas',r.dic],['Desfazer',r.und],['Reinícios',r.rein]];
+ $('#wTit').textContent=(r.final?'Grande Final · ':'')+`${r.n} discos concluídos${rec&&!r.final?' · novo recorde!':''}`;
+ const pen=Math.round((r.tf-r.tempo)*10)/10;
+ $('#wPts').textContent=porTempo()||r.final?fmtS(r.tf):nf(r.pts)+' pts';
+ const L=porTempo()||r.final?[['Tempo no relógio',fmtS(r.tempo)],['Penalidades',pen?'+'+fmtS(pen):'nenhuma'],['Tempo final',fmtS(r.tf)],['Movimentos',`${r.mov} (mínimo ${min})`],['Erros de regra',r.err],['Dicas',r.dic],['Desfazer',r.und]]
+  :[['Movimentos',`${r.mov} (mínimo ${min})`],['Eficiência',Math.round(Math.min(1,min/r.mov)*100)+'%'],['Tempo',fmt(r.tempo)],['Erros de regra',r.err],['Dicas',r.dic],['Desfazer',r.und],['Reinícios',r.rein]];
  $('#wBrk').innerHTML=L.map(([a,b])=>`<div><span>${a}</span><b>${esc(b)}</b></div>`).join('');
- $('#bWinNext').hidden=r.n>=8;
+ $('#bWinNext').hidden=r.n>=8||r.final;$('#bWinAgain').hidden=r.final&&finalUsadas()+1>=FINAL.tentativas;
  openDlg('#dWin');setTimeout(()=>($('#bWinNext').hidden?$('#bWinAgain'):$('#bWinNext')).focus(),50);
 }
 
@@ -696,15 +743,19 @@ function updUI(){
  const min=minOf(S.n),ef=S.moves?Math.min(1,min/S.moves):1;
  $('#hMov').textContent=`${S.moves} / ${min}`;$('#kMin').textContent=min;$('#kErr').textContent=S.err;$('#kDica').textContent=S.dic;$('#kUndo').textContent=S.und;$('#kRein').textContent=S.rein;
  $('#kEf').textContent=Math.round(ef*100)+'%';$('#mEf').style.width=ef*100+'%';$('#mEf').style.background=ef>.8?'var(--ok)':ef>.5?'var(--hint)':'var(--acc)';
- $('#kPts').textContent=S.demo?'—':nf(Engine.pts(S.n,Math.max(S.moves,min),elapsed(),S.err,S.dic,S.und));
- {const b=bestDe(S.n);$('#kBest').textContent=b?nf(b.pts):'—';$('#kBestL').textContent=MODO==='campeonato'?'Recorde oficial':'Recorde pessoal'}
+ $('#kPtsL').textContent=porTempo()?'Tempo final previsto':'Pontuação prevista';
+ $('#kPts').textContent=S.demo?'—':porTempo()?fmtS(Engine.tempoFinal(S.n,S.moves,elapsed(),S.err,S.dic,S.und)):nf(Engine.pts(S.n,Math.max(S.moves,min),elapsed(),S.err,S.dic,S.und));
+ {const b=bestDe(S.n);$('#kBest').textContent=b?(porTempo()?fmtS(b.tf):nf(b.pts)):'—';$('#kBestL').textContent=MODO==='campeonato'?'Recorde oficial':'Recorde pessoal'}
  $$('#pegbtns button').forEach((b,i)=>{b.classList.toggle('sel',i===S.sel);b.classList.toggle('ok',S.sel>=0&&i!==S.sel&&Engine.valid(S.pegs,S.sel,i));b.setAttribute('aria-pressed',i===S.sel)});
  $('#bUndo').disabled=S.done||S.demo||!S.hist.length;$('#bDica').disabled=S.done||S.demo;
 }
 setInterval(()=>{if(S.running){$('#hTempo').textContent=fmt(elapsed());updUI()}},100);
 const NOMES={3:'Aquecimento',4:'Iniciante',5:'Intermediário',6:'Avançado',7:'Expert',8:'Mestre de Hanói'};
 function renderPhases(){
- $('#phases').innerHTML=FASES.map(n=>`<button type="button" class="ph${n===S.n?' on':''}" data-n="${n}" aria-pressed="${n===S.n}"><b>${n} discos</b><small>${NOMES[n]} · mín ${minOf(n)}</small><span class="best">${bestDe(n)?'Recorde '+nf(bestDe(n).pts)+' pts':'<span class="nj">Não jogado</span>'}</span></button>`).join('');
+ const fin=isFinalista(),honra=n=>MODO==='campeonato'&&porTempo()&&n>6;
+ $('#phases').innerHTML=FASES.map(n=>{const b=bestDe(n),off=fin&&n!==FINAL.fase;
+  const sub=fin&&n===FINAL.fase?'Grande Final':honra(n)?'Fase de honra · não conta':`${NOMES[n]} · mín ${minOf(n)}`;
+  return `<button type="button" class="ph${n===S.n?' on':''}" data-n="${n}" aria-pressed="${n===S.n}"${off?' disabled':''}><b>${n} discos</b><small>${sub}</small><span class="best">${b?(porTempo()?'Melhor '+fmtS(b.tf):'Recorde '+nf(b.pts)+' pts'):'<span class="nj">Não jogado</span>'}</span></button>`}).join('');
 }
 $('#phases').addEventListener('click',e=>{const b=e.target.closest('.ph');if(b)pedirFase(+b.dataset.n)});
 $('#pegbtns').addEventListener('click',e=>{const b=e.target.closest('button');if(b)clickPeg(+b.dataset.p)});
@@ -747,7 +798,12 @@ function aplicarModo(){
  $('#idPanel').hidden=!precisaId;
  $('#gameArea').hidden=precisaId||(camp&&backend==='local');
  $('#bDemo').hidden=camp;
- $('#modoTxt').textContent=camp?(P?`Valendo! ${P.nome} · ${P.turmaNome}. Cada fase concluída vai para o ranking.`:'Identifique-se para jogar valendo pontos.'):'Treino livre: nada é enviado ao ranking. A demonstração fica disponível.';
+ const fin=isFinalista();
+ if(fin&&S.n!==FINAL.fase&&!S.moves)setFase(FINAL.fase);
+ const usadas=fin?finalUsadas():0;
+ $('#modoTxt').textContent=fin?(usadas>=FINAL.tentativas?`Grande Final: você já usou ${FINAL.tentativas===1?'a sua tentativa':'as suas '+FINAL.tentativas+' tentativas'}. Acompanhe o resultado no Telão.`:`GRANDE FINAL · ${FINAL.fase} discos · tentativa ${usadas+1} de ${FINAL.tentativas}. Boa sorte, ${P.nome.split(' ')[0]}!`)
+  :camp?(P?`Valendo! ${P.nome} · ${P.turmaNome}. `+(porTempo()?'Vale o menor tempo em cada fase de 3 a 6 discos.':'Cada fase concluída vai para o ranking.'):'Identifique-se para jogar valendo.'):'Treino livre: nada é enviado ao ranking. A demonstração fica disponível.';
+ $('#modoTxt').style.color=fin?'var(--hint)':'';$('#modoTxt').style.fontWeight=fin?'700':'';
  if(precisaId)carregarTurmas();
  updWho();renderPhases();updUI();
  if(!$('#gameArea').hidden)requestAnimationFrame(resize);
@@ -766,6 +822,7 @@ async function carregarTurmas(force){
   const r=await gasGet({acao:'turmas'});
   if(!r.ok)throw new Error(r.msg);
   if(r.nome){$('#campNome').textContent=r.nome;$('#tlTitulo').textContent=r.nome}
+  setModal(r.modalidade);
   if(r.aberto===false){$('#idErr').textContent='O campeonato está encerrado no momento. Você pode jogar no Treino.'}
   sel.innerHTML='<option value="">Selecione a sua turma</option>'+r.turmas.map(t=>`<option value="${esc(t.id)}">${esc(t.nome)}</option>`).join('');
   sel.disabled=!r.turmas.length;if(!r.turmas.length)sel.innerHTML='<option value="">Nenhuma turma cadastrada ainda</option>';
@@ -799,7 +856,7 @@ $('#idPanel').addEventListener('submit',async e=>{e.preventDefault();
  const b=$('#bEntrar');b.disabled=true;b.textContent='Conferindo…';$('#idErr').textContent='';
  try{const r=await gas({acao:'validar',turma,aluno,codigo});
   if(!r.ok){$('#idErr').textContent=r.msg||'Não foi possível entrar.';if(/Código/.test(r.msg||'')){$('#iCodigo').select()}return}
-  P={turma,aluno,codigo,nome:r.nome,turmaNome:r.turma};LS.set('h3d-comp',P);
+  P={turma,aluno,codigo,nome:r.nome,turmaNome:r.turma};LS.set('h3d-comp',P);setModal(r.modalidade);
   log(`${P.nome} (${P.turmaNome}) entrou no campeonato.`,'ok');newRound(false);aplicarModo();loadRanking();
  }catch(_){$('#idErr').textContent='Sem conexão com o servidor do campeonato. Tente de novo.'}
  finally{b.textContent='Entrar no campeonato';passoId()}
@@ -825,7 +882,7 @@ async function flushFila(){
 }
 async function loadRanking(){
  if(backend!=='gas')return;
- try{const r=await gasGet({acao:'ranking'});if(r.ok){rows=r.rows;if(r.nome){$('#campNome').textContent=r.nome;$('#tlTitulo').textContent=r.nome}renderRank();renderTelao();renderPhases();updUI()}}
+ try{const r=await gasGet({acao:'ranking'});if(r.ok){rows=r.rows;setModal(r.modalidade);const fAntes=JSON.stringify(FINAL&&[FINAL.status,FINAL.alunos]);FINAL=r.final||null;if(r.nome){$('#campNome').textContent=r.nome;$('#tlTitulo').textContent=r.nome}renderRank();renderTelao();if(fAntes!==JSON.stringify(FINAL&&[FINAL.status,FINAL.alunos])&&$('#v-jogar').classList.contains('on'))aplicarModo();else{renderPhases();updUI()}if(painelDados)renderFinalLista()}}
  catch(_){if(!rows)$('#rkSrc').textContent='Sem conexão com o ranking agora. Tentando de novo…'}
 }
 
@@ -833,45 +890,69 @@ async function loadRanking(){
 async function submit(res){
  if(MODO!=='campeonato')return 'Treino: recorde salvo neste navegador. Para valer no ranking, jogue na aba Campeonato.';
  if(backend!=='gas'||!P)return 'Partida não enviada: entre no campeonato pelo site oficial.';
- const body={acao:'registrar',turma:P.turma,aluno:P.aluno,codigo:P.codigo,cid,n:res.n,log:res.log,tempo:res.tempo,err:res.err,dic:res.dic,rein:res.rein,id:cid+'-'+res.data};
+ const body={acao:'registrar',turma:P.turma,aluno:P.aluno,codigo:P.codigo,cid,n:res.n,log:res.log,tempo:res.tempo,err:res.err,dic:res.dic,rein:res.rein,id:cid+'-'+res.data,final:!!res.final};
  try{const r=await gas(body);
   if(!r.ok){
    if(r.retry){LS.set(FILA,[...LS.get(FILA,[]),body]);return 'Servidor ocupado: sua marca será reenviada automaticamente.'}
    if(/Código|Aluno|Turma/.test(r.msg||'')){P=null;LS.set('h3d-comp',null);setTimeout(aplicarModo,2500);return 'Não registrado: '+r.msg+' Entre de novo com o código atualizado.'}
    return 'Não registrado: '+(r.msg||'erro de validação.');
   }
-  loadRanking();
+  await loadRanking();
+  if(r.final)return `Grande Final: tempo final ${fmtS(r.tf)} registrado (tentativa ${r.tentativa} de ${r.de}).`+(r.tentativa<r.de?' Você ainda pode tentar melhorar.':' Agora é torcer! Acompanhe no Telão.');
+  if(r.modalidade==='tempo')return r.recorde?`Novo melhor tempo oficial nesta fase: ${fmtS(r.tf)}!`:`Registrado (${fmtS(r.tf)}). Seu melhor tempo nesta fase continua ${fmtS(r.melhor)}.`+(res.n>6?' Fases de 7 e 8 discos são de honra e não entram na soma.':'');
   return r.recorde?`Nova marca oficial registrada: ${nf(r.pts)} pts!`:`Registrado (${nf(r.pts)} pts). Sua melhor marca nesta fase continua ${nf(r.melhor)} pts.`;
  }catch(_){LS.set(FILA,[...LS.get(FILA,[]),body]);return 'Sem conexão agora: a marca ficou guardada e será reenviada automaticamente.'}
 }
 
 /* ---------- ranking e telão ---------- */
 const tempoTot=r=>Object.values(r.fases||{}).reduce((a,f)=>a+(+f.tempo||0),0);
-const ordena=a=>a.slice().sort((x,y)=>(y.total||0)-(x.total||0)||tempoTot(x)-tempoTot(y)||String(x.nome).localeCompare(String(y.nome)));
+const ordena=a=>a.slice();   /* o servidor já devolve na ordem oficial da modalidade */
 const dataRows=()=>rows||[];
 const isMe=r=>!!P&&r.id===P.aluno;
 function bestDe(n){
- if(MODO==='campeonato'){const r=P&&dataRows().find(isMe);return r&&r.fases&&r.fases[n]?r.fases[n]:null}
- return BEST[n]||null;
+ if(MODO==='campeonato'){const r=P&&dataRows().find(isMe);if(!r)return null;return porTempo()?(r.tfases&&r.tfases[n]||null):(r.fases&&r.fases[n]||null)}
+ return (porTempo()?BESTT:BEST)[n]||null;
 }
 function renderRank(){
- const all=ordena(dataRows());
+ const all=ordena(dataRows()),T4=porTempo();
  const turmas=[...new Set(all.map(r=>r.turma).filter(Boolean))].sort();
  const sel=$('#fTurma'),cv=sel.value;sel.innerHTML='<option value="">Todas as turmas</option>'+turmas.map(t=>`<option${t===cv?' selected':''}>${esc(t)}</option>`).join('');
  const q=norm($('#fBusca').value),tf=sel.value;
  const list=all.map((r,i)=>({...r,pos:i+1})).filter(r=>(!tf||r.turma===tf)&&(!q||norm(r.nome).includes(q)));
- $('#rkSrc').textContent=rows?`Ranking oficial · ${all.length} competidor${all.length===1?'':'es'} · empate desempatado pelo menor tempo somado`:(backend==='local'?'O ranking oficial fica no site ebersantana.github.io/hanoi3D.':'Carregando ranking…');
- $('#rkBody').innerHTML=list.length?list.map(r=>`<tr class="${isMe(r)?'me':''}"><td class="pos">${r.pos}º</td><td>${esc(r.nome)}</td><td>${esc(r.turma||'—')}</td>${FASES.map(n=>`<td class="n">${r.fases&&r.fases[n]?nf(r.fases[n].pts):'—'}</td>`).join('')}<td class="n tot">${nf(r.total)}</td></tr>`).join(''):`<tr><td colspan="10" class="vazio">Nenhum competidor ainda. Seja o primeiro a concluir uma fase!</td></tr>`;
+ $('#rkHead').innerHTML=T4?'<tr><th>#</th><th>Competidor</th><th>Turma</th><th class="n">3</th><th class="n">4</th><th class="n">5</th><th class="n">6</th><th class="n">Fases</th><th class="n">Penalidades</th><th class="n">Tempo total</th></tr>'
+  :'<tr><th>#</th><th>Competidor</th><th>Turma</th><th class="n">3</th><th class="n">4</th><th class="n">5</th><th class="n">6</th><th class="n">7</th><th class="n">8</th><th class="n">Total</th></tr>';
+ $('#rkNota').textContent=T4?'Modalidade Tempo: melhor tempo final (com penalidades) em cada fase de 3 a 6 discos. Só disputa o pódio quem completou as 4 fases. Desempate: menos penalidades → melhor tempo nos 6 discos → quem concluiu primeiro.'
+  :'Colunas 3 a 8: melhor pontuação em cada fase (número de discos). O total soma as melhores marcas.';
+ $('#rkSrc').textContent=rows?`Ranking oficial · modalidade ${T4?'Tempo':'Pontos'} · ${all.length} competidor${all.length===1?'':'es'}`:(backend==='local'?'O ranking oficial fica no site ebersantana.github.io/hanoi3D.':'Carregando ranking…');
+ const linha=r=>T4?`${[3,4,5,6].map(n=>`<td class="n">${r.tfases&&r.tfases[n]?fmtS(r.tfases[n].tf):'—'}</td>`).join('')}<td class="n">${r.completas||0}/4</td><td class="n">${fmtS(r.penTotal||0)}</td><td class="n tot">${r.completas===4?fmtS(r.totalTempo):'—'}</td>`
+  :`${FASES.map(n=>`<td class="n">${r.fases&&r.fases[n]?nf(r.fases[n].pts):'—'}</td>`).join('')}<td class="n tot">${nf(r.total)}</td>`;
+ $('#rkBody').innerHTML=list.length?list.map(r=>`<tr class="${isMe(r)?'me':''}"><td class="pos">${T4&&r.completas<4?'—':r.pos+'º'}</td><td>${esc(r.nome)}</td><td>${esc(r.turma||'—')}</td>${linha(r)}</tr>`).join(''):`<tr><td colspan="10" class="vazio">Nenhum competidor ainda. Seja o primeiro a concluir uma fase!</td></tr>`;
 }
 $('#fBusca').addEventListener('input',renderRank);$('#fTurma').addEventListener('change',renderRank);
 function renderTelao(){
- const all=ordena(dataRows()),top=all.slice(0,10),mx=top[0]?.total||1;
+ const fin=FINAL&&FINAL.status!=='nao'&&FINAL.resultado;
+ $('#tlFinal').hidden=!fin;$('#tlStats').hidden=!!fin;$('#tlList').hidden=!!fin;
+ if(fin){
+  const res=FINAL.resultado,enc=FINAL.status==='encerrada';
+  $('#tlSub').textContent=`Grande Final · ${FINAL.fase} discos · ${FINAL.tentativas===1?'tentativa única':'melhor de '+FINAL.tentativas} · ${enc?'resultado final':'em andamento'}`;
+  const card=(r,i)=>`<div class="pd p${i+1}"><span class="lug">${i+1}º</span><span class="nm">${esc(r.nome)}</span><span class="tm">${esc(r.turma)}</span><span class="t">${fmtS(r.tf)}</span></div>`;
+  const comTempo=res.filter(r=>r.tf!=null);
+  const podio=enc&&comTempo.length?`<div class="podio">${[1,0,2].map(i=>comTempo[i]?card(comTempo[i],i):'<div></div>').join('')}</div>`:'';
+  const lista=res.map((r,i)=>`<div class="tl-row"><span class="p">${r.tf!=null?i+1:'—'}</span><div><div class="nm">${esc(r.nome)}</div><div class="tm">${esc(r.turma)} · ${r.usadas} de ${FINAL.tentativas} tentativa${FINAL.tentativas>1?'s':''}${r.pen?` · penalidades ${fmtS(r.pen)}`:''}</div></div><span class="sc">${r.tf!=null?fmtS(r.tf):(enc?'não jogou':'aguardando…')}</span></div>`).join('');
+  $('#tlFinal').innerHTML=`<div class="finhead"><b>${enc?'Pódio da Grande Final':'Grande Final ao vivo'}</b><span class="note">${res.length} finalistas</span></div>${podio}<div class="tl-list">${enc?lista.replace(/^/,''):lista}</div>`;
+  return;
+ }
+ const all=ordena(dataRows()),T4=porTempo();
+ $('#tlSub').textContent=T4?'Modalidade Tempo · soma dos melhores tempos nas fases de 3 a 6 discos':'Modalidade Pontos';
+ const top=all.slice(0,10),mx=top[0]?.total||1,best=top.find(r=>r.completas===4);
  $('#tsPart').textContent=all.length;
- $('#tsFases').textContent=all.reduce((a,r)=>a+Object.keys(r.fases||{}).length,0);
- const b8=all.map(r=>r.fases&&r.fases[8]).filter(Boolean).sort((a,b)=>b.pts-a.pts)[0];
- $('#tsTop8').textContent=b8?nf(b8.pts)+' pts':'—';
+ $('#tsFases').textContent=all.reduce((a,r)=>a+Object.keys((T4?r.tfases:r.fases)||{}).length,0);
+ if(T4){$('#tsTop8L').textContent='melhor tempo total';$('#tsTop8').textContent=best?fmtS(best.totalTempo):'—'}
+ else{const b8=all.map(r=>r.fases&&r.fases[8]).filter(Boolean).sort((a,b)=>b.pts-a.pts)[0];$('#tsTop8L').textContent='melhor marca com 8 discos';$('#tsTop8').textContent=b8?nf(b8.pts)+' pts':'—'}
  const up=Math.max(0,...all.map(r=>+r.atualizado||0));$('#tsUlt').textContent=up?new Date(up).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'—';
- $('#tlList').innerHTML=top.length?top.map((r,i)=>`<div class="tl-row"><i class="bar" style="width:${Math.max(4,(r.total||0)/mx*100)}%"></i><span class="p">${i+1}</span><div><div class="nm">${esc(r.nome)}</div><div class="tm">${esc(r.turma||'')} · ${Object.keys(r.fases||{}).length} de 6 fases</div></div><span class="sc">${nf(r.total)}</span></div>`).join(''):'<div class="empty">Aguardando os primeiros competidores…</div>';
+ const larg=r=>T4?(r.completas===4&&best?best.totalTempo/r.totalTempo*100:(r.completas||0)*25):(r.total||0)/mx*100;
+ const placar=r=>T4?(r.completas===4?fmtS(r.totalTempo):`${r.completas||0}/4 fases`):nf(r.total);
+ $('#tlList').innerHTML=top.length?top.map((r,i)=>`<div class="tl-row"><i class="bar" style="width:${Math.max(4,larg(r))}%"></i><span class="p">${T4&&r.completas<4?'—':i+1}</span><div><div class="nm">${esc(r.nome)}</div><div class="tm">${esc(r.turma||'')} · ${T4?`${r.completas||0} de 4 fases`:`${Object.keys(r.fases||{}).length} de 6 fases`}</div></div><span class="sc">${placar(r)}</span></div>`).join(''):'<div class="empty">Aguardando os primeiros competidores…</div>';
 }
 $('#bFull').onclick=()=>{const el=$('#v-telao');try{(el.requestFullscreen?el.requestFullscreen():Promise.reject()).catch(()=>{})}catch(_){}};
 
@@ -914,7 +995,9 @@ function renderProf(){
  if(local){$('#profSub').textContent='A área do professor funciona no site ebersantana.github.io/hanoi3D.';return}
  if(!senhaProf||!painelDados)return;
  const d=painelDados,abertos=new Set($$('.tc details[open]').map(x=>x.closest('.tc').dataset.t));
- $('#cNome').value=d.config.nome;$('#cAberto').checked=!!d.config.aberto;
+ $('#cNome').value=d.config.nome;$('#cAberto').checked=!!d.config.aberto;$('#cModal').value=d.config.modalidade||'tempo';
+ if(d.final){if(!finalEditado){finalSel=new Set(d.final.alunos);$('#fFase').value=String(d.final.fase);$('#fTent').value=String(Math.min(3,d.final.tentativas))}const st={nao:'fechada',aberta:'ABERTA',encerrada:'encerrada'}[d.final.status];$('#fStatus').textContent=st;$('#fStatus').classList.toggle('of',d.final.status==='aberta')}
+ renderFinalLista();
  $('#turmasList').innerHTML=d.turmas.length?d.turmas.map(t=>`<div class="tc" data-t="${esc(t.id)}">
   <div class="tc-h"><div><b>${esc(t.nome)}</b><div class="note">${t.alunos.length} aluno${t.alunos.length===1?'':'s'}</div></div><span class="cod" title="Código da turma">${esc(t.codigo)}</span></div>
   <div class="acts2"><button type="button" data-a="copiar">Copiar código</button><button type="button" data-a="novo">Gerar novo código</button><button type="button" data-a="renomear">Renomear</button><button type="button" data-a="excluir" class="danger">Excluir turma</button></div>
@@ -944,7 +1027,26 @@ $('#fNovaTurma').addEventListener('submit',async e=>{e.preventDefault();
  if(!alunos.length&&!(await ask('Criar a turma sem alunos? Você poderá adicionar a lista depois.')))return;
  if(await admAcao('criarTurma',{nome,alunos})){$('#tNome').value='';$('#tLista').value='';$('#tArq').value='';prevLista()}
 });
-$('#bCfg').onclick=()=>admAcao('config',{nome:$('#cNome').value.trim(),aberto:$('#cAberto').checked});
+$('#bCfg').onclick=async()=>{if(await admAcao('config',{nome:$('#cNome').value.trim(),aberto:$('#cAberto').checked,modalidade:$('#cModal').value})){setModal($('#cModal').value);loadRanking()}};
+let finalSel=new Set(),finalEditado=false;
+function renderFinalLista(){
+ if(!painelDados)return;
+ const T4=porTempo(),all=dataRows();
+ $('#fLista').innerHTML=all.length?all.map((r,i)=>`<li><label class="chk" style="flex:1"><input type="checkbox" data-f="${esc(r.id)}"${finalSel.has(r.id)?' checked':''}><span>${T4&&r.completas<4?'—':i+1+'º'} ${esc(r.nome)} <small class="note">· ${esc(r.turma)} · ${T4?(r.completas===4?fmtS(r.totalTempo):r.completas+'/4 fases'):nf(r.total)+' pts'}</small></span></label></li>`).join(''):'<li>Ainda não há competidores no ranking.</li>';
+ $('#fCont').textContent=`${finalSel.size} finalista${finalSel.size===1?'':'s'} selecionado${finalSel.size===1?'':'s'}.`;
+}
+$('#fLista').addEventListener('change',e=>{const c=e.target.closest('input[data-f]');if(!c)return;finalEditado=true;c.checked?finalSel.add(c.dataset.f):finalSel.delete(c.dataset.f);$('#fCont').textContent=`${finalSel.size} finalista${finalSel.size===1?'':'s'} selecionado${finalSel.size===1?'':'s'}.`});
+const elegiveis=()=>dataRows().filter(r=>!porTempo()||r.completas===4);
+$('#fTop8').onclick=()=>{finalEditado=true;finalSel=new Set(elegiveis().slice(0,8).map(r=>r.id));renderFinalLista();if(!finalSel.size)profMsg('Ninguém completou as 4 fases ainda.',true)};
+$('#fTurma2').onclick=()=>{finalEditado=true;const por={};elegiveis().forEach(r=>{(por[r.turma]=por[r.turma]||[]).length<2&&por[r.turma].push(r.id)});finalSel=new Set(Object.values(por).flat());renderFinalLista();if(!finalSel.size)profMsg('Ninguém completou as 4 fases ainda.',true)};
+$('#fLimpar').onclick=()=>{finalEditado=true;finalSel=new Set();renderFinalLista()};
+async function salvarFinal(status,pergunta){
+ if(pergunta&&!(await ask(pergunta)))return;
+ if(await admAcao('final',{status,fase:+$('#fFase').value,tentativas:+$('#fTent').value,alunos:[...finalSel]})){finalEditado=false;loadRanking()}
+}
+$('#fAbrir').onclick=()=>salvarFinal('aberta',`Abrir a Grande Final para ${finalSel.size} finalistas, fase de ${$('#fFase').value} discos? Os finalistas verão o aviso na aba Campeonato.`);
+$('#fEncerrar').onclick=()=>salvarFinal('encerrada','Encerrar a Grande Final? Ninguém mais poderá enviar tempos e o pódio aparecerá no Telão.');
+$('#fCancelar').onclick=()=>salvarFinal('nao','Cancelar a Grande Final? Ela volta a ficar fechada (as tentativas já feitas continuam na planilha).');
 $('#bSenha').onclick=async()=>{const s=$('#cSenha').value;if(s.length<6){profMsg('A nova senha precisa ter pelo menos 6 caracteres.',true);return}
  if(await admAcao('config',{novaSenha:s},'Senha alterada.')){senhaProf=s;try{sessionStorage.setItem('h3d-prof',s)}catch(_){}$('#cSenha').value=''}};
 $('#turmasList').addEventListener('click',async e=>{
@@ -976,7 +1078,7 @@ function route(){
  $$('nav a').forEach(a=>{const on=a.dataset.v===v;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  if(jogo)aplicarModo();
  if(v==='ranking'){renderRank();loadRanking()}if(v==='telao'){renderTelao();loadRanking()}
- if(v==='professor'){renderProf();if(senhaProf&&!painelDados)adm('painel').then(r=>{if(r.ok){painelDados=r;renderProf()}}).catch(()=>{})}
+ if(v==='professor'){renderProf();loadRanking();if(senhaProf&&!painelDados)adm('painel').then(r=>{if(r.ok){painelDados=r;renderProf()}}).catch(()=>{})}
 }
 addEventListener('hashchange',route);
 document.addEventListener('click',async e=>{
@@ -987,6 +1089,8 @@ document.addEventListener('click',async e=>{
 });
 setInterval(()=>{const v=location.hash.slice(1);if(backend==='gas'&&(v==='telao'||v==='ranking')&&!document.hidden)loadRanking()},15000);
 setInterval(flushFila,60000);
+setInterval(()=>{const v=location.hash.slice(1);if(backend==='gas'&&FINAL&&FINAL.status==='aberta'&&!document.hidden&&(v==='telao'||v==='campeonato'))loadRanking()},5000);
+setInterval(()=>{const v=location.hash.slice(1);if(backend==='gas'&&!document.hidden&&v==='campeonato'&&P&&!S.running)loadRanking()},30000);
 
 $('#stepsBars').innerHTML=FASES.map(n=>`<div><b>${n} discos</b><div class="trk"><span style="width:${Math.max(2,minOf(n)/255*100)}%"></span></div><small>${minOf(n)} mov.</small></div>`).join('');
 
