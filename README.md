@@ -1,47 +1,184 @@
-# Hanói 3D — Campeonato de Torre de Hanói 2027
+# Hanói 3D — Campeonato de Torre de Hanói
 
-Plataforma do campeonato de Torre de Hanói em 3D, feita com [Three.js](https://threejs.org/) num único arquivo `index.html` — sem build e sem dependências locais.
+Plataforma web para campeonatos escolares de **Torre de Hanói em 3D**, com modo de treino, competição oficial por turmas, ranking ao vivo para projeção e área de gestão do professor. Os dados ficam numa planilha Google e cada partida é validada no servidor.
 
-**Jogar:** https://ebersantana.github.io/hanoi3D/ (após ativar o GitHub Pages)
+**Acesse:** https://ebersantana.github.io/hanoi3D/
+
+---
+
+## Sumário
+- [Funcionalidades](#funcionalidades)
+- [Como funciona o campeonato](#como-funciona-o-campeonato)
+- [Pontuação](#pontuação)
+- [Arquitetura](#arquitetura)
+- [Segurança e integridade](#segurança-e-integridade)
+- [Instalação e implantação](#instalação-e-implantação)
+- [Testes](#testes)
+- [Estrutura do repositório](#estrutura-do-repositório)
+- [Autor](#autor)
+
+---
 
 ## Funcionalidades
-- Cena 3D com câmera girável (arrastar) e zoom (roda do mouse)
-- 6 fases: de 3 a 8 discos (mínimo de 2ⁿ − 1 movimentos)
-- Jogo por clique, pelos botões A/B/C ou pelas teclas 1, 2 e 3 (Z desfaz, H dica, R reinicia)
-- Telemetria: tempo, movimentos, eficiência, erros de regra, dicas, desfazer e reinícios
-- Dica com o próximo movimento ideal a partir de qualquer posição
-- Demonstração automática da solução ótima (não pontua)
-- Ranking, modo Telão para projetor e página de regras
 
-## Pontuação por fase
+| Área | Recursos |
+|---|---|
+| **Jogo** | Cena 3D (Three.js) com câmera girável, discos animados e destaque dos pinos permitidos e proibidos; 6 fases, de 3 a 8 discos; jogo por clique, toque ou teclado |
+| **Telemetria** | Cronômetro, movimentos, eficiência, erros de regra, dicas, desfazer e reinícios |
+| **Ajudas** | Dica com o próximo movimento ótimo a partir de qualquer posição, desfazer e demonstração automática da solução (só no Treino) |
+| **Treino** | Jogo livre; o recorde fica salvo no navegador |
+| **Campeonato** | Identificação em 3 passos (Turma → Nome → Código); marcas enviadas e validadas no servidor |
+| **Ranking** | Melhor marca de cada fase, total, filtro por turma e busca por nome |
+| **Telão** | Top 10 ao vivo para projetor, com modo tela cheia |
+| **Professor** | Criação de turmas, importação de alunos (SUAP, planilha, .csv ou .txt), códigos por turma, abertura e encerramento do campeonato, exportação do ranking e troca de senha |
+
+### Atalhos de teclado
+| Tecla | Ação |
+|---|---|
+| `1` `2` `3` ou `A` `B` `C` | Selecionar pino |
+| `Esc` | Cancelar seleção |
+| `Z` | Desfazer |
+| `H` | Dica |
+| `R` | Reiniciar |
+
+---
+
+## Como funciona o campeonato
+
+**Professor (aba Professor)**
+1. Entra com a senha. A senha inicial fica na aba `Config` da planilha.
+2. Cria a turma e cola a lista de alunos, por exemplo `Matrícula;Nome` exportado do SUAP. Cabeçalhos e nomes repetidos são ignorados, e nomes em MAIÚSCULAS são convertidos para Nomes Próprios.
+3. Recebe um **código de 6 caracteres** para a turma, sem os caracteres que se confundem (0/O e 1/I/L), e o repassa aos alunos.
+4. Pode gerar um novo código a qualquer momento; o anterior deixa de valer na hora.
+
+**Aluno (aba Campeonato)**
+1. Escolhe a **Turma / Matrícula**.
+2. Escolhe o **Nome completo**.
+3. Digita o **código do campeonato** (o código da turma).
+
+Cada fase concluída é enviada ao servidor e aparece no Ranking e no Telão.
+
+---
+
+## Pontuação
+
 ```
 Pontos = (700 × eficiência + 300 × bônus de tempo − penalidades) × (n − 2)
 ```
-- Eficiência = mínimo ÷ movimentos feitos
-- Bônus de tempo cheio até 1,5 s por movimento mínimo + 5 s
-- Penalidades: dica 40, desfazer 15, erro de regra 10
 
-## Campeonato (Treino × Campeonato × Professor)
-- **Treino:** jogo livre com demonstração; recorde salvo só no navegador.
-- **Campeonato:** o aluno escolhe 1) Turma / Matrícula, 2) Nome completo e 3) digita o código da turma.
-- **Professor:** com a senha (aba *Config* da planilha), cria turmas, importa a lista de alunos (colar do SUAP/planilha ou arquivo .csv/.txt), gera/troca o código de cada turma, abre/encerra o campeonato e baixa o ranking.
-
-## Banco de dados (Google Sheets + Apps Script)
-- Planilha `hanoi3D` com as abas Config, Turmas, Alunos, Tentativas e Ranking.
-- `apps-script/Code.gs` é gerado por `python3 tools/build_gas.py` e usa **o mesmo motor do jogo**: cada partida é repetida no servidor movimento a movimento, a pontuação é recalculada e tempos impossíveis são recusados.
-- Depois de alterar o servidor: cole o novo `Code.gs` no editor do Apps Script e use *Implantar → Gerenciar implantações → Editar → Nova versão* (a URL continua a mesma).
-
-## Testes
-```
-npm test                      # motor (todos os estados de 1 a 8 discos) + servidor
-python3 tests/e2e.py          # jogo no navegador (fases, erros, desfazer, fuzz, celular)
-node tools/dev_server.mjs 8787 & python3 tests/e2e_campeonato.py   # fluxo professor → aluno → ranking
-```
-
-## Publicar no GitHub Pages
-Settings → Pages → Source: *Deploy from a branch* → Branch `main` / pasta `/ (root)`.
+| Elemento | Regra |
+|---|---|
+| Eficiência | mínimo de movimentos (2ⁿ − 1) ÷ movimentos realizados |
+| Bônus de tempo | integral até 1,5 s por movimento mínimo + 5 s |
+| Penalidades | dica 40 · desfazer 15 · erro de regra 10 |
+| Peso da fase | 3 discos: até 1.000 pts · 8 discos: até 6.000 pts |
+| Classificação | soma das melhores marcas das 6 fases; empate decidido pelo menor tempo somado |
 
 ---
-Prof. Eber Santana · [@prof.ebersantana](https://instagram.com/prof.ebersantana) · IFS Campus Tobias Barreto
 
-Inspirado na “Torre de Hanói – Server Edition” do Prof. Me. Vagner Simões Santos (IFPR Campus Assis Chateaubriand) — https://torre-hanoi-if.vercel.app/
+## Arquitetura
+
+```
+Navegador (GitHub Pages)                    Google Apps Script (Web App)         Google Sheets
+┌─────────────────────────┐   HTTPS/JSON   ┌──────────────────────────┐        ┌──────────────┐
+│ index.html              │ ─────────────▶ │ Code.gs                  │ ─────▶ │ Config       │
+│  • Three.js (cena 3D)   │                │  • mesmo motor do jogo   │        │ Turmas       │
+│  • Engine (regras)      │ ◀───────────── │  • valida e recalcula    │        │ Alunos       │
+│  • Treino / Campeonato  │                │  • ranking + cache       │        │ Tentativas   │
+│  • Professor            │                │  • área do professor     │        │ Ranking      │
+└─────────────────────────┘                └──────────────────────────┘        └──────────────┘
+```
+
+- **Front-end:** um único `index.html`, sem build, com Three.js r128 via CDN.
+- **Motor do jogo (`Engine`):** regras, solução ótima, pontuação e verificação de partidas. O mesmo código roda no navegador e no servidor.
+- **Back-end:** Google Apps Script publicado como Web App, com `LockService` para escrita concorrente e `CacheService` para leitura rápida do ranking.
+
+---
+
+## Segurança e integridade
+
+- **Validação no servidor:** cada partida é enviada com o registro de movimentos e o servidor a repete movimento a movimento. Ele recusa movimentos ilegais, torres incompletas e "desfazer" forjado, e recalcula os pontos. A pontuação enviada pelo navegador é ignorada.
+- **Tempo plausível:** partidas concluídas em tempo humanamente impossível são recusadas.
+- **Identidade:** o nome e a turma gravados vêm da planilha, nunca do navegador; o código vale só para a sua turma.
+- **Planilha protegida:** nomes iniciados por `=`, `+`, `-` ou `@` são gravados como texto, o que impede a injeção de fórmulas.
+- **Interface:** todo texto vindo de dados é escapado, o que impede XSS.
+- **Professor:** acesso por senha, com bloqueio temporário após 10 tentativas erradas.
+- **Envios:** envios repetidos não duplicam registros. Sem internet, a marca fica guardada no navegador e é reenviada depois.
+- **Dados expostos:** turmas e nomes são públicos para permitir a identificação; códigos e matrículas só aparecem na área do professor.
+
+> **Limitação conhecida:** o tempo é medido no navegador. O servidor recusa valores impossíveis, mas não consegue comprovar o tempo exato.
+
+---
+
+## Instalação e implantação
+
+### 1. Site (GitHub Pages)
+*Settings → Pages → Deploy from a branch → `main` / `(root)`*.
+
+### 2. Planilha e servidor (Apps Script)
+1. Crie uma planilha Google e um projeto Apps Script.
+2. Em `apps-script/Code.template.gs`, ajuste `SHEET_ID` com o ID da planilha e gere o servidor:
+   ```bash
+   python3 tools/build_gas.py
+   ```
+3. Cole `apps-script/Code.gs` no editor do Apps Script e execute a função **`setup`**. Ela cria as abas e a senha inicial do professor.
+4. Publique em *Implantar → Nova implantação → App da Web*, com *Executar como: Eu* e *Quem pode acessar: Qualquer pessoa*.
+5. Copie a URL `/exec` para a constante `GAS_URL` em `index.html`.
+
+**Atualizar o servidor:** cole o novo `Code.gs` e use *Implantar → Gerenciar implantações → Editar → Nova versão*. A URL não muda.
+
+### Configurações (aba `Config`)
+| Chave | Valor |
+|---|---|
+| `nome` | Nome exibido no site e no Telão |
+| `aberto` | `SIM` aceita partidas oficiais · `NÃO` encerra o campeonato |
+| `senha_professor` | Senha da área do professor (pode ser trocada pelo painel) |
+
+---
+
+## Testes
+
+O projeto tem testes automatizados em três níveis:
+
+```bash
+npm test                               # motor + servidor (Node.js)
+python3 tests/e2e.py                   # jogo no navegador (Playwright)
+node tools/dev_server.mjs 8787 &       # servidor local com planilha simulada
+python3 tests/e2e_campeonato.py        # fluxo completo professor → aluno → ranking
+```
+
+| Suíte | Cobertura |
+|---|---|
+| `engine.test.mjs` | Os 6 movimentos em **todos os estados possíveis** de 1 a 8 discos (88.569 combinações); dica sempre ótima, comparada com busca em largura (BFS); pontuação; verificação de partidas válidas e adulteradas; 20.000 sequências aleatórias |
+| `server.test.mjs` | Turmas, alunos, códigos, identificação, registro, recusa de trapaças, duplicidade, ranking, área do professor, injeção de fórmulas e requisições malformadas |
+| `e2e.py` | As 6 fases resolvidas pelo teclado; erros, desfazer, dica, demonstração, cronômetro, cliques rápidos, clique 3D, 1.500 ações aleatórias, celular e tablet |
+| `e2e_campeonato.py` | Professor cria e edita a turma → aluno entra (Turma → Nome → Código) → joga → planilha, Ranking e Telão; troca de código, campeonato encerrado, XSS e celular |
+
+---
+
+## Estrutura do repositório
+
+```
+├── index.html                 # aplicação completa (jogo, campeonato, professor)
+├── apps-script/
+│   ├── Code.template.gs       # fonte do servidor (edite este)
+│   └── Code.gs                # gerado: servidor + motor do jogo
+├── tools/
+│   ├── build_gas.py           # injeta o motor do jogo no servidor
+│   └── dev_server.mjs         # servidor local para testes
+├── tests/
+│   ├── engine.test.mjs
+│   ├── server.test.mjs
+│   ├── gasmock.mjs            # simulação de SpreadsheetApp/CacheService
+│   ├── e2e.py
+│   └── e2e_campeonato.py
+└── package.json
+```
+
+---
+
+## Autor
+
+**Prof. Me. Eber Santana**
+Instituto Federal de Sergipe — Campus Tobias Barreto
+Instagram: [@prof.ebersantana](https://instagram.com/prof.ebersantana)
