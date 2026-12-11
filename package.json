@@ -1,0 +1,10 @@
+{
+  "name": "hanoi3d",
+  "private": true,
+  "description": "Hanói 3D — Campeonato de Torre de Hanói 2027",
+  "scripts": {
+    "test": "node --test tests/engine.test.mjs tests/server.test.mjs",
+    "test:e2e": "python3 tests/e2e.py",
+    "build:gas": "python3 tools/build_gas.py"
+  }
+}

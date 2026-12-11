@@ -13,7 +13,8 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Sora,Inter,sans-serif;line-height:1.08;margin:0}
 button,input,select{font:inherit;color:inherit}
-button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 16px;background:var(--card2);font-weight:600}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 16px;background:var(--card2);font-weight:600;touch-action:manipulation}
+button:disabled{opacity:.45;cursor:not-allowed}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--hint);outline-offset:2px}
 .scroll{overflow-x:auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -72,6 +73,8 @@ main{max-width:1280px;margin:auto;padding:16px}
 .pegbtns button.sel{background:var(--ok);color:#06331f}
 .pegbtns small{display:block;font:500 12.5px Inter;color:var(--mut)}
 .pegbtns button.sel small{color:#06331f}
+.pegbtns button.ok{outline:2px solid var(--ok);outline-offset:-2px}
+.nj{color:var(--mut);font-weight:500}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .acts button{flex:1 1 120px}
 #bDemo.on{background:var(--acc)}
@@ -84,12 +87,12 @@ main{max-width:1280px;margin:auto;padding:16px}
    <div class="stagebox">
     <div id="stage" aria-label="Cena 3D da Torre de Hanói. Use os botões A, B e C abaixo ou as teclas 1, 2 e 3."><div class="loading" id="loading">Carregando a arena 3D…</div></div>
     <div class="hud"><div>Tempo<strong id="hTempo">00:00.0</strong></div><div style="text-align:end">Movimentos<strong id="hMov">0 / 7</strong></div></div>
-    <div id="banner">Clique em um pino para pegar o disco do topo</div>
+    <div id="banner" role="status" aria-live="polite">Clique em um pino para pegar o disco do topo</div>
    </div>
    <div class="pegbtns" id="pegbtns">
-    <button type="button" data-p="0">A<small>Origem · tecla 1</small></button>
-    <button type="button" data-p="1">B<small>Auxiliar · tecla 2</small></button>
-    <button type="button" data-p="2">C<small>Destino · tecla 3</small></button>
+    <button type="button" data-p="0" aria-pressed="false">A<small>Origem · tecla 1</small></button>
+    <button type="button" data-p="1" aria-pressed="false">B<small>Auxiliar · tecla 2</small></button>
+    <button type="button" data-p="2" aria-pressed="false">C<small>Destino · tecla 3</small></button>
    </div>
    <div class="acts">
     <button type="button" id="bUndo">Desfazer (Z)</button>
@@ -133,7 +136,7 @@ main{max-width:1280px;margin:auto;padding:16px}
     <div class="kpi"><small>Recorde pessoal</small><b id="kBest">—</b></div>
    </div>
    <div><h3 style="margin-bottom:8px">Registro da partida</h3><ol id="log"></ol></div>
-   <p class="note">Arraste a cena para girar a câmera e use a roda do mouse para aproximar.</p>
+   <p class="note">Atalhos: 1/2/3 (ou A/B/C) escolhem o pino · Esc cancela · Z desfaz · H dica · R reinicia. Arraste a cena para girar a câmera.</p>
   </aside>
  </div>
 </section>
@@ -151,6 +154,7 @@ tr.me td{background:rgba(123,224,138,.12)}
 td.tot{font:800 17px Sora;color:var(--ok)}
 .pos{font:800 16px Sora}
 .src{margin-top:10px}
+td.vazio{text-align:center;color:var(--mut);padding:28px}
 </style>
 <section class="view" id="v-ranking">
  <div class="top">
@@ -209,7 +213,7 @@ td.tot{font:800 17px Sora;color:var(--ok)}
 .formula{background:var(--bg2);border-radius:12px;padding:12px;font-size:15px;margin:10px 0}
 .steps{display:grid;gap:6px;margin-top:8px}
 .steps div{display:grid;grid-template-columns:70px minmax(0,1fr) 70px;gap:8px;align-items:center;font-size:14px}
-.steps span{height:12px;border-radius:99px;background:var(--ok)}
+.steps .trk{background:var(--bg2);border-radius:99px}.steps span{display:block;height:12px;border-radius:99px;background:var(--ok)}
 </style>
 <section class="view" id="v-regras">
  <div class="top"><h2>Regras do campeonato</h2></div>
@@ -262,12 +266,14 @@ dialog::backdrop{background:rgba(2,18,13,.7)}
 <dialog id="dId"><form class="dlg" id="fId">
  <h2>Identificação do competidor</h2>
  <p class="note">Com o código do campeonato, suas melhores marcas entram no ranking oficial e no Telão. Sem código, você treina livremente.</p>
- <label>Nome completo *<input id="iNome" required maxlength="60" autocomplete="name"></label>
+ <label>Nome completo *<input id="iNome" required minlength="3" maxlength="60" autocomplete="name"></label>
  <label>Turma / matrícula<input id="iTurma" maxlength="40" placeholder="ex.: 2º Informática"></label>
  <label>Código do campeonato<input id="iCod" maxlength="30" autocomplete="off" placeholder="fornecido pelo professor"></label>
  <p class="note" id="idMsg"></p>
  <div class="row"><button type="button" id="bIdCancel">Cancelar</button><button class="pri" type="submit">Salvar identificação</button></div>
 </form></dialog>
+
+<dialog id="dConf"><div class="dlg"><h2>Confirmar</h2><p class="msg" id="cMsg"></p><div class="row"><button type="button" id="cNo">Cancelar</button><button class="pri" type="button" id="cYes">Confirmar</button></div></div></dialog>
 
 <dialog id="dWin"><div class="dlg">
  <h2 id="wTit">Torre concluída!</h2>
@@ -280,23 +286,64 @@ dialog::backdrop{background:rgba(2,18,13,.7)}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
+/* =====================================================================
+   Hanói 3D — lógica do jogo
+   ===================================================================== */
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const FASES=[3,4,5,6,7,8], PEGS=['A','B','C'];
-const minOf=n=>2**n-1;
+const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* URL do Web App do Google Apps Script (banco de dados na planilha). */
+const GAS_URL='';
+
+/*ENGINE*/
+const Engine=(()=>{
+ const min=n=>2**n-1;
+ const init=n=>{const p=[[],[],[]];for(let k=n;k>=1;k--)p[0].push(k);return p};
+ const top=s=>s[s.length-1];
+ const valid=(p,a,b)=>Number.isInteger(a)&&Number.isInteger(b)&&a>=0&&a<3&&b>=0&&b<3&&a!==b&&p[a].length>0&&(p[b].length===0||top(p[b])>top(p[a]));
+ const apply=(p,a,b)=>{if(!valid(p,a,b))return false;p[b].push(p[a].pop());return true};
+ const where=(p,k)=>p.findIndex(s=>s.includes(k));
+ const nx=(p,k,t)=>{for(;k>=1;k--){const w=where(p,k);if(w!==t)return nx(p,k-1,3-w-t)||[w,t]}return null};
+ const next=(p,n)=>nx(p,n,2);
+ const solved=(p,n)=>p[2].length===n&&p[0].length===0&&p[1].length===0;
+ const pts=(n,mov,t,err,dic,und)=>{
+  const m=min(n),ef=mov>0?Math.min(1,m/mov):1,alvo=m*1.5+5,tb=Math.min(1,alvo/Math.max(t,0.1));
+  return Math.max(0,Math.round((ef*700+tb*300-(dic*40+und*15+err*10))*(n-2)));
+ };
+ /* log: tokens "ab" (movimento) ou "uab" (desfazer) separados por vírgula */
+ const replay=(n,log)=>{
+  if(!Number.isInteger(n)||n<1||n>12)return{ok:false,erro:'n inválido'};
+  const toks=String(log||'').split(',').filter(Boolean);
+  if(toks.length>20000)return{ok:false,erro:'log longo demais'};
+  const p=init(n),st=[];let und=0;
+  for(let i=0;i<toks.length;i++){
+   const m=/^(u?)([0-2])([0-2])$/.exec(toks[i]);if(!m)return{ok:false,erro:'token inválido na posição '+(i+1)};
+   const a=+m[2],b=+m[3];
+   if(m[1]){const l=st.pop();if(!l||l[0]!==b||l[1]!==a)return{ok:false,erro:'desfazer inconsistente na posição '+(i+1)};und++}
+   if(!apply(p,a,b))return{ok:false,erro:'movimento ilegal na posição '+(i+1)};
+   if(!m[1])st.push([a,b]);
+  }
+  return{ok:true,mov:toks.length,und,solved:solved(p,n)};
+ };
+ return{min,init,valid,apply,next,solved,pts,replay,where};
+})();
+/*/ENGINE*/
+
+const FASES=[3,4,5,6,7,8], PEGS=['A','B','C'], minOf=Engine.min;
 const fmt=s=>{s=Math.max(0,s);const m=Math.floor(s/60),r=s-m*60;return String(m).padStart(2,'0')+':'+r.toFixed(1).padStart(4,'0')};
-function calcPts(n,mov,t,err,dic,und){
- const min=minOf(n),ef=mov?Math.min(1,min/mov):1,alvo=min*1.5+5,tb=Math.min(1,alvo/Math.max(t,0.1));
- return Math.max(0,Math.round((ef*700+tb*300-(dic*40+und*15+err*10))*(n-2)));
-}
+const nf=v=>Number(v||0).toLocaleString('pt-BR');
+const norm=s=>String(s||'').trim().replace(/\s+/g,' ').toLowerCase();
 
 /* ---------- estado ---------- */
-let P=LS.get('h3d-id',{nome:'',turma:'',codigo:''});
+let P=LS.get('h3d-id',{nome:'',turma:'',codigo:'',validado:false});
 let BEST=LS.get('h3d-best',{});
 let somOn=LS.get('h3d-som',true);
-const S={n:LS.get('h3d-fase',3),pegs:[[],[],[]],sel:-1,moves:0,hist:[],err:0,dic:0,und:0,rein:0,t0:0,tAcc:0,running:false,done:false,demo:false,busy:0};
-let db=null,me=null,cfg=null,rows=null,lastUpd=0;
+let cid=LS.get('h3d-cid','');if(!cid){cid=Math.random().toString(36).slice(2)+Date.now().toString(36);LS.set('h3d-cid',cid)}
+const fase0=LS.get('h3d-fase',3);
+const S={n:FASES.includes(fase0)?fase0:3,pegs:[[],[],[]],sel:-1,moves:0,hist:[],log:[],err:0,dic:0,und:0,rein:0,t0:0,tAcc:0,running:false,done:false,demo:false,busy:0};
+let SPD=1;const Q=[];const enq=f=>{if(Q.length<12)Q.push(f)};
+let backend='local',db=null,me=null,cfg=null,rows=null;
 
 /* ---------- som ---------- */
 let AC=null;
@@ -314,7 +361,6 @@ function setupGL(){
  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
  renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
- $('#loading').remove();stage.appendChild(renderer.domElement);
  scene=new THREE.Scene();const L=h=>new THREE.Color(h).convertSRGBToLinear();scene.background=L(0x0d4232);scene.fog=new THREE.Fog(L(0x0d4232),24,55);
  camera=new THREE.PerspectiveCamera(28,1,.1,120);
  scene.add(new THREE.HemisphereLight(0xeafff2,0x0b3a2c,.6));
@@ -323,7 +369,6 @@ function setupGL(){
  const rim=new THREE.PointLight(0xffc89a,.6,30);rim.position.set(-7,6,-6);scene.add(rim);
  const floor=new THREE.Mesh(new THREE.CircleGeometry(80,64),new THREE.MeshStandardMaterial({color:L(0x0b3a2c),roughness:1}));
  floor.rotation.x=-Math.PI/2;floor.position.y=-.26;floor.receiveShadow=true;scene.add(floor);
- // madeira procedural
  const cv=document.createElement('canvas');cv.width=1024;cv.height=128;const g=cv.getContext('2d');
  g.fillStyle='#a8713f';g.fillRect(0,0,1024,128);
  for(let i=0;i<90;i++){g.strokeStyle=`rgba(${70+Math.random()*40|0},${40+Math.random()*20|0},20,${.08+Math.random()*.18})`;g.lineWidth=1+Math.random()*3;g.beginPath();const y=Math.random()*128;g.moveTo(0,y);for(let x=0;x<=1024;x+=64)g.lineTo(x,y+Math.sin(x/90+i)*4);g.stroke()}
@@ -340,8 +385,9 @@ function setupGL(){
   hit.position.set(x,3,0);hit.userData.peg=i;scene.add(hit);hits.push(hit);
   scene.add(label(PEGS[i]+(i===2?' · destino':''),x,i===2));
  });
+ $('#loading').remove();stage.appendChild(renderer.domElement);
  const ro=new ResizeObserver(resize);ro.observe(stage);resize();updCam();
- bindPointer();requestAnimationFrame(loop);gl=true;
+ bindPointer();gl=true;requestAnimationFrame(loop);
 }
 function label(t,x,dest){
  const c=document.createElement('canvas');c.width=512;c.height=128;const g=c.getContext('2d');
@@ -356,70 +402,75 @@ function ringGeo(r0,R,h){
  const geo=new THREE.LatheGeometry(pts,72);geo.computeVertexNormals();return geo;
 }
 function buildDiscs(){
- discs.forEach(d=>{scene.remove(d);d.geometry.dispose();d.material.dispose()});discs=[];
+ discs.forEach(d=>{if(!d)return;scene.remove(d);d.geometry.dispose();d.material.dispose()});discs=[];
  const n=S.n,Rmin=.62,Rmax=2.0;
  for(let k=1;k<=n;k++){
-  const R=n===1?Rmax:Rmin+(Rmax-Rmin)*(k-1)/(n-1);
+  const R=Rmin+(Rmax-Rmin)*(k-1)/Math.max(1,n-1);
   const col=new THREE.Color().setHSL(((k-1)/n)*.82,.8,.55).convertSRGBToLinear();
   const m=new THREE.Mesh(ringGeo(.19,R,H*.94),new THREE.MeshPhysicalMaterial({color:col,roughness:.32,clearcoat:.7,clearcoatRoughness:.2,emissive:col,emissiveIntensity:0}));
   m.castShadow=m.receiveShadow=true;m.userData.k=k;scene.add(m);discs[k]=m;
  }
  LIFT=baseTop+PEGH+.55;
 }
-function placeAll(){S.pegs.forEach((st,p)=>st.forEach((k,i)=>{discs[k].position.set(PX[p],baseTop+i*H,0);discs[k].rotation.set(0,0,0)}))}
-function resize(){if(!renderer)return;const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;
+function placeAll(){if(!gl)return;for(let j=tweens.length-1;j>=0;j--)if(tweens[j].free)tweens.splice(j,1);if(shake){shake.m.position.x=shake.x;shake=null}S.pegs.forEach((st,p)=>st.forEach((k,i)=>{discs[k].position.set(PX[p],baseTop+i*H,0);discs[k].material.emissiveIntensity=0}))}
+function resize(){if(!renderer)return;const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;
  cam.d=w/h<1?31:w/h<1.4?25:21;camera.updateProjectionMatrix();updCam()}
 function updCam(){const{th,ph,d,ty}=cam;camera.position.set(d*Math.cos(ph)*Math.sin(th),ty+d*Math.sin(ph),d*Math.cos(ph)*Math.cos(th));camera.lookAt(0,ty,0)}
 const ease=t=>t<.5?2*t*t:1-(-2*t+2)**2/2;
 function tweenPath(m,pts,speed,cb,free){
+ if(shake&&shake.m===m){m.position.x=shake.x;shake=null}
  for(let j=tweens.length-1;j>=0;j--)if(tweens[j].m===m){if(!tweens[j].free)S.busy--;tweens.splice(j,1)}
- const segs=[];let tot=0;for(let i=1;i<pts.length;i++){const L=pts[i].distanceTo(pts[i-1]);if(L>.001){segs.push([pts[i-1],pts[i],L]);tot+=L}}
+ const segs=[];for(let i=1;i<pts.length;i++){const L=pts[i].distanceTo(pts[i-1]);if(L>.001)segs.push([pts[i-1],pts[i],L])}
  if(!segs.length){cb&&cb();return}
- if(!free)S.busy++;tweens.push({m,segs,i:0,t:0,speed,cb,free});
+ if(!free)S.busy++;tweens.push({m,segs,i:0,t:0,speed:speed*SPD,cb,free});
 }
 function tickTweens(dt){
- for(let j=tweens.length-1;j>=0;j--){const w=tweens[j],s=w.segs[w.i];w.t+=dt*w.speed/s[2];
-  const e=ease(Math.min(1,w.t));w.m.position.lerpVectors(s[0],s[1],e);
+ for(let j=tweens.length-1;j>=0;j--){const w=tweens[j];if(!w)continue;const s=w.segs[w.i];w.t+=dt*w.speed/s[2];
+  w.m.position.lerpVectors(s[0],s[1],ease(Math.min(1,w.t)));
   if(w.t>=1){w.i++;w.t=0;if(w.i>=w.segs.length){tweens.splice(j,1);if(!w.free)S.busy--;w.cb&&w.cb()}}}
- if(!S.busy&&pend!==null){const p=pend;pend=null;clickPeg(p)}
+ if(S.busy<0)S.busy=0;
+ while(!S.busy&&Q.length)Q.shift()();
 }
 const V=(x,y)=>new THREE.Vector3(x,y,0);
-function liftTop(p){const k=S.pegs[p].at(-1),m=discs[k];tweenPath(m,[m.position.clone(),V(PX[p],LIFT)],16,null,true);m.material.emissiveIntensity=.35}
-function lowerTop(p,cb){const k=S.pegs[p].at(-1),m=discs[k];m.material.emissiveIntensity=0;tweenPath(m,[m.position.clone(),V(PX[p],baseTop+(S.pegs[p].length-1)*H)],16,cb,true)}
+function liftTop(p){const m=discs[S.pegs[p].at(-1)];m.material.emissiveIntensity=.35;tweenPath(m,[m.position.clone(),V(PX[p],LIFT)],16,null,true)}
+function lowerTop(p,cb){const m=discs[S.pegs[p].at(-1)];m.material.emissiveIntensity=0;tweenPath(m,[m.position.clone(),V(PX[p],baseTop+(S.pegs[p].length-1)*H)],16,cb,true)}
 function animMove(k,a,b,speed,cb){
  const m=discs[k];m.material.emissiveIntensity=0;const y=baseTop+(S.pegs[b].length-1)*H;
  tweenPath(m,[m.position.clone(),V(PX[a],LIFT),V(PX[b],LIFT),V(PX[b],y)],speed,cb);
 }
-let shake=null;
-function shakeDisc(k){shake={m:discs[k],t:0}}
-const flashes=[];
-function flashPad(p,color,ms=700,op=.6){flashes.push({pad:pads[p],color,until:performance.now()+ms,op})}
+let shake=null;const flashes=[];
+function shakeDisc(k){if(gl)shake={m:discs[k],x:discs[k].position.x,t:0}}
+function flashPad(p,color,ms=700,op=.6){flashes.push({p,color,until:performance.now()+ms,op})}
 let hover=-1,confetti=[];
 function loop(now){
  requestAnimationFrame(loop);
  const dt=Math.min(.05,(now-(loop.l||now))/1000);loop.l=now;
  tickTweens(dt);
  if(S.sel>=0&&!S.busy){const m=discs[S.pegs[S.sel].at(-1)];if(m&&!tweens.some(w=>w.m===m))m.position.y=LIFT+Math.sin(now/260)*.08}
- if(shake){shake.t+=dt;shake.m.position.x+=Math.sin(shake.t*60)*.04*(1-shake.t/.35);if(shake.t>.35){shake=null}}
- pads.forEach((p,i)=>{let c=0xffffff,o=0;if(i===2){c=0x7be08a;o=.22}if(i===hover&&!S.demo){c=0xffffff;o=.35}if(i===S.sel){c=0x7be08a;o=.75}
-  for(const f of flashes)if(f.pad===p&&f.until>now){c=f.color;o=f.op}p.material.color.setHex(c);p.material.opacity=o});
+ if(shake){shake.t+=dt;shake.m.position.x=shake.x+Math.sin(shake.t*60)*.12*Math.max(0,1-shake.t/.35);if(shake.t>.35){shake.m.position.x=shake.x;shake=null}}
+ pads.forEach((p,i)=>{let c=0xffffff,o=0;
+  if(i===2){c=0x7be08a;o=.22}
+  if(i===hover&&!S.demo&&!S.done){c=0xffffff;o=.35}
+  if(S.sel>=0&&!S.demo){if(i===S.sel){c=0x7be08a;o=.8}else if(Engine.valid(S.pegs,S.sel,i)){c=0x7be08a;o=.45}else{c=0xff5a45;o=.3}}
+  for(const f of flashes)if(f.p===i&&f.until>now){c=f.color;o=f.op}
+  p.material.color.setHex(c);p.material.opacity=o});
  for(let i=flashes.length-1;i>=0;i--)if(flashes[i].until<now)flashes.splice(i,1);
  for(let i=confetti.length-1;i>=0;i--){const c=confetti[i];c.v.y-=9*dt;c.position.addScaledVector(c.v,dt);c.rotation.x+=c.r*dt;c.rotation.y+=c.r*dt;c.life-=dt;
   if(c.life<=0||c.position.y<-.2){scene.remove(c);c.geometry.dispose();c.material.dispose();confetti.splice(i,1)}}
- if(S.running)$('#hTempo').textContent=fmt(elapsed());
  renderer.render(scene,camera);
 }
-function burst(){for(let i=0;i<160;i++){const m=new THREE.Mesh(new THREE.PlaneGeometry(.16,.1),new THREE.MeshBasicMaterial({color:new THREE.Color().setHSL(Math.random(),.85,.6),side:THREE.DoubleSide}));
+function burst(){if(!gl)return;for(let i=0;i<160;i++){const m=new THREE.Mesh(new THREE.PlaneGeometry(.16,.1),new THREE.MeshBasicMaterial({color:new THREE.Color().setHSL(Math.random(),.85,.6),side:THREE.DoubleSide}));
  m.position.set(PX[2]+(Math.random()-.5)*2,LIFT,(Math.random()-.5)*2);m.v=new THREE.Vector3((Math.random()-.5)*9,4+Math.random()*7,(Math.random()-.5)*6);m.r=(Math.random()-.5)*20;m.life=3.5;scene.add(m);confetti.push(m)}}
 function bindPointer(){
  const el=renderer.domElement,ray=new THREE.Raycaster(),nd=new THREE.Vector2();let down=null;
  const pick=e=>{const r=el.getBoundingClientRect();nd.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(nd,camera);const h=ray.intersectObjects(hits)[0];return h?h.object.userData.peg:-1};
- el.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,th:cam.th,ph:cam.ph,drag:false};el.setPointerCapture(e.pointerId)});
+ el.addEventListener('pointerdown',e=>{if(e.button>0)return;down={x:e.clientX,y:e.clientY,th:cam.th,ph:cam.ph,drag:false,id:e.pointerId};try{el.setPointerCapture(e.pointerId)}catch(_){}});
  el.addEventListener('pointermove',e=>{
-  if(down){const dx=e.clientX-down.x,dy=e.clientY-down.y;if(Math.hypot(dx,dy)>6)down.drag=true;
-   if(down.drag){cam.th=Math.max(-1.1,Math.min(1.1,down.th-dx*.006));cam.ph=Math.max(.08,Math.min(1.2,down.ph+dy*.005));updCam();stage.style.cursor='grabbing'}}
-  else{hover=pick(e);stage.style.cursor=hover>=0?'pointer':'grab'}});
+  if(down){const dx=e.clientX-down.x,dy=e.clientY-down.y;if(Math.hypot(dx,dy)>8)down.drag=true;
+   if(down.drag){cam.th=Math.max(-1.1,Math.min(1.1,down.th-dx*.006));cam.ph=Math.max(.05,Math.min(1.2,down.ph+dy*.005));updCam();stage.style.cursor='grabbing'}}
+  else if(e.pointerType==='mouse'){hover=pick(e);stage.style.cursor=hover>=0?'pointer':'grab'}});
  el.addEventListener('pointerup',e=>{if(down&&!down.drag){const p=pick(e);if(p>=0)clickPeg(p)}down=null;stage.style.cursor='grab'});
+ el.addEventListener('pointercancel',()=>{down=null});
  el.addEventListener('pointerleave',()=>{hover=-1});
  el.addEventListener('wheel',e=>{e.preventDefault();cam.d=Math.max(12,Math.min(38,cam.d+e.deltaY*.012));updCam()},{passive:false});
 }
@@ -427,211 +478,296 @@ function bindPointer(){
 /* ---------- jogo ---------- */
 function elapsed(){return S.tAcc+(S.running?(performance.now()-S.t0)/1000:0)}
 function newRound(countRestart){
- pend=null;
+ Q.length=0;tweens.length=0;S.busy=0;shake=null;
  if(countRestart&&S.moves>0&&!S.done&&!S.demo){S.rein++;log('Partida reiniciada.','')}
- tweens.length=0;S.busy=0;
- S.pegs=[[],[],[]];for(let k=S.n;k>=1;k--)S.pegs[0].push(k);
- Object.assign(S,{sel:-1,moves:0,hist:[],err:0,dic:0,und:0,t0:0,tAcc:0,running:false,done:false});
  if(!countRestart)S.rein=0;
- if(gl){if(discs.length-1!==S.n)buildDiscs();discs.forEach(d=>d&&(d.material.emissiveIntensity=0));placeAll()}
- $('#hTempo').textContent=fmt(0);banner('Clique em um pino para pegar o disco do topo');updUI();
+ Object.assign(S,{won:false,pegs:Engine.init(S.n),sel:-1,moves:0,hist:[],log:[],err:0,dic:0,und:0,t0:0,tAcc:0,running:false,done:false});
+ if(gl){if(discs.length-1!==S.n)buildDiscs();placeAll()}
+ $('#hTempo').textContent=fmt(0);banner('Clique em um pino para pegar o disco do topo. O cronômetro começa no 1º movimento.');updUI();
 }
-function setFase(n){if(S.demo)stopDemo();S.n=n;LS.set('h3d-fase',n);if(gl)buildDiscs();newRound(false);$('#log').innerHTML='';log(`Fase de ${n} discos carregada. Mínimo: ${minOf(n)} movimentos.`,'');renderPhases()}
-function cancelSel(){if(S.sel<0)return;S.sel=-1;if(gl){discs.forEach(d=>d&&(d.material.emissiveIntensity=0));placeAll()}}
-function valid(a,b){const A=S.pegs[a],B=S.pegs[b];return A.length&&(!B.length||B.at(-1)>A.at(-1))}
-let pend=null;
+function setFase(n){
+ if(!FASES.includes(n))return;
+ if(S.demo)stopDemo(false,true);
+ S.n=n;LS.set('h3d-fase',n);if(gl)buildDiscs();newRound(false);
+ $('#log').innerHTML='';log(`Fase de ${n} discos carregada. Mínimo: ${minOf(n)} movimentos.`,'');renderPhases();
+}
+async function pedirFase(n){
+ if(n===S.n&&!S.done&&!S.moves)return;
+ if(S.moves>0&&!S.done&&!S.demo&&!(await ask(`Trocar para ${n} discos? A partida atual (${S.moves} movimentos) será perdida.`)))return;
+ setFase(n);
+}
 function clickPeg(p){
- if(S.done||S.demo)return;
- if(S.busy){pend=p;return}
+ if(S.demo){banner('Demonstração em andamento. Clique em “Parar demonstração” para jogar.');return}
+ if(S.done){banner('Fase concluída! Clique em Reiniciar ou escolha outra fase.');return}
+ if(S.busy||Q.length&&!clickPeg.fromQ){enq(()=>{clickPeg.fromQ=1;try{clickPeg(p)}finally{clickPeg.fromQ=0}});return}
  if(S.sel<0){
-  if(!S.pegs[p].length){flashPad(p,0xff5a45,400,.5);banner(`O pino ${PEGS[p]} está vazio.`);return}
-  S.sel=p;if(gl)liftTop(p);sfx.up();banner(`Disco ${S.pegs[p].at(-1)} selecionado. Escolha o pino de destino.`);updUI();return;
+  if(!S.pegs[p].length){flashPad(p,0xff5a45,400,.5);banner(`O pino ${PEGS[p]} está vazio. Escolha um pino com discos.`);return}
+  S.sel=p;if(gl)liftTop(p);sfx.up();banner(`Disco ${S.pegs[p].at(-1)} selecionado. Escolha o pino de destino (verde = permitido) ou Esc para cancelar.`);updUI();return;
  }
  const a=S.sel;
- if(p===a){S.sel=-1;if(gl)lowerTop(a);sfx.down();banner('Seleção cancelada.');updUI();return}
- if(valid(a,p)){S.sel=-1;doMove(a,p,'user');return}
+ if(p===a){cancelSel(true);banner('Seleção cancelada.');return}
+ if(Engine.valid(S.pegs,a,p)){S.sel=-1;doMove(a,p,'user');return}
  S.err++;const k=S.pegs[a].at(-1);sfx.err();flashPad(p,0xff5a45,800,.75);
  log(`Erro: disco ${k} não pode ficar sobre o disco ${S.pegs[p].at(-1)} (pino ${PEGS[p]}).`,'er');
- banner('Movimento inválido: disco maior sobre menor.');
- S.sel=-1;if(gl){lowerTop(a,()=>shakeDisc(k))}updUI();
+ banner('Movimento inválido: um disco maior não pode ficar sobre um menor.');
+ S.sel=-1;if(gl)lowerTop(a,()=>shakeDisc(k));updUI();
+}
+function cancelSel(animate){
+ if(S.sel<0)return;const a=S.sel;S.sel=-1;
+ if(gl){if(animate)lowerTop(a);else placeAll()}
+ sfx.down();updUI();
 }
 function doMove(a,b,kind,speed=22){
- const k=S.pegs[a].pop();S.pegs[b].push(k);S.moves++;
- if(kind!=='undo')S.hist.push([a,b]);
+ const k=S.pegs[a].at(-1);
+ if(!Engine.apply(S.pegs,a,b))return false;
+ S.moves++;
+ if(kind==='undo')S.log.push('u'+a+b);else{S.hist.push([a,b]);S.log.push(''+a+b)}
  if(!S.running&&!S.done&&!S.demo){S.running=true;S.t0=performance.now()}
- const fim=()=>{sfx.down();checkWin()};
- if(gl)animMove(k,a,b,speed,fim);else fim();
  if(kind!=='demo')log(`${kind==='undo'?'Desfeito: ':''}disco ${k} de ${PEGS[a]} para ${PEGS[b]}`,'');
- banner(`${S.moves} movimento${S.moves>1?'s':''} · mínimo ${minOf(S.n)}`);updUI();
+ banner(`${S.moves} movimento${S.moves>1?'s':''} · mínimo ${minOf(S.n)}`);
+ if(Engine.solved(S.pegs,S.n)&&!S.demo){S.tAcc=elapsed();S.running=false;S.done=true}
+ const fim=()=>{sfx.down();afterMove()};
+ if(gl)animMove(k,a,b,speed,fim);else fim();
+ updUI();return true;
 }
-function nextMove(k,t){for(;k>=1;k--){const p=S.pegs.findIndex(s=>s.includes(k));if(p!==t){return nextMove(k-1,3-p-t)||[p,t]}}return null}
+function afterMove(){
+ if(!Engine.solved(S.pegs,S.n))return;
+ if(S.demo)return;
+ if(S.won)return;S.won=true;win();
+}
 function dica(){
- if(S.done||S.demo||S.busy)return;
- cancelSel();
- const m=nextMove(S.n,2);if(!m)return;S.dic++;sfx.hint();
- flashPad(m[0],0xffe066,1800,.8);flashPad(m[1],0x7be08a,1800,.8);
- log(`Dica: mova o disco do topo de ${PEGS[m[0]]} para ${PEGS[m[1]]}.`,'di');banner(`Dica: ${PEGS[m[0]]} → ${PEGS[m[1]]}`);updUI();
+ if(S.done||S.demo)return;
+ if(S.busy||Q.length){enq(dica);return}
+ cancelSel(false);
+ const m=Engine.next(S.pegs,S.n);if(!m)return;S.dic++;sfx.hint();
+ flashPad(m[0],0xffe066,2000,.85);flashPad(m[1],0x7be08a,2000,.85);
+ log(`Dica: mova o disco do topo de ${PEGS[m[0]]} para ${PEGS[m[1]]}.`,'di');banner(`Dica: mova de ${PEGS[m[0]]} para ${PEGS[m[1]]}`);updUI();
 }
 function undo(){
- if(S.done||S.demo||S.busy||!S.hist.length)return;
- cancelSel();
+ if(S.done||S.demo||!S.hist.length)return;
+ if(S.busy||Q.length){enq(undo);return}
+ cancelSel(false);
  const[a,b]=S.hist.pop();S.und++;doMove(b,a,'undo');
 }
 let demoT=null;
 function startDemo(){
- newRound(false);S.demo=true;$('#bDemo').textContent='Parar demonstração';$('#bDemo').classList.add('on');
+ newRound(false);S.demo=true;S.won=false;$('#bDemo').textContent='Parar demonstração';$('#bDemo').classList.add('on');
  log('Demonstração iniciada: esta rodada não pontua.','di');banner('Demonstração automática da solução ótima');
- const sp=S.n<=4?7:S.n<=6?11:16;
- demoT=setInterval(()=>{if(S.busy)return;const m=nextMove(S.n,2);if(!m){stopDemo(true);return}doMove(m[0],m[1],'demo',sp)},40);
+ const sp=S.n<=4?8:S.n<=6?14:24;
+ demoT=setInterval(()=>{if(S.busy)return;const m=Engine.next(S.pegs,S.n);if(!m){stopDemo(true);return}doMove(m[0],m[1],'demo',sp)},30);
  updUI();
 }
-function stopDemo(fim){clearInterval(demoT);demoT=null;S.demo=false;$('#bDemo').textContent='Demonstração';$('#bDemo').classList.remove('on');
- if(fim){log(`Demonstração concluída em ${S.moves} movimentos. Agora é a sua vez!`,'ok');banner('Demonstração concluída. Reinicie para jogar valendo.');S.done=true}
- else newRound(false);updUI()}
-function checkWin(){
- if(S.done||S.pegs[2].length!==S.n)return;
- if(S.demo)return;
- S.tAcc=elapsed();S.running=false;S.done=true;$('#hTempo').textContent=fmt(S.tAcc);
- sfx.win();if(gl)burst();
- const res={pts:calcPts(S.n,S.moves,S.tAcc,S.err,S.dic,S.und),mov:S.moves,tempo:+S.tAcc.toFixed(1),err:S.err,dic:S.dic,und:S.und,rein:S.rein,data:Date.now()};
- const prev=BEST[S.n];const rec=!prev||res.pts>prev.pts;
- if(rec){BEST[S.n]=res;LS.set('h3d-best',BEST)}
+function stopDemo(fim,silent){
+ clearInterval(demoT);demoT=null;S.demo=false;$('#bDemo').textContent='Demonstração';$('#bDemo').classList.remove('on');
+ if(fim){log(`Demonstração concluída em ${S.moves} movimentos. Agora é a sua vez!`,'ok');banner('Demonstração concluída. Clique em Reiniciar para jogar valendo.');S.done=true;S.running=false;updUI()}
+ else if(!silent)newRound(false);
+}
+function win(){
+ $('#hTempo').textContent=fmt(S.tAcc);
+ sfx.win();burst();
+ const res={n:S.n,pts:Engine.pts(S.n,S.moves,S.tAcc,S.err,S.dic,S.und),mov:S.moves,tempo:+S.tAcc.toFixed(1),err:S.err,dic:S.dic,und:S.und,rein:S.rein,data:Date.now(),log:S.log.join(',')};
+ const prev=BEST[S.n],rec=!prev||res.pts>prev.pts;
+ if(rec){const{log:_,...b}=res;BEST[S.n]=b;LS.set('h3d-best',BEST)}
  log(`Torre concluída: ${res.mov} movimentos em ${fmt(res.tempo)} · ${res.pts} pontos.`,'ok');
  showWin(res,rec);renderPhases();updUI();
- submit(S.n,res).then(st=>{$('#wMsg').textContent=st}).catch(()=>{$('#wMsg').textContent='Não foi possível enviar ao ranking agora. Seu recorde ficou salvo neste navegador.'});
+ $('#wMsg').textContent='Registrando…';
+ submit(res).then(st=>{$('#wMsg').textContent=st}).catch(()=>{$('#wMsg').textContent='Não foi possível enviar agora. A marca ficou guardada e será reenviada automaticamente.'});
 }
 function showWin(r,rec){
- const min=minOf(S.n);
- $('#wTit').textContent=`${S.n} discos concluídos${rec?' · novo recorde!':''}`;
- $('#wPts').textContent=r.pts.toLocaleString('pt-BR')+' pts';
+ const min=minOf(r.n);
+ $('#wTit').textContent=`${r.n} discos concluídos${rec?' · novo recorde!':''}`;
+ $('#wPts').textContent=nf(r.pts)+' pts';
  const L=[['Movimentos',`${r.mov} (mínimo ${min})`],['Eficiência',Math.round(Math.min(1,min/r.mov)*100)+'%'],['Tempo',fmt(r.tempo)],['Erros de regra',r.err],['Dicas',r.dic],['Desfazer',r.und],['Reinícios',r.rein]];
  $('#wBrk').innerHTML=L.map(([a,b])=>`<div><span>${a}</span><b>${esc(b)}</b></div>`).join('');
- $('#wMsg').textContent='Registrando…';$('#bWinNext').hidden=S.n>=8;
- try{$('#dWin').showModal()}catch(e){$('#dWin').setAttribute('open','')}
+ $('#bWinNext').hidden=r.n>=8;
+ openDlg('#dWin');setTimeout(()=>($('#bWinNext').hidden?$('#bWinAgain'):$('#bWinNext')).focus(),50);
 }
 
 /* ---------- interface ---------- */
+function openDlg(s){const d=$(s);try{if(!d.open)d.showModal()}catch(e){d.setAttribute('open','')}}
+function closeDlg(s){const d=$(s);try{d.close()}catch(e){d.removeAttribute('open')}}
+let askRes=null;
+function ask(msg){return new Promise(r=>{askRes=r;$('#cMsg').textContent=msg;openDlg('#dConf');setTimeout(()=>$('#cNo').focus(),30)})}
+$('#cYes').onclick=()=>{closeDlg('#dConf');askRes&&askRes(true);askRes=null};
+$('#cNo').onclick=()=>{closeDlg('#dConf');askRes&&askRes(false);askRes=null};
+$('#dConf').addEventListener('cancel',()=>{askRes&&askRes(false);askRes=null});
 function banner(t){$('#banner').textContent=t}
-function log(t,cls){const li=document.createElement('li');if(cls)li.className=cls;const tm=document.createElement('time');tm.textContent=new Date().toLocaleTimeString('pt-BR');li.append(tm,document.createTextNode(t));$('#log').prepend(li);while($('#log').children.length>60)$('#log').lastChild.remove()}
+function log(t,cls){const li=document.createElement('li');if(cls)li.className=cls;const tm=document.createElement('time');tm.textContent=new Date().toLocaleTimeString('pt-BR');li.append(tm,document.createTextNode(t));$('#log').prepend(li);while($('#log').children.length>80)$('#log').lastChild.remove()}
 function updUI(){
  const min=minOf(S.n),ef=S.moves?Math.min(1,min/S.moves):1;
  $('#hMov').textContent=`${S.moves} / ${min}`;$('#kMin').textContent=min;$('#kErr').textContent=S.err;$('#kDica').textContent=S.dic;$('#kUndo').textContent=S.und;$('#kRein').textContent=S.rein;
  $('#kEf').textContent=Math.round(ef*100)+'%';$('#mEf').style.width=ef*100+'%';$('#mEf').style.background=ef>.8?'var(--ok)':ef>.5?'var(--hint)':'var(--acc)';
- $('#kPts').textContent=S.demo?'—':calcPts(S.n,Math.max(S.moves,min),elapsed(),S.err,S.dic,S.und).toLocaleString('pt-BR');
- $('#kBest').textContent=BEST[S.n]?BEST[S.n].pts.toLocaleString('pt-BR'):'—';
- $$('#pegbtns button').forEach((b,i)=>b.classList.toggle('sel',i===S.sel));
+ $('#kPts').textContent=S.demo?'—':nf(Engine.pts(S.n,Math.max(S.moves,min),elapsed(),S.err,S.dic,S.und));
+ $('#kBest').textContent=BEST[S.n]?nf(BEST[S.n].pts):'—';
+ $$('#pegbtns button').forEach((b,i)=>{b.classList.toggle('sel',i===S.sel);b.classList.toggle('ok',S.sel>=0&&i!==S.sel&&Engine.valid(S.pegs,S.sel,i));b.setAttribute('aria-pressed',i===S.sel)});
+ $('#bUndo').disabled=S.done||S.demo||!S.hist.length;$('#bDica').disabled=S.done||S.demo;
 }
-setInterval(()=>{if(S.running)updUI()},500);
+setInterval(()=>{if(S.running){$('#hTempo').textContent=fmt(elapsed());updUI()}},100);
+const NOMES={3:'Aquecimento',4:'Iniciante',5:'Intermediário',6:'Avançado',7:'Expert',8:'Mestre de Hanói'};
 function renderPhases(){
- const nomes={3:'Aquecimento',4:'Iniciante',5:'Intermediário',6:'Avançado',7:'Expert',8:'Mestre de Hanói'};
- $('#phases').innerHTML=FASES.map(n=>`<button type="button" class="ph${n===S.n?' on':''}" data-n="${n}"><b>${n} discos</b><small>${nomes[n]} · mín ${minOf(n)}</small><span class="best">${BEST[n]?'Recorde '+BEST[n].pts.toLocaleString('pt-BR')+' pts':'<span style="color:var(--mut);font-weight:500">Não jogado</span>'}</span></button>`).join('');
+ $('#phases').innerHTML=FASES.map(n=>`<button type="button" class="ph${n===S.n?' on':''}" data-n="${n}" aria-pressed="${n===S.n}"><b>${n} discos</b><small>${NOMES[n]} · mín ${minOf(n)}</small><span class="best">${BEST[n]?'Recorde '+nf(BEST[n].pts)+' pts':'<span class="nj">Não jogado</span>'}</span></button>`).join('');
 }
-$('#phases').addEventListener('click',e=>{const b=e.target.closest('.ph');if(b)setFase(+b.dataset.n)});
+$('#phases').addEventListener('click',e=>{const b=e.target.closest('.ph');if(b)pedirFase(+b.dataset.n)});
 $('#pegbtns').addEventListener('click',e=>{const b=e.target.closest('button');if(b)clickPeg(+b.dataset.p)});
-$('#bUndo').onclick=undo;$('#bDica').onclick=dica;$('#bReset').onclick=()=>{if(S.demo)stopDemo();newRound(true)};
-$('#bDemo').onclick=()=>S.demo?stopDemo():startDemo();
+async function pedirReset(){
+ if(S.demo){stopDemo(false);return}
+ if(S.moves>0&&!S.done&&!(await ask('Reiniciar a partida? O reinício fica registrado na sua telemetria.')))return;
+ newRound(true);
+}
+$('#bUndo').onclick=undo;$('#bDica').onclick=dica;$('#bReset').onclick=pedirReset;
+$('#bDemo').onclick=async()=>{if(S.demo){stopDemo(false);return}if(S.moves>0&&!S.done&&!(await ask('Iniciar a demonstração? A partida atual será descartada.')))return;startDemo()};
 $('#bCam').onclick=()=>{cam.th=0;cam.ph=.17;resize()};
 const somTxt=()=>{$('#bSom').textContent='Som: '+(somOn?'ligado':'desligado');$('#bSom').setAttribute('aria-pressed',somOn)};somTxt();
 $('#bSom').onclick=()=>{somOn=!somOn;LS.set('h3d-som',somOn);somTxt()};
 document.addEventListener('keydown',e=>{
- if(e.target.closest('input,select,textarea,dialog')||!$('#v-jogar').classList.contains('on'))return;
+ if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
+ if(document.querySelector('dialog[open]')||e.target.closest('input,select,textarea')||!$('#v-jogar').classList.contains('on'))return;
  const k=e.key.toLowerCase();
- if(k==='1'||k==='2'||k==='3'){clickPeg(+k-1)}else if(k==='z')undo();else if(k==='h')dica();else if(k==='r'){if(S.demo)stopDemo();newRound(true)}
+ if(k==='1'||k==='2'||k==='3'||k==='a'||k==='b'||k==='c'){e.preventDefault();clickPeg('123'.includes(k)?+k-1:'abc'.indexOf(k))}
+ else if(k==='z'){e.preventDefault();undo()}else if(k==='h'){e.preventDefault();dica()}else if(k==='r'){e.preventDefault();pedirReset()}
+ else if(k==='escape'){cancelSel(true);banner('Seleção cancelada.')}
 });
-$('#bWinNext').onclick=()=>{$('#dWin').close();setFase(Math.min(8,S.n+1))};
-$('#bWinAgain').onclick=()=>{$('#dWin').close();newRound(false)};
-$('#bWinRank').onclick=()=>{$('#dWin').close();location.hash='ranking'};
+$('#bWinNext').onclick=()=>{closeDlg('#dWin');setFase(Math.min(8,S.n+1))};
+$('#bWinAgain').onclick=()=>{closeDlg('#dWin');newRound(false)};
+$('#bWinRank').onclick=()=>{closeDlg('#dWin');location.hash='ranking'};
 
 /* ---------- identificação ---------- */
-function oficial(){return !!(db&&me&&cfg&&cfg.codigo&&P.nome&&P.codigo&&P.codigo.trim().toUpperCase()===String(cfg.codigo).trim().toUpperCase())}
+function oficial(){
+ if(!P.nome||!P.codigo)return false;
+ if(backend==='db')return !!(me&&cfg&&cfg.codigo&&P.codigo.trim().toUpperCase()===String(cfg.codigo).trim().toUpperCase());
+ if(backend==='gas')return !!P.validado;
+ return false;
+}
 function updWho(){
  $('#whoNome').textContent=P.nome||'Não identificado';
  const of=oficial();$('#whoTag').textContent=of?'Oficial':'Treino';$('#whoTag').classList.toggle('of',of);
  $('#btnId').textContent=P.nome?'Alterar':'Identificar';
 }
 function openId(){$('#iNome').value=P.nome;$('#iTurma').value=P.turma;$('#iCod').value=P.codigo;
- $('#idMsg').textContent=!window.claude?'Ranking compartilhado indisponível nesta visualização: você jogará em modo Treino.':db?'':'Conectando ao ranking compartilhado…';
- try{$('#dId').showModal()}catch(e){$('#dId').setAttribute('open','')}}
-$('#btnId').onclick=openId;$('#bIdCancel').onclick=()=>$('#dId').close();
-$('#fId').addEventListener('submit',e=>{e.preventDefault();
- P={nome:$('#iNome').value.trim().slice(0,60),turma:$('#iTurma').value.trim().slice(0,40),codigo:$('#iCod').value.trim().slice(0,30)};
- if(!P.nome){$('#idMsg').textContent='Informe seu nome.';return}
- LS.set('h3d-id',P);updWho();
- if(P.codigo&&cfg&&!oficial())log('Código do campeonato não confere: você está em modo Treino.','er');
+ $('#idMsg').textContent=backend==='local'?'Ranking compartilhado indisponível nesta página: você jogará em modo Treino.':'';
+ openDlg('#dId');setTimeout(()=>$('#iNome').focus(),30)}
+$('#btnId').onclick=openId;$('#bIdCancel').onclick=()=>closeDlg('#dId');
+$('#fId').addEventListener('submit',async e=>{e.preventDefault();
+ const nome=$('#iNome').value.trim().replace(/\s+/g,' ').slice(0,60),turma=$('#iTurma').value.trim().replace(/\s+/g,' ').slice(0,40),codigo=$('#iCod').value.trim().slice(0,30);
+ if(nome.length<3){$('#idMsg').textContent='Informe seu nome completo (mínimo de 3 letras).';$('#iNome').focus();return}
+ const btn=$('#fId button[type=submit]');btn.disabled=true;
+ let validado=false;
+ if(codigo&&backend==='gas'){$('#idMsg').textContent='Validando código…';
+  try{const r=await gas({acao:'validar',codigo});validado=!!r.ok;if(!r.ok){$('#idMsg').textContent=r.msg||'Código inválido.'}}
+  catch(_){$('#idMsg').textContent='Sem conexão com o servidor do campeonato. Tente de novo.';btn.disabled=false;return}}
+ btn.disabled=false;
+ P={nome,turma,codigo,validado};LS.set('h3d-id',P);updWho();
+ if(codigo&&!oficial()){log('Código do campeonato não confere: você está em modo Treino.','er');if(backend==='gas')return}
  else if(oficial())log(`Identificado como ${P.nome}: participação oficial ativa.`,'ok');
  else log(`Identificado como ${P.nome}: modo Treino.`,'');
- $('#dId').close();renderRank();
- if(oficial())syncLocalBest();
+ closeDlg('#dId');renderRank();
 });
 
-/* ---------- ranking compartilhado ---------- */
-async function submit(n,res){
- if(!oficial())return P.nome?'Modo Treino: recorde salvo neste navegador. Informe o código do campeonato para valer no ranking.':'Modo Treino: identifique-se com o código do campeonato para entrar no ranking.';
+/* ---------- servidor: Google Apps Script ---------- */
+async function gas(body){
+ const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),15000);
+ try{
+  const r=body?await fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),signal:ctl.signal})
+             :await fetch(GAS_URL+'?acao=ranking&t='+Date.now(),{signal:ctl.signal});
+  if(!r.ok)throw new Error('HTTP '+r.status);return await r.json();
+ }finally{clearTimeout(t)}
+}
+const FILA='h3d-fila';
+async function flushFila(){
+ const f=LS.get(FILA,[]);if(!f.length||backend!=='gas')return;
+ const rest=[];for(const item of f){try{const r=await gas(item);if(!r.ok&&r.retry)rest.push(item)}catch(_){rest.push(item)}}
+ LS.set(FILA,rest);if(rest.length<f.length)loadRanking();
+}
+async function loadRanking(){
+ if(backend!=='gas')return;
+ try{const r=await gas();if(r.ok){rows=r.rows;if(r.nome){$('#campNome').textContent=r.nome;$('#tlTitulo').textContent=r.nome}renderRank();renderTelao()}}catch(_){if(!rows)$('#rkSrc').textContent='Sem conexão com o ranking agora. Tentando de novo…'}
+}
+
+/* ---------- envio de resultado ---------- */
+async function submit(res){
+ const treino=P.nome?'Modo Treino: recorde salvo neste navegador. Informe o código do campeonato para valer no ranking.':'Modo Treino: identifique-se com o código do campeonato para entrar no ranking.';
+ if(!oficial())return treino;
+ if(backend==='gas'){
+  const body={acao:'registrar',codigo:P.codigo,nome:P.nome,turma:P.turma,cid,n:res.n,log:res.log,tempo:res.tempo,err:res.err,dic:res.dic,rein:res.rein,id:cid+'-'+res.data};
+  try{const r=await gas(body);
+   if(!r.ok){if(r.retry){LS.set(FILA,[...LS.get(FILA,[]),body]);return 'Servidor ocupado: sua marca será reenviada automaticamente.'}return 'Não registrado: '+(r.msg||'erro de validação.')}
+   loadRanking();return r.recorde?`Nova marca oficial registrada: ${nf(r.pts)} pts!`:`Registrado (${nf(r.pts)} pts). Sua melhor marca nesta fase continua ${nf(r.melhor)} pts.`;
+  }catch(_){LS.set(FILA,[...LS.get(FILA,[]),body]);return 'Sem conexão agora: a marca ficou guardada e será reenviada automaticamente.'}
+ }
  const ref=db.doc('ranking/'+me);const s=await ref.get();const cur=s.exists?s.data():{};
- const fases={...(cur.fases||{})};const old=fases[n];
- if(old&&old.pts>=res.pts)return `Enviado. Sua melhor marca oficial nesta fase continua ${old.pts.toLocaleString('pt-BR')} pts.`;
- fases[n]=res;await ref.set(docOf(fases));return 'Nova marca oficial registrada no ranking e no Telão!';
+ const fases={...(cur.fases||{})};const old=fases[res.n];const{log:_,...r}=res;
+ if(old&&old.pts>=r.pts){if(cur.nome!==P.nome||cur.turma!==P.turma)await ref.set(docOf(fases));return `Registrado. Sua melhor marca oficial nesta fase continua ${nf(old.pts)} pts.`}
+ fases[res.n]=r;await ref.set(docOf(fases));return 'Nova marca oficial registrada no ranking e no Telão!';
 }
 function docOf(fases){const total=Object.values(fases).reduce((a,f)=>a+(f.pts||0),0);return{nome:P.nome,turma:P.turma,fases,total,atualizado:Date.now()}}
-async function syncLocalBest(){try{
- const ref=db.doc('ranking/'+me);const s=await ref.get();const cur=s.exists?s.data():{};const fases={...(cur.fases||{})};
- let mud=!s.exists||cur.nome!==P.nome||cur.turma!==P.turma;
- if(mud&&s.exists)await ref.set(docOf(fases));
-}catch(e){}}
+
+/* ---------- ranking e telão ---------- */
+const tempoTot=r=>Object.values(r.fases||{}).reduce((a,f)=>a+(+f.tempo||0),0);
+const ordena=a=>a.slice().sort((x,y)=>(y.total||0)-(x.total||0)||tempoTot(x)-tempoTot(y)||String(x.nome).localeCompare(String(y.nome)));
 function dataRows(){
  if(rows)return rows;
  if(!P.nome||!Object.keys(BEST).length)return[];
- const t=Object.values(BEST).reduce((a,f)=>a+f.pts,0);return[{id:'local',nome:P.nome,turma:P.turma,fases:BEST,total:t}];
+ return[{id:'local',nome:P.nome,turma:P.turma,fases:BEST,total:Object.values(BEST).reduce((a,f)=>a+f.pts,0)}];
 }
+const isMe=r=>r.id==='local'||(me&&r.id===me)||(backend==='gas'&&norm(r.nome)===norm(P.nome)&&norm(r.turma)===norm(P.turma));
 function renderRank(){
- const all=dataRows().slice().sort((a,b)=>(b.total||0)-(a.total||0));
+ const all=ordena(dataRows());
  const turmas=[...new Set(all.map(r=>r.turma).filter(Boolean))].sort();
  const sel=$('#fTurma'),cv=sel.value;sel.innerHTML='<option value="">Todas as turmas</option>'+turmas.map(t=>`<option${t===cv?' selected':''}>${esc(t)}</option>`).join('');
- const q=$('#fBusca').value.trim().toLowerCase(),tf=sel.value;
- const list=all.map((r,i)=>({...r,pos:i+1})).filter(r=>(!tf||r.turma===tf)&&(!q||String(r.nome).toLowerCase().includes(q)));
- $('#rkSrc').textContent=rows?`Ranking oficial compartilhado · ${all.length} competidor${all.length===1?'':'es'}`:'Ranking compartilhado indisponível: mostrando apenas seus recordes deste navegador.';
- $('#rkBody').innerHTML=list.length?list.map(r=>`<tr class="${r.id===me||r.id==='local'?'me':''}"><td class="pos">${r.pos}º</td><td>${esc(r.nome)}</td><td>${esc(r.turma||'—')}</td>${FASES.map(n=>`<td class="n">${r.fases&&r.fases[n]?Number(r.fases[n].pts).toLocaleString('pt-BR'):'—'}</td>`).join('')}<td class="n tot">${Number(r.total||0).toLocaleString('pt-BR')}</td></tr>`).join(''):`<tr><td colspan="10" style="text-align:center;color:var(--mut);padding:28px">Nenhum competidor ainda. Seja o primeiro a concluir uma fase!</td></tr>`;
+ const q=norm($('#fBusca').value),tf=sel.value;
+ const list=all.map((r,i)=>({...r,pos:i+1})).filter(r=>(!tf||r.turma===tf)&&(!q||norm(r.nome).includes(q)));
+ $('#rkSrc').textContent=rows?`Ranking oficial · ${all.length} competidor${all.length===1?'':'es'} · empate desempatado pelo menor tempo somado`:(backend==='local'?'Ranking compartilhado indisponível: mostrando apenas seus recordes deste navegador.':'Carregando ranking…');
+ $('#rkBody').innerHTML=list.length?list.map(r=>`<tr class="${isMe(r)?'me':''}"><td class="pos">${r.pos}º</td><td>${esc(r.nome)}</td><td>${esc(r.turma||'—')}</td>${FASES.map(n=>`<td class="n">${r.fases&&r.fases[n]?nf(r.fases[n].pts):'—'}</td>`).join('')}<td class="n tot">${nf(r.total)}</td></tr>`).join(''):`<tr><td colspan="10" class="vazio">Nenhum competidor ainda. Seja o primeiro a concluir uma fase!</td></tr>`;
 }
 $('#fBusca').addEventListener('input',renderRank);$('#fTurma').addEventListener('change',renderRank);
 function renderTelao(){
- const all=dataRows().slice().sort((a,b)=>(b.total||0)-(a.total||0)),top=all.slice(0,10),mx=top[0]?.total||1;
+ const all=ordena(dataRows()),top=all.slice(0,10),mx=top[0]?.total||1;
  $('#tsPart').textContent=all.length;
  $('#tsFases').textContent=all.reduce((a,r)=>a+Object.keys(r.fases||{}).length,0);
  const b8=all.map(r=>r.fases&&r.fases[8]).filter(Boolean).sort((a,b)=>b.pts-a.pts)[0];
- $('#tsTop8').textContent=b8?fmt(b8.tempo):'—';
- const up=Math.max(0,...all.map(r=>r.atualizado||0));$('#tsUlt').textContent=up?new Date(up).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'—';
- $('#tlList').innerHTML=top.length?top.map((r,i)=>`<div class="tl-row"><i class="bar" style="width:${Math.max(4,(r.total||0)/mx*100)}%"></i><span class="p">${i+1}</span><div><div class="nm">${esc(r.nome)}</div><div class="tm">${esc(r.turma||'')} · ${Object.keys(r.fases||{}).length} de 6 fases</div></div><span class="sc">${Number(r.total||0).toLocaleString('pt-BR')}</span></div>`).join(''):'<div class="empty">Aguardando os primeiros competidores…</div>';
+ $('#tsTop8').textContent=b8?nf(b8.pts)+' pts':'—';
+ const up=Math.max(0,...all.map(r=>+r.atualizado||0));$('#tsUlt').textContent=up?new Date(up).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'—';
+ $('#tlList').innerHTML=top.length?top.map((r,i)=>`<div class="tl-row"><i class="bar" style="width:${Math.max(4,(r.total||0)/mx*100)}%"></i><span class="p">${i+1}</span><div><div class="nm">${esc(r.nome)}</div><div class="tm">${esc(r.turma||'')} · ${Object.keys(r.fases||{}).length} de 6 fases</div></div><span class="sc">${nf(r.total)}</span></div>`).join(''):'<div class="empty">Aguardando os primeiros competidores…</div>';
 }
-$('#bFull').onclick=()=>{const el=$('#v-telao');(el.requestFullscreen?el.requestFullscreen():Promise.reject()).catch(()=>{})};
+$('#bFull').onclick=()=>{const el=$('#v-telao');try{(el.requestFullscreen?el.requestFullscreen():Promise.reject()).catch(()=>{})}catch(_){}};
 
 /* ---------- navegação ---------- */
 function route(){const v=(location.hash||'#jogar').slice(1);const ok=['jogar','ranking','telao','regras'].includes(v)?v:'jogar';
- $$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+ok));$$('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===ok));
- if(ok==='jogar')resize();if(ok==='ranking')renderRank();if(ok==='telao')renderTelao()}
+ $$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+ok));$$('nav a').forEach(a=>{a.classList.toggle('on',a.dataset.v===ok);if(a.dataset.v===ok)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ if(ok==='jogar')resize();if(ok==='ranking'){renderRank();loadRanking()}if(ok==='telao'){renderTelao();loadRanking()}}
 addEventListener('hashchange',route);
+setInterval(()=>{const v=location.hash.slice(1);if(backend==='gas'&&(v==='telao'||v==='ranking')&&!document.hidden)loadRanking()},15000);
+setInterval(flushFila,60000);
 
-/* ---------- regras: barras ---------- */
-$('#stepsBars').innerHTML=FASES.map(n=>`<div><b>${n} discos</b><div style="background:var(--bg2);border-radius:99px"><span style="display:block;width:${Math.max(2,minOf(n)/255*100)}%"></span></div><small>${minOf(n)} mov.</small></div>`).join('');
+$('#stepsBars').innerHTML=FASES.map(n=>`<div><b>${n} discos</b><div class="trk"><span style="width:${Math.max(2,minOf(n)/255*100)}%"></span></div><small>${minOf(n)} mov.</small></div>`).join('');
 
 /* ---------- início ---------- */
-renderPhases();updWho();
-if(hasGL){try{setupGL();buildDiscs()}catch(e){gl=false;$('#loading').textContent='Seu navegador não conseguiu abrir a cena 3D. Use os botões A, B e C.'}}
+renderPhases();
+if(hasGL){try{setupGL();buildDiscs()}catch(e){gl=false;const l=$('#loading');if(l)l.textContent='Seu navegador não conseguiu abrir a cena 3D. Use os botões A, B e C.'}}
 else $('#loading').textContent='Não foi possível carregar o motor 3D. Use os botões A, B e C para jogar.';
 newRound(false);log(`Fase de ${S.n} discos carregada. Mínimo: ${minOf(S.n)} movimentos.`,'');
-route();renderRank();renderTelao();
-if(!P.nome)setTimeout(openId,600);
 
-(async()=>{
- if(!window.claude){updWho();return}
- const tm=setTimeout(()=>{if(!rows){$('#rkSrc').textContent='Ranking compartilhado indisponível agora: mostrando seus recordes deste navegador.'}},10000);
+if(/[?&]teste\b/.test(location.search)){
+ window.__H3D={Engine,S,click:clickPeg,undo,dica,setFase,newRound,startDemo,stopDemo,reset:pedirReset,
+  speed:x=>{SPD=x},discY:()=>gl?discs.slice(1).map((d,i)=>({k:i+1,x:+d.position.x.toFixed(2),y:+d.position.y.toFixed(2)})):[],
+  geo:{PX,baseTop,H},q:()=>Q.length+tweens.length+(shake?1:0),backend:()=>backend,BEST:()=>BEST};
+}
+
+if(window.claude&&typeof claude.use==='function'){backend='db';}
+else if(GAS_URL){backend='gas';}
+updWho();route();renderRank();renderTelao();
+if(!P.nome)setTimeout(()=>{if(!document.querySelector('dialog[open]'))openId()},700);
+
+if(backend==='gas'){loadRanking();flushFila()}
+if(backend==='db')(async()=>{
+ const tm=setTimeout(()=>{if(!rows)$('#rkSrc').textContent='Ranking compartilhado indisponível agora: mostrando seus recordes deste navegador.'},10000);
  try{
   const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);db=d;if(u)me=await u.id();
-  if(!db){clearTimeout(tm);renderRank();return}
+  if(!db){backend='local';clearTimeout(tm);updWho();renderRank();return}
   try{const s=await db.doc('config/campeonato').get();if(s.exists){cfg=s.data();if(cfg.nome){$('#campNome').textContent=cfg.nome;$('#tlTitulo').textContent=cfg.nome}}}catch(e){}
-  updWho();$('#idMsg').textContent='';
+  updWho();
   db.collection('ranking').onSnapshot(q=>{clearTimeout(tm);rows=q.docs.map(x=>({id:x.id,...x.data()}));renderRank();renderTelao()},()=>{clearTimeout(tm);renderRank()});
-  if(oficial())syncLocalBest();
- }catch(e){clearTimeout(tm);updWho()}
+ }catch(e){clearTimeout(tm);backend='local';updWho()}
 })();
 }
 </script>
