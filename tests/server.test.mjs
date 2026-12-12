@@ -415,3 +415,77 @@ test('LGPD: professor pode abreviar nomes no Ranking/Telão/ao vivo; identifica�
   admin('config', { abreviar: false });
   assert.equal(get().rows[0].nome, 'Ana Clara de Souza');
 });
+
+/* ---------- Modo Aula ---------- */
+function comAula(fase = 4) {
+  const env = mockEnv();
+  const r = env.admin('sala', { abrir: true, fase, nome: 'Aula de Lógica' });
+  assert.equal(r.ok, true, r.msg);
+  const cod = r.sala.cod;
+  const entrar = (tok, nick, c = cod) => env.post({ acao: 'salaEntrar', cod: c, tok, nick });
+  const enviar = (tok, extra = {}) => env.post({ acao: 'salaEnviar', cod, tok, n: fase, log: solucao(env.Engine, fase), tempo: (2 ** fase - 1) * 0.5, err: 0, dic: 0, id: 'e-' + Math.random(), ...extra });
+  return { ...env, cod, entrar, enviar, fase };
+}
+
+test('aula: professor abre sala com código e fase; placar público começa vazio', () => {
+  const { get, cod } = comAula(4);
+  assert.match(cod, /^[A-Z2-9]{5}$/);
+  const p = get({ acao: 'sala' });
+  assert.equal(p.ok, true); assert.equal(p.aberta, true); assert.equal(p.fase, 4); assert.equal(p.nome, 'Aula de Lógica'); assert.equal(p.cod, cod);
+  assert.deepEqual(p.placar, []);
+});
+
+test('aula: entrar exige código certo, nome de 2+ letras e nome não repetido', () => {
+  const { entrar, cod } = comAula();
+  assert.match(entrar('tok-aaaaaaaa', 'Ana', 'ZZZZZ').msg, /Código/);
+  assert.match(entrar('tok-aaaaaaaa', 'A').msg, /nome/i);
+  const r = entrar('tok-aaaaaaaa', '  Ana   C. ');
+  assert.equal(r.ok, true); assert.equal(r.nick, 'Ana C.'); assert.equal(r.sala.fase, 4);
+  assert.match(entrar('tok-bbbbbbbb', 'ana c.').msg, /Já tem alguém/);
+  assert.equal(entrar('tok-aaaaaaaa', 'Ana C.').ok, true, 'o mesmo aparelho pode entrar de novo');
+  assert.equal(entrar('tok-aaaaaaaa', 'ana c.', cod.toLowerCase()).ok, true, 'código em minúsculas é aceito');
+});
+
+test('aula: partida validada no servidor, vale o melhor tempo final e o placar ordena', () => {
+  const { entrar, enviar, get } = comAula(3);
+  entrar('tok-aaaaaaaa', 'Ana'); entrar('tok-bbbbbbbb', 'Bruno'); entrar('tok-cccccccc', 'Carla');
+  let r = enviar('tok-aaaaaaaa', { tempo: 10 });
+  assert.equal(r.ok, true, r.msg); assert.equal(r.tf, 10); assert.equal(r.recorde, true); assert.equal(r.pos, 1);
+  r = enviar('tok-aaaaaaaa', { tempo: 12 }); assert.equal(r.recorde, false); assert.equal(r.melhor, 10);
+  r = enviar('tok-bbbbbbbb', { tempo: 6, dic: 1 }); assert.equal(r.tf, 16); assert.equal(r.pen, 10);
+  const p = get({ acao: 'sala' }).placar;
+  assert.deepEqual(p.map(x => x.nick), ['Ana', 'Bruno', 'Carla']);
+  assert.equal(p[0].tent, 2); assert.equal(p[2].tf, null);
+});
+
+test('aula: recusa fase errada, torre incompleta, tempo impossível e envio repetido', () => {
+  const { entrar, enviar, Engine } = comAula(4);
+  entrar('tok-aaaaaaaa', 'Ana');
+  assert.match(enviar('tok-aaaaaaaa', { n: 3, log: solucao(Engine, 3) }).msg, /4 discos/);
+  assert.match(enviar('tok-aaaaaaaa', { log: '02,01' }).msg, /não foi concluída/);
+  assert.match(enviar('tok-aaaaaaaa', { tempo: 1 }).msg, /Tempo inválido/);
+  assert.match(enviar('tok-zzzzzzzz').msg, /Entre na aula/);
+  const a = enviar('tok-aaaaaaaa', { id: 'mesmo', tempo: 20 }), b = enviar('tok-aaaaaaaa', { id: 'mesmo', tempo: 20 });
+  assert.equal(a.ok && b.ok, true); assert.equal(b.duplicado, true);
+});
+
+test('aula: nada vai para a planilha do campeonato; encerrar apaga o placar', () => {
+  const { entrar, enviar, sheets, admin, get, post, cod } = comAula(3);
+  entrar('tok-aaaaaaaa', 'Ana'); enviar('tok-aaaaaaaa');
+  assert.equal(sheets.Tentativas.getLastRow(), 1);
+  assert.equal(admin('painel').sala.placar.length, 1);
+  const r = admin('sala', { fechar: true });
+  assert.equal(r.ok, true); assert.equal(r.sala.aberta, false);
+  assert.equal(get({ acao: 'sala' }).aberta, false);
+  const e = post({ acao: 'salaEntrar', cod, tok: 'tok-aaaaaaaa', nick: 'Ana' });
+  assert.equal(e.ok, false); assert.equal(e.fechada, true);
+});
+
+test('aula: nova sala troca o código e zera o placar; nome com HTML volta como texto', () => {
+  const { entrar, enviar, admin, cod, get } = comAula(3);
+  entrar('tok-aaaaaaaa', '<b>Ana</b>'); enviar('tok-aaaaaaaa');
+  assert.equal(get({ acao: 'sala' }).placar[0].nick, '<b>Ana</b>');
+  const r = admin('sala', { abrir: true, fase: 5, nome: 'Outra' });
+  assert.notEqual(r.sala.cod, cod); assert.deepEqual(r.sala.placar, []); assert.equal(r.sala.fase, 5);
+  assert.match(admin('sala', { abrir: true, fase: 9 }).msg, /Fase/);
+});

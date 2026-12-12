@@ -27,6 +27,7 @@ Plataforma web para campeonatos escolares de **Torre de Hanói em 3D**, com modo
 | **Telemetria** | Cronômetro, movimentos, eficiência, erros de regra, dicas, desfazer e reinícios |
 | **Ajudas** | Dica com o próximo movimento ótimo a partir de qualquer posição, desfazer e demonstração automática da solução (só no Treino) |
 | **Treino** | Jogo livre; o recorde fica salvo no navegador |
+| **Aula** | Disputa rápida em sala, fora do campeonato: o professor abre a aula (código de 5 letras e uma fase), os alunos entram só com o primeiro nome e o placar aparece ao vivo no telão. Nada vai para a planilha; ao encerrar (ou após 6 h) o placar some |
 | **Campeonato** | Identificação em 3 passos (Turma → Nome → Código); marcas enviadas e validadas no servidor |
 | **Ranking** | Melhor marca de cada fase, total, filtro por turma e busca por nome |
 | **Telão** | Top 10 ao vivo para projetor, com modo tela cheia |
@@ -42,6 +43,14 @@ Plataforma web para campeonatos escolares de **Torre de Hanói em 3D**, com modo
 | `R` | Reiniciar |
 
 ---
+
+## Modo Aula
+
+1. **Professor → Modo Aula:** dá um nome à aula, escolhe a fase (3 a 8 discos) e clica em **Abrir aula**. Recebe um código de 5 letras.
+2. **Professor → Abrir placar no telão:** projeta o placar ao vivo, com o código e o endereço do site em destaque.
+3. **Alunos → aba Aula:** digitam o código e o primeiro nome (nomes repetidos na mesma aula são recusados). O link `…/hanoi3D/#aula-CÓDIGO` já preenche o código.
+4. Cada aluno joga quantas vezes quiser; vale o **melhor tempo final** (relógio + penalidades), validado no servidor como no campeonato.
+5. **Encerrar aula** apaga o placar. Nada é gravado na planilha nem entra no ranking oficial.
 
 ## Como funciona o campeonato
 
@@ -145,6 +154,7 @@ npm test                               # motor + servidor (Node.js)
 python3 tests/e2e.py                   # jogo no navegador (Playwright)
 node tools/dev_server.mjs 8787 &       # servidor local com planilha simulada
 python3 tests/e2e_campeonato.py        # fluxo completo professor → aluno → ranking
+python3 tests/e2e_aula.py              # Modo Aula: abrir aula → alunos → placar → encerrar
 ```
 
 | Suíte | Cobertura |
@@ -152,6 +162,7 @@ python3 tests/e2e_campeonato.py        # fluxo completo professor → aluno → 
 | `engine.test.mjs` | Os 6 movimentos em **todos os estados possíveis** de 1 a 8 discos (88.569 combinações); dica sempre ótima, comparada com busca em largura (BFS); pontuação; verificação de partidas válidas e adulteradas; 20.000 sequências aleatórias |
 | `server.test.mjs` | Turmas, alunos, códigos, identificação, registro, recusa de trapaças, duplicidade, ranking, área do professor, injeção de fórmulas e requisições malformadas |
 | `e2e.py` | As 6 fases resolvidas pelo teclado; erros, desfazer, dica, demonstração, cronômetro, cliques rápidos, clique 3D, 1.500 ações aleatórias, celular e tablet |
+| `e2e_aula.py` | Professor abre a aula → alunos entram com código e nome → jogam → placar ao vivo, nome repetido, código errado, XSS, nada na planilha, encerramento e celular |
 | `e2e_campeonato.py` | Professor cria e edita a turma → aluno entra (Turma → Nome → Código) → joga → planilha, Ranking e Telão; troca de código, campeonato encerrado, XSS e celular |
 
 ---
@@ -171,6 +182,7 @@ python3 tests/e2e_campeonato.py        # fluxo completo professor → aluno → 
 │   ├── server.test.mjs
 │   ├── gasmock.mjs            # simulação de SpreadsheetApp/CacheService
 │   ├── e2e.py
+│   ├── e2e_aula.py
 │   └── e2e_campeonato.py
 └── package.json
 ```

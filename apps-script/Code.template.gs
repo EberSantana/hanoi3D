@@ -43,6 +43,7 @@ function doGet(e) {
     if (acao === 'aovivo') return saida(aoVivo());
     if (acao === 'turmas') return saida({ ok: true, nome: config().nome, aberto: aberto(), modalidade: modalidade(), fasesTempo: fasesTempo(), turmas: turmas().map(function (t) { return { id: t.id, nome: t.nome }; }) });
     if (acao === 'alunos') return saida(alunosPublico(p.turma));
+    if (acao === 'sala') return saida(salaPublica(salaLer()));
     if (acao === 'ping') return saida({ ok: true });
     return saida({ ok: false, msg: 'Ação desconhecida.' });
   } catch (err) {
@@ -58,6 +59,8 @@ function doPost(e) {
     if (b.acao === 'validar') return saida(validar(b));
     if (b.acao === 'registrar') return saida(registrar(b));
     if (b.acao === 'aovivo') return saida(enviarAoVivo(b));
+    if (b.acao === 'salaEntrar') return saida(salaEntrar(b));
+    if (b.acao === 'salaEnviar') return saida(salaEnviar(b));
     if (b.acao === 'admin') return saida(admin(b));
     return saida({ ok: false, msg: 'Ação desconhecida.' });
   } catch (err) {
@@ -295,6 +298,107 @@ function registrar(b) {
   }
 }
 
+/* ---------- Modo Aula ----------
+ * Disputa rápida em sala, fora do campeonato. Fica só no cache do Apps Script (até 6 h):
+ * nada vai para a planilha e, ao encerrar, o placar some. Os alunos entram com o código
+ * da aula e um apelido; cada aparelho é identificado por um token aleatório gerado no navegador. */
+const SALA_TTL = 21600;          // 6 horas (máximo do CacheService)
+const SALA_MAX = 80;             // participantes por aula
+function salaLer() { const s = cache().get('sala'); try { return s ? JSON.parse(s) : null; } catch (e) { return null; } }
+function salaGravar(s) { cache().put('sala', JSON.stringify(s), SALA_TTL); }
+function nickChave(n) { return n.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+
+function salaPublica(s) {
+  if (!s) return { ok: true, aberta: false };
+  const placar = Object.keys(s.j).map(function (k) {
+    const j = s.j[k];
+    return { nick: j.nick, tf: j.tf, tempo: j.tempo, pen: j.pen, tent: j.tent, em: j.em };
+  }).sort(function (a, b) {
+    if (a.tf == null && b.tf == null) return a.em - b.em;
+    if (a.tf == null) return 1;
+    if (b.tf == null) return -1;
+    return a.tf - b.tf || a.em - b.em;
+  });
+  return { ok: true, aberta: true, cod: s.cod, nome: s.nome, fase: s.fase, criada: s.criada, placar: placar };
+}
+
+function salvarSala(b) {
+  if (b.fechar) { cache().remove('sala'); return { ok: true, msg: 'Aula encerrada. O placar foi apagado.' }; }
+  const fase = inteiro(b.fase);
+  if (FASES.indexOf(fase) < 0) return { ok: false, msg: 'Fase da aula inválida.' };
+  const antes = salaLer();
+  let cod;
+  do { cod = gerarCodigo(5); } while (antes && antes.cod === cod);
+  salaGravar({ cod: cod, nome: texto(b.nome, 60) || 'Aula', fase: fase, criada: Date.now(), j: {} });
+  return { ok: true, msg: 'Aula aberta! Código ' + cod + '.' };
+}
+
+/** Confere código e token; devolve { s } ou { erro }. */
+function salaConferir(b) {
+  const s = salaLer();
+  if (!s) return { erro: { ok: false, fechada: true, msg: 'Não há aula aberta agora. Peça ao professor para abrir a sala.' } };
+  if (String(b.cod || '').trim().toUpperCase() !== s.cod) return { erro: { ok: false, fechada: true, msg: 'Código da aula incorreto. Confira no quadro.' } };
+  const tok = texto(b.tok, 40);
+  if (tok.length < 8) return { erro: { ok: false, msg: 'Aparelho não identificado. Recarregue a página.' } };
+  return { s: s, tok: tok };
+}
+
+function salaEntrar(b) {
+  const nick = texto(b.nick, 18);
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(10000)) return { ok: false, retry: true, msg: 'Servidor ocupado. Tente de novo.' };
+  try {
+    const c = salaConferir(b);
+    if (c.erro) return c.erro;
+    if (nick.replace(/[^A-Za-zÀ-ÿ0-9]/g, '').length < 2) return { ok: false, msg: 'Digite o seu nome (pelo menos 2 letras).' };
+    const s = c.s, chave = nickChave(nick);
+    const outro = Object.keys(s.j).some(function (k) { return k !== c.tok && nickChave(s.j[k].nick) === chave; });
+    if (outro) return { ok: false, msg: 'Já tem alguém com esse nome na aula. Acrescente a inicial do sobrenome (ex.: ' + nick.split(' ')[0] + ' S.).' };
+    if (!s.j[c.tok]) {
+      if (Object.keys(s.j).length >= SALA_MAX) return { ok: false, msg: 'A aula já está com ' + SALA_MAX + ' participantes.' };
+      s.j[c.tok] = { nick: nick, tf: null, tempo: null, pen: null, tent: 0, em: Date.now(), ult: '' };
+    } else s.j[c.tok].nick = nick;
+    salaGravar(s);
+    const j = s.j[c.tok];
+    return { ok: true, nick: nick, melhor: j.tf, sala: { cod: s.cod, nome: s.nome, fase: s.fase } };
+  } finally { lock.releaseLock(); }
+}
+
+function salaEnviar(b) {
+  const pre = salaConferir(b);
+  if (pre.erro) return pre.erro;
+  const n = inteiro(b.n), fase = pre.s.fase;
+  if (n !== fase) return { ok: false, msg: 'Nesta aula vale apenas a fase de ' + fase + ' discos.' };
+  const r = Engine.replay(n, String(b.log || ''));
+  if (!r.ok) return { ok: false, msg: 'Partida inválida (' + r.erro + ').' };
+  if (!r.solved) return { ok: false, msg: 'A torre não foi concluída.' };
+  const tempo = Math.round(Number(b.tempo) * 10) / 10;
+  if (!isFinite(tempo) || tempo < (r.mov - 1) * SEG_MIN_POR_MOV || tempo > 4 * 3600) return { ok: false, msg: 'Tempo inválido.' };
+  const err = inteiro(b.err), dic = inteiro(b.dic);
+  if ([err, dic].some(function (x) { return !(x >= 0 && x <= 100000); })) return { ok: false, msg: 'Telemetria inválida.' };
+  const tf = Engine.tempoFinal(n, r.mov, tempo, err, dic, r.und), envio = texto(b.id, 80);
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(10000)) return { ok: false, retry: true, msg: 'Servidor ocupado.' };
+  try {
+    const c = salaConferir(b);
+    if (c.erro) return c.erro;
+    const s = c.s, j = s.j[c.tok];
+    if (!j) return { ok: false, sair: true, msg: 'Entre na aula de novo com o seu nome.' };
+    const resp = function (extra) {
+      const pub = salaPublica(s).placar, pos = pub.findIndex(function (x) { return x.nick === j.nick; }) + 1;
+      const o = { ok: true, tf: tf, pen: Math.round((tf - tempo) * 10) / 10, melhor: j.tf, pos: pos, total: pub.length, tent: j.tent };
+      for (const k in extra) o[k] = extra[k];
+      return o;
+    };
+    if (envio && envio === j.ult) return resp({ duplicado: true, recorde: false });
+    const recorde = j.tf == null || tf < j.tf;
+    if (recorde) { j.tf = tf; j.tempo = tempo; j.pen = Math.round((tf - tempo) * 10) / 10; }
+    j.tent++; j.ult = envio; j.em = recorde ? Date.now() : j.em;
+    salaGravar(s);
+    return resp({ recorde: recorde });
+  } finally { lock.releaseLock(); }
+}
+
 function contarFinal(aid) {
   const fc = finalCfg();
   return linhas('Tentativas', T.FINAL).filter(function (v) { return String(v[T.AID - 1]) === aid && String(v[T.FINAL - 1]) === 'SIM' && Number(v[T.N - 1]) === fc.fase; }).length;
@@ -460,6 +564,7 @@ function admin(b) {
     else if (op === 'excluirTurma') r = excluirTurma(b.turma);
     else if (op === 'config') r = salvarConfig(b);
     else if (op === 'final') r = salvarFinal(b);
+    else if (op === 'sala') r = salvarSala(b);
     else return { ok: false, msg: 'Operação desconhecida.' };
     limparCache();
     if (r.ok && ['removerAluno', 'excluirTurma', 'renomearTurma', 'config'].indexOf(op) >= 0) escreverRanking(classificacao(agregar()));
@@ -476,6 +581,7 @@ function painel() {
     ok: true,
     config: { nome: config().nome, aberto: aberto(), modalidade: modalidade(), fases: fasesTempo(), abreviar: abreviar() },
     final: { status: fc.status, fase: fc.fase, tentativas: fc.tentativas, alunos: fc.alunos },
+    sala: salaPublica(salaLer()),
     turmas: turmas().map(function (t) {
       return { id: t.id, nome: t.nome, codigo: t.codigo, alunos: a.filter(function (x) { return x.turma === t.id; }).map(function (x) { return { id: x.id, nome: x.nome, matricula: x.matricula }; }) };
     })

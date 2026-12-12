@@ -252,4 +252,4 @@ async def main():
     ok = sum(1 for r in results if r[1]); print(f'\nRESULTADO: {ok}/{len(results)} verificações passaram')
     sys.exit(0 if ok == len(results) else 1)
 
-asyncio.run(main())
+if __name__ == '__main__': asyncio.run(main())
