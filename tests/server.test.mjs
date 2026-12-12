@@ -569,3 +569,28 @@ test('aula com vários desafios: aluno escolhe a fase; placar soma os melhores t
   assert.deepEqual(p2.placar.map(x => [x.nick, x.total]), [['Ana', 68], ['Bruno', 14]], 'refeito da planilha com os desafios');
   assert.match(env.admin('sala', { abrir: true, fases: [] }).msg, /pelo menos um desafio/);
 });
+
+test('aula em sequência (padrão): só libera o próximo desafio depois de concluir o anterior', () => {
+  const env = mockEnv();
+  const ab = env.admin('sala', { abrir: true, fases: [3, 4, 5] });
+  assert.equal(ab.sala.seq, true, 'sequência ligada por padrão');
+  const cod = ab.sala.cod;
+  env.post({ acao: 'salaEntrar', cod, tok: 'tok-aaaaaaaa', nick: 'Ana' });
+  const enviar = (n, id) => env.post({ acao: 'salaEnviar', cod, tok: 'tok-aaaaaaaa', n, log: solucao(env.Engine, n), tempo: 60, err: 0, dic: 0, id });
+  const r4 = enviar(4, 'a'); assert.equal(r4.ok, false); assert.match(r4.msg, /Conclua primeiro o desafio de 3 discos/);
+  assert.equal(enviar(3, 'b').ok, true);
+  assert.match(enviar(5, 'c').msg, /4 discos/, 'não pula o de 4');
+  assert.equal(enviar(4, 'd').ok, true);
+  assert.equal(enviar(5, 'e').ok, true);
+  for (const k of Object.keys(env.store)) delete env.store[k];
+  assert.equal(env.get({ acao: 'sala' }).seq, true, 'sequência continua depois de refazer da planilha');
+});
+
+test('aula sem sequência: qualquer desafio marcado pode ser jogado em qualquer ordem', () => {
+  const env = mockEnv();
+  const ab = env.admin('sala', { abrir: true, fases: [3, 4, 5], seq: false });
+  assert.equal(ab.sala.seq, false);
+  env.post({ acao: 'salaEntrar', cod: ab.sala.cod, tok: 'tok-aaaaaaaa', nick: 'Ana' });
+  const r = env.post({ acao: 'salaEnviar', cod: ab.sala.cod, tok: 'tok-aaaaaaaa', n: 5, log: solucao(env.Engine, 5), tempo: 60, err: 0, dic: 0, id: 'x' });
+  assert.equal(r.ok, true, r.msg);
+});

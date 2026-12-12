@@ -135,7 +135,7 @@ function setup() {
 function config() {
   const c = cache().get('config');
   if (c) return JSON.parse(c);
-  const cfg = { nome: 'Campeonato de Torre de Hanói', aberto: 'SIM', senha_professor: '', modalidade: 'PONTOS', final_status: 'NAO', final_fase: '5', final_tentativas: '1', final_alunos: '', fases_tempo: FASES_TEMPO_PADRAO.join(','), nomes_publicos: 'COMPLETO', aula_status: 'NAO', aula_cod: '', aula_nome: '', aula_fase: '4', aula_criada: '', aula_turma: '' };
+  const cfg = { nome: 'Campeonato de Torre de Hanói', aberto: 'SIM', senha_professor: '', modalidade: 'PONTOS', final_status: 'NAO', final_fase: '5', final_tentativas: '1', final_alunos: '', fases_tempo: FASES_TEMPO_PADRAO.join(','), nomes_publicos: 'COMPLETO', aula_status: 'NAO', aula_cod: '', aula_nome: '', aula_fase: '4', aula_criada: '', aula_turma: '', aula_seq: 'SIM' };
   const vistos = {};
   linhas('Config', 2).forEach(function (r) {
     const k = String(r[0]).trim().toLowerCase();
@@ -328,7 +328,7 @@ function salaLer() {
 function salaRefazer(cfg) {
   const t = turmas().filter(function (x) { return x.id === cfg.aula_turma; })[0];
   const fs = fasesDe(cfg.aula_fases || cfg.aula_fase);
-  const s = { cod: cfg.aula_cod, nome: cfg.aula_nome || 'Aula', fases: fs, fase: fs[0], criada: Number(cfg.aula_criada) || Date.now(), turma: t ? { id: t.id, nome: t.nome } : null, j: {} };
+  const s = { cod: cfg.aula_cod, nome: cfg.aula_nome || 'Aula', fases: fs, fase: fs[0], seq: cfg.aula_seq !== 'NAO', criada: Number(cfg.aula_criada) || Date.now(), turma: t ? { id: t.id, nome: t.nome } : null, j: {} };
   linhas('Aula').forEach(function (v) {
     if (String(v[AU.COD - 1]) !== s.cod) return;
     const aid = String(v[AU.AID - 1] || ''), key = aid ? 'a:' + aid : String(v[AU.TOK - 1]);
@@ -357,7 +357,7 @@ function salaPublica(s) {
     return b.feitos - a.feitos || (a.total == null ? 0 : a.total - b.total) || a.pen - b.pen || a.em - b.em;
   });
   const fs = salaFases(s);
-  return { ok: true, aberta: true, cod: s.cod, nome: s.nome, fases: fs, fase: fs[0], turma: s.turma ? s.turma.nome : '', criada: s.criada, placar: placar };
+  return { ok: true, aberta: true, cod: s.cod, nome: s.nome, fases: fs, fase: fs[0], seq: s.seq !== false, turma: s.turma ? s.turma.nome : '', criada: s.criada, placar: placar };
 }
 
 function salvarSala(b) {
@@ -373,8 +373,8 @@ function salvarSala(b) {
   const antes = salaLer();
   let cod;
   do { cod = gerarCodigo(5); } while (antes && antes.cod === cod);
-  const s = { cod: cod, nome: texto(b.nome, 60) || (turma ? 'Aula · ' + turma.nome : 'Aula'), fases: fs, fase: fs[0], criada: Date.now(), turma: turma, j: {} };
-  setConfig('aula_cod', cod); setConfig('aula_nome', s.nome); setConfig('aula_fases', fs.join(',')); setConfig('aula_turma', turma ? turma.id : '');
+  const s = { cod: cod, nome: texto(b.nome, 60) || (turma ? 'Aula · ' + turma.nome : 'Aula'), fases: fs, fase: fs[0], seq: b.seq !== false, criada: Date.now(), turma: turma, j: {} };
+  setConfig('aula_cod', cod); setConfig('aula_nome', s.nome); setConfig('aula_fases', fs.join(',')); setConfig('aula_seq', s.seq ? 'SIM' : 'NAO'); setConfig('aula_turma', turma ? turma.id : '');
   setConfig('aula_criada', String(s.criada)); setConfig('aula_status', 'ABERTA');
   aba('Aula');
   salaGravar(s);
@@ -421,7 +421,7 @@ function salaEntrar(b) {
   try {
     const c = salaConferir(b);
     if (c.erro) return c.erro;
-    const s = c.s, sala = { cod: s.cod, nome: s.nome, fases: salaFases(s), fase: salaFases(s)[0], turma: s.turma ? s.turma.nome : '' };
+    const s = c.s, sala = { cod: s.cod, nome: s.nome, fases: salaFases(s), fase: salaFases(s)[0], seq: s.seq !== false, turma: s.turma ? s.turma.nome : '' };
     if (s.turma && !b.aluno) {
       const lista = alunos().filter(function (a) { return a.turma === s.turma.id; }).map(function (a) { return { id: a.id, nome: a.nome }; });
       return { ok: true, escolher: true, sala: sala, alunos: lista };
@@ -457,6 +457,8 @@ function salaEnviar(b) {
     if (p.erro) return { ok: false, sair: true, msg: 'Entre na aula de novo. ' + p.erro };
     const j = p.j;
     if (!j.f) j.f = {};
+    const idx = fs.indexOf(n);
+    if (s.seq !== false && idx > 0 && !j.f[fs[idx - 1]]) return { ok: false, bloqueado: true, msg: 'Conclua primeiro o desafio de ' + fs[idx - 1] + ' discos para liberar o de ' + n + '.' };
     const resp = function (extra) {
       const pub = salaPublica(s).placar, pos = pub.findIndex(function (x) { return x.nick === j.nick; }) + 1, eu = pub[pos - 1];
       const o = { ok: true, n: n, tf: tf, pen: pen, melhor: j.f[n] ? j.f[n].tf : tf, melhores: eu.fases, feitos: eu.feitos, nfases: salaFases(s).length, soma: eu.total, pos: pos, total: pub.length, tent: j.tent };

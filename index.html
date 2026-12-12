@@ -587,6 +587,7 @@ td.vazio{text-align:center;color:var(--mut);padding:28px}
      <div class="box-h"><div><h3>Nova aula</h3><p>Os alunos entram na aba <b>Aula</b> com o código e escolhem o nome na lista da turma.</p></div></div>
      <div class="srow"><div><b>Turma</b><small>Sem turma, cada aluno digita o primeiro nome.</small></div><select class="fld" id="aTurma"><option value="">Sem turma (alunos digitam o nome)</option></select></div>
      <div class="srow"><div><b>Desafios</b><small>Marque um ou mais. Com vários, vale a soma dos melhores tempos.</small></div><div style="display:grid;gap:8px"><div id="aFases" class="chips"><label><input type="checkbox" value="3">3 discos</label><label><input type="checkbox" value="4" checked>4 discos</label><label><input type="checkbox" value="5">5 discos</label><label><input type="checkbox" value="6">6 discos</label><label><input type="checkbox" value="7">7 discos</label><label><input type="checkbox" value="8">8 discos</label></div><p class="prev" id="aFasesInfo"></p></div></div>
+     <div class="srow"><div><b>Liberar em sequência</b><small>O aluno só abre o próximo desafio depois de concluir o anterior.</small></div><label class="sw" aria-label="Liberar desafios em sequência"><input type="checkbox" id="aSeq" checked></label></div>
      <div class="srow"><div><b>Nome da aula</b><small>Opcional. Aparece no placar.</small></div><input class="fld" id="aNome" maxlength="60" placeholder="ex.: Lógica · aula 12"></div>
      <div class="box-f"><button type="button" class="pri" id="aAbrir">Abrir aula</button></div>
     </div>
@@ -706,6 +707,10 @@ let P=LS.get('h3d-comp',null);if(P&&!(P.turma&&P.aluno&&P.codigo))P=null;
 let MODO=['campeonato','aula'].includes(LS.get('h3d-modo','treino'))?LS.get('h3d-modo'):'treino';
 let SALA=LS.get('h3d-aula',null);if(SALA&&!(SALA.cod&&SALA.nick&&(SALA.fases||SALA.fase)))SALA=null;
 const aulaFases=()=>SALA?(SALA.fases&&SALA.fases.length?SALA.fases:[SALA.fase]):[];
+const aulaSeq=()=>!!SALA&&SALA.seq!==false;
+/** Desafio liberado? Em sequência, só depois de concluir o anterior. */
+const liberada=n=>{const fs=aulaFases(),i=fs.indexOf(n);if(i<0)return false;if(!aulaSeq()||i===0)return true;const m=(SALA&&SALA.melhores)||{};return m[fs[i-1]]!=null};
+const aulaAtual=()=>{const fs=aulaFases(),m=(SALA&&SALA.melhores)||{};const l=fs.filter(liberada);return l.find(n=>m[n]==null)||l[l.length-1]||fs[0]};
 const listaN=l=>l.length===1?l[0]+' discos':l.slice(0,-1).join(', ')+' e '+l[l.length-1]+' discos';
 const TOK=LS.get('h3d-tok',null)||(()=>{const t='t'+Math.random().toString(36).slice(2,12)+Date.now().toString(36);LS.set('h3d-tok',t);return t})();
 let PLACAR=null;
@@ -879,6 +884,7 @@ function setFase(n){
 }
 async function pedirFase(n){
  if(emAula()&&!aulaFases().includes(n)){banner(`Nesta aula valem os desafios de ${listaN(aulaFases())}.`);return}
+ if(emAula()&&!liberada(n)){const fs=aulaFases();banner(`Conclua primeiro o desafio de ${fs[fs.indexOf(n)-1]} discos para liberar o de ${n}.`);return}
  if(isFinalista()&&n!==FINAL.fase){banner(`Na Grande Final vale apenas a fase de ${FINAL.fase} discos.`);return}
  if(n===S.n&&!S.done&&!S.moves)return;
  if(S.moves>0&&!S.done&&!S.demo&&!(await ask(`Trocar para ${n} discos? A partida atual (${S.moves} movimentos) será perdida.`)))return;
@@ -1002,8 +1008,8 @@ setInterval(()=>{if(S.running){$('#hTempo').textContent=fmt(elapsed());updUI()}}
 const NOMES={3:'Aprendiz',4:'Explorador',5:'Estrategista',6:'Especialista',7:'Mestre',8:'Grão-Mestre'};
 function renderPhases(){
  const fin=isFinalista(),honra=n=>MODO==='campeonato'&&porTempo()&&!FT.includes(n);
- $('#phases').innerHTML=FASES.map(n=>{const b=bestDe(n),off=(fin&&n!==FINAL.fase)||(emAula()&&!aulaFases().includes(n));
-  const sub=`${NOMES[n]} · `+(fin&&n===FINAL.fase?'Grande Final':emAula()&&aulaFases().includes(n)?'desafio da aula':honra(n)?'fase de honra':`mín ${minOf(n)}`);
+ $('#phases').innerHTML=FASES.map(n=>{const b=bestDe(n),off=(fin&&n!==FINAL.fase)||(emAula()&&!liberada(n));
+  const sub=`${NOMES[n]} · `+(fin&&n===FINAL.fase?'Grande Final':emAula()&&aulaFases().includes(n)?(liberada(n)?'desafio da aula':`bloqueado · conclua ${aulaFases()[aulaFases().indexOf(n)-1]} discos`):honra(n)?'fase de honra':`mín ${minOf(n)}`);
   return `<button type="button" class="ph${n===S.n?' on':''}" data-n="${n}" aria-pressed="${n===S.n}"${off?' disabled':''}><b>${n} discos</b><small>${sub}</small><span class="best">${b?(porTempo()?'Melhor '+fmtS(b.tf):'Recorde '+nf(b.pts)+' pts'):'<span class="nj">Não jogado</span>'}</span></button>`}).join('');
 }
 $('#phases').addEventListener('click',e=>{const b=e.target.closest('.ph');if(b)pedirFase(+b.dataset.n)});
@@ -1027,7 +1033,7 @@ document.addEventListener('keydown',e=>{
  else if(k==='z'){e.preventDefault();undo()}else if(k==='h'){e.preventDefault();dica()}else if(k==='r'){e.preventDefault();pedirReset()}
  else if(k==='escape'){cancelSel(true);banner('Seleção cancelada.')}
 });
-$('#bWinNext').onclick=()=>{closeDlg('#dWin');setFase(Math.min(8,+$('#bWinNext').dataset.n||S.n+1))};
+$('#bWinNext').onclick=()=>{closeDlg('#dWin');const n=Math.min(8,+$('#bWinNext').dataset.n||S.n+1);if(emAula())pedirFase(n);else setFase(n)};
 $('#bWinAgain').onclick=()=>{closeDlg('#dWin');newRound(false)};
 $('#bWinRank').onclick=()=>{closeDlg('#dWin');location.hash=MODO==='aula'?'placar':'ranking'};
 $('#dWin').addEventListener('close',()=>{});
@@ -1049,12 +1055,12 @@ function aplicarModo(){
  $('#idPanel').hidden=!precisaId;$('#aulaPanel').hidden=!precisaAula;
  $('#gameArea').hidden=precisaId||precisaAula||((camp||aulaM)&&backend==='local');
  $('#bDemo').hidden=camp||aulaM;
- if(emAula()&&!aulaFases().includes(S.n)&&!S.moves)setFase(aulaFases()[0]);
+ if(emAula()&&!liberada(S.n)&&!S.moves)setFase(aulaAtual());
  const fin=isFinalista();
  if(fin&&S.n!==FINAL.fase&&!S.moves)setFase(FINAL.fase);
  const usadas=fin?finalUsadas():0;
  $('#modoTxt').textContent=fin?(usadas>=FINAL.tentativas?`Grande Final: você já usou ${FINAL.tentativas===1?'a sua tentativa':'as suas '+FINAL.tentativas+' tentativas'}. Acompanhe o resultado no Telão.`:`GRANDE FINAL · ${FINAL.fase} discos · tentativa ${usadas+1} de ${FINAL.tentativas}. Boa sorte, ${P.nome.split(' ')[0]}!`)
-  :aulaM?(SALA?`Aula: ${SALA.nome}${SALA.turma&&!SALA.nome.includes(SALA.turma)?' · '+SALA.turma:''} · ${aulaFases().length>1?'desafios de '+listaN(aulaFases())+'. Jogue quantas vezes quiser: vale a soma dos seus melhores tempos.':listaN(aulaFases())+'. Jogue quantas vezes quiser: vale o seu melhor tempo final.'} O placar fica no telão da sala.`:'Entre com o código da aula para disputar com a turma.'):camp?(P?`Valendo! ${P.nome} · ${P.turmaNome}. `+(porTempo()?`Vale o menor tempo nas fases de ${listaFases()}.`:'Cada fase concluída vai para o ranking.'):'Identifique-se para jogar valendo.'):'Treino livre: nada é enviado ao ranking. A demonstração fica disponível.';
+  :aulaM?(SALA?`Aula: ${SALA.nome}${SALA.turma&&!SALA.nome.includes(SALA.turma)?' · '+SALA.turma:''} · ${aulaFases().length>1?'desafios de '+listaN(aulaFases())+'. Jogue quantas vezes quiser: vale a soma dos seus melhores tempos.'+(aulaSeq()?' Os desafios abrem em sequência: conclua um para liberar o próximo.':''):listaN(aulaFases())+'. Jogue quantas vezes quiser: vale o seu melhor tempo final.'} O placar fica no telão da sala.`:'Entre com o código da aula para disputar com a turma.'):camp?(P?`Valendo! ${P.nome} · ${P.turmaNome}. `+(porTempo()?`Vale o menor tempo nas fases de ${listaFases()}.`:'Cada fase concluída vai para o ranking.'):'Identifique-se para jogar valendo.'):'Treino livre: nada é enviado ao ranking. A demonstração fica disponível.';
  $('#modoTxt').style.color=fin?'var(--hint)':'';$('#modoTxt').style.fontWeight=fin?'700':'';
  if(precisaId)carregarTurmas();
  if(precisaAula){const m=LS.get('h3d-aula-msg','');if(m&&!$('#aErr').textContent)$('#aErr').textContent=m}
@@ -1447,8 +1453,8 @@ $('#aulaPanel').addEventListener('submit',async e=>{e.preventDefault();
   if(!r.ok){$('#aErr').textContent=r.msg||'Não foi possível entrar.';return}
   if(r.escolher){$('#aAluno').innerHTML='<option value="">Selecione o seu nome</option>'+r.alunos.map(a=>`<option value="${esc(a.id)}">${esc(a.nome)}</option>`).join('');$('#aTurmaNome').textContent='· '+r.sala.turma;aulaPasso('aluno');$('#aAluno').focus();return}
   if(r.pedirNome){aulaPasso('nick');$('#aNick').focus();return}
-  SALA={cod:r.sala.cod,nome:r.sala.nome,fases:r.sala.fases||[r.sala.fase],fase:r.sala.fase,turma:r.sala.turma,nick:r.nick,aluno:r.aluno||'',melhores:r.melhores||{}};LS.set('h3d-aula',SALA);LS.set('h3d-aula-msg','');
-  log(`${SALA.nick} entrou na aula ${SALA.nome}.`,'ok');aulaPasso(null);newRound(false);setFase(aulaFases()[0]);aplicarModo();
+  SALA={cod:r.sala.cod,nome:r.sala.nome,fases:r.sala.fases||[r.sala.fase],fase:r.sala.fase,seq:r.sala.seq!==false,turma:r.sala.turma,nick:r.nick,aluno:r.aluno||'',melhores:r.melhores||{}};LS.set('h3d-aula',SALA);LS.set('h3d-aula-msg','');
+  log(`${SALA.nick} entrou na aula ${SALA.nome}.`,'ok');aulaPasso(null);newRound(false);setFase(aulaAtual());aplicarModo();
  }catch(_){$('#aErr').textContent='Sem conexão com o servidor. Tente de novo.'}
  finally{b.disabled=false;if(b.textContent==='Conferindo…')b.textContent=aPasso?'Entrar na aula':'Continuar'}
 });
@@ -1459,7 +1465,7 @@ async function conferirSala(){
  try{const r=await gasGet({acao:'sala'});if(!r.ok){salaConf=0;return}
   if(!SALA)return;
   if(!r.aberta||r.cod!==SALA.cod){if(!S.moves||S.done)sairDaSala('A aula foi encerrada pelo professor.');return}
-  if(r.fases&&JSON.stringify(r.fases)!==JSON.stringify(aulaFases())){SALA.fases=r.fases;LS.set('h3d-aula',SALA);aplicarModo()}
+  if(r.fases&&(JSON.stringify(r.fases)!==JSON.stringify(aulaFases())||(r.seq!==false)!==aulaSeq())){SALA.fases=r.fases;SALA.seq=r.seq!==false;LS.set('h3d-aula',SALA);aplicarModo()}
   const me=r.placar.find(x=>x.nick===SALA.nick);if(me&&JSON.stringify(me.fases||{})!==JSON.stringify(SALA.melhores||{})){SALA.melhores=me.fases||{};LS.set('h3d-aula',SALA);renderPhases();updUI()}
  }catch(_){salaConf=Date.now()-12000}
 }
@@ -1474,7 +1480,7 @@ async function salaSubmit(res){
    SALA.melhores=r.melhores||{};LS.set('h3d-aula',SALA);renderPhases();updUI();
    const varios=(r.nfases||1)>1;
    return (r.recorde?`Novo melhor tempo seu${varios?' em '+r.n+' discos':''}: ${fmtS(r.tf)}! `:`Tempo final ${fmtS(r.tf)}. Seu melhor${varios?' em '+r.n+' discos':''} continua ${fmtS(r.melhor)}. `)
-    +(varios?`Desafios completos: ${r.feitos} de ${r.nfases} (soma ${fmtS(r.soma)}). `:'')+`Você está em ${r.pos}º de ${r.total} no placar da aula.`;
+    +(varios?`Desafios completos: ${r.feitos} de ${r.nfases} (soma ${fmtS(r.soma)}). `:'')+(aulaSeq()&&r.recorde&&aulaFases().find(x=>x>r.n)&&!(r.melhores||{})[aulaFases().find(x=>x>r.n)]?`Desafio de ${aulaFases().find(x=>x>r.n)} discos liberado! `:'')+`Você está em ${r.pos}º de ${r.total} no placar da aula.`;
   }catch(_){await new Promise(z=>setTimeout(z,1500))}
  }
  return 'Sem conexão agora: esta partida não entrou no placar. Tente de novo.';
@@ -1504,15 +1510,15 @@ function renderAula(){
  selT.innerHTML='<option value="">Sem turma (alunos digitam o nome)</option>'+(painelDados.turmas||[]).map(t=>`<option value="${esc(t.id)}"${t.id===tv?' selected':''}>${esc(t.nome)}</option>`).join('');
  $('#aStatus').textContent=ab?'aberta':'fechada';$('#aStatus').classList.toggle('of',ab);
  $('#aPlacar').hidden=!ab;$('#aFechar').hidden=!ab;$('#aAbrir').textContent=ab?'Abrir nova aula (zera o placar)':'Abrir aula';
- $('#aInfo').textContent=ab?`Aberta: ${sl.nome}${sl.turma&&!sl.nome.includes(sl.turma)?' · '+sl.turma:''} · ${listaN(sl.fases||[sl.fase])} · código ${sl.cod} · ${sl.placar.length} aluno${sl.placar.length===1?'':'s'} na sala.`:'Nenhuma aula aberta.';
- if(ab){const fs=sl.fases||[sl.fase];$$('#aFases input').forEach(c=>c.checked=fs.includes(+c.value))}
+ $('#aInfo').textContent=ab?`Aberta: ${sl.nome}${sl.turma&&!sl.nome.includes(sl.turma)?' · '+sl.turma:''} · ${listaN(sl.fases||[sl.fase])}${(sl.fases||[]).length>1?(sl.seq!==false?' em sequência':' livres'):''} · código ${sl.cod} · ${sl.placar.length} aluno${sl.placar.length===1?'':'s'} na sala.`:'Nenhuma aula aberta.';
+ if(ab){const fs=sl.fases||[sl.fase];$$('#aFases input').forEach(c=>c.checked=fs.includes(+c.value));$('#aSeq').checked=sl.seq!==false}
  infoAula();
 }
 $('#aAbrir').onclick=async()=>{
  const sl=painelDados&&painelDados.sala;
  if(!$$('#aFases input:checked').length){profMsg('Marque pelo menos um desafio (quantidade de discos).',true);return}
  if(sl&&sl.aberta&&!(await ask('Abrir uma nova aula? O código muda e o placar atual é apagado.')))return;
- if(await admAcao('sala',{abrir:true,fases:$$('#aFases input:checked').map(c=>+c.value),nome:$('#aNome').value.trim(),turma:$('#aTurma').value}))PLACAR=null;
+ if(await admAcao('sala',{abrir:true,seq:$('#aSeq').checked,fases:$$('#aFases input:checked').map(c=>+c.value),nome:$('#aNome').value.trim(),turma:$('#aTurma').value}))PLACAR=null;
 };
 $('#aFechar').onclick=async()=>{if(await ask('Encerrar a aula? O placar é apagado e os alunos saem da sala.'))admAcao('sala',{fechar:true})};
 function infoAula(){const fs=$$('#aFases input:checked').map(c=>+c.value);const mov=fs.reduce((a,n)=>a+2**n-1,0);
