@@ -62,6 +62,8 @@ async def main():
         await pg.click('#bNovaTurma'); await pg.wait_for_selector('#dTurma[open]')
         await pg.fill('#tNome', '2º Informática')
         await pg.fill('#tLista', LISTA_SUAP)
+        try: await pg.wait_for_function("!document.querySelector('#tPrev').textContent.startsWith('Nenhum')", timeout=5000)
+        except Exception: pass
         prev = await pg.text_content('#tPrev')
         check('pré-visualização reconhece 3 alunos da exportação do SUAP (ignora cabeçalho e duplicado)', prev.startswith('3 alunos'), prev)
         check('nomes em MAIÚSCULAS convertidos para Nome Próprio', 'Ana Clara de Souza' in prev and 'Bruno Lima dos Santos' in prev, prev)

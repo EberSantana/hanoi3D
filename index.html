@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hanói 3D — Campeonato 2027</title>
+<meta name="description" content="Campeonato de Torre de Hanói 2027 · IFS Campus Tobias Barreto. Treine em 3D, dispute o campeonato e acompanhe o ranking ao vivo.">
+<meta property="og:title" content="Campeonato de Torre de Hanói · Edição Oficial 2027">
+<meta property="og:description" content="IFS Campus Tobias Barreto · Treine em 3D, dispute o campeonato e acompanhe o ranking ao vivo.">
+<meta property="og:image" content="https://ebersantana.github.io/hanoi3D/cartaz_og.jpg">
+<meta property="og:url" content="https://ebersantana.github.io/hanoi3D/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="Plataforma de campeonato da Torre de Hanói em 3D: o jogador se identifica, escolhe uma fase de 3 a 8 discos e move os discos coloridos entre três pinos numa cena 3D girável. Mostra cronômetro, movimentos, eficiência, dicas e pontuação, com ranking compartilhado e um modo Telão para projetar a classificação ao vivo. Parecido com um jogo de quebra-cabeça clássico em mesa de madeira, com fundo verde-escuro.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -79,6 +86,16 @@ main{max-width:1280px;margin:auto;padding:16px}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .acts button{flex:1 1 120px}
 #bDemo.on{background:var(--acc)}
+.promo{display:flex;align-items:center;gap:14px;width:100%;text-align:start;background:linear-gradient(90deg,#0b2a55,#06224a 60%,#0d3a2c);border:1px solid rgba(84,222,5,.45);border-radius:14px;padding:8px 14px 8px 8px;margin-bottom:12px;min-height:72px}
+.promo img{width:54px;height:59px;border-radius:8px;object-fit:cover;flex:none}
+.promo b{display:block;font:800 16px Sora,Inter,sans-serif;color:#fff}
+.promo small{display:block;color:#bcd3f0;font-size:13px;font-weight:500}
+.promo .promo-v{margin-inline-start:auto;flex:none;background:#54de05;color:#06224a;font-weight:800;border-radius:999px;padding:6px 14px;font-size:13.5px}
+@media(max-width:520px){.promo .promo-v{display:none}}
+#dCartaz{width:min(720px,96vw)}
+#dCartaz img{display:block;width:100%;height:auto;border-radius:12px}
+.tl-cartaz{display:flex;justify-content:center;padding:6px 0 10px}
+.tl-cartaz img{max-height:72vh;width:auto;max-width:100%;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.45)}
 .modo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
 .seg{display:inline-flex;background:var(--bg2);border-radius:14px;padding:4px;gap:4px}
 .seg a{color:var(--mut);text-decoration:none;font-weight:700;padding:10px 18px;border-radius:10px;min-height:44px;display:inline-flex;align-items:center}
@@ -103,6 +120,7 @@ main{max-width:1280px;margin:auto;padding:16px}
 </style>
 <main>
 <section class="view" id="v-jogar">
+ <button type="button" class="promo" id="bCartaz"><img src="cartaz.jpg" alt="" width="54" height="59" loading="lazy"><span><b>Campeonato de Torre de Hanói · Edição oficial 2027</b><small>IFS Campus Tobias Barreto · data e horário a definir</small></span><span class="promo-v">Ver cartaz</span></button>
  <div class="modo">
   <div class="seg" role="tablist" aria-label="Modalidade"><a href="#treino" data-m="treino" role="tab">Treino</a><a href="#campeonato" data-m="campeonato" role="tab">Campeonato</a><a href="#aula" data-m="aula" role="tab">Aula</a></div>
   <p id="modoTxt">Treino livre: nada é enviado ao ranking.</p>
@@ -602,6 +620,7 @@ dialog::backdrop{background:rgba(2,18,13,.7)}
 
 
 
+<dialog id="dCartaz"><div class="dlg"><img src="cartaz.jpg" alt="Cartaz do Campeonato de Torre de Hanói, edição oficial 2027, IFS Campus Tobias Barreto. Data e horário a definir." loading="lazy"><div class="row"><a class="btnl" href="cartaz.jpg" download="Cartaz_Torre_de_Hanoi_2027.jpg">Baixar cartaz</a><button class="pri" type="button" id="cartazFechar">Fechar</button></div></div></dialog>
 <dialog id="dConf"><div class="dlg"><h2>Confirmar</h2><p class="msg" id="cMsg"></p><input class="fld" id="cInp" maxlength="60" hidden><div class="row"><button type="button" id="cNo">Cancelar</button><button class="pri" type="button" id="cYes">Confirmar</button></div></div></dialog>
 
 <dialog id="dWin"><div class="dlg">
@@ -1235,7 +1254,7 @@ function renderTelao(){
  const up=Math.max(0,...all.map(r=>+r.atualizado||0));$('#tsUlt').textContent=up?new Date(up).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'—';
  const larg=r=>T4?(completo(r)&&best?best.totalTempo/r.totalTempo*100:(r.completas||0)/NF()*100):(r.total||0)/mx*100;
  const placar=r=>T4?(completo(r)?fmtS(r.totalTempo):`${r.completas||0}/${NF()} fases`):nf(r.total);
- $('#tlList').innerHTML=top.length?top.map((r,i)=>`<div class="tl-row"><i class="bar" style="width:${Math.max(4,larg(r))}%"></i><span class="p">${T4&&!completo(r)?'—':i+1}</span><div><div class="nm">${esc(r.nome)}</div><div class="tm">${esc(r.turma||'')} · ${T4?`${r.completas||0} de ${NF()} fases`:`${Object.keys(r.fases||{}).length} de 6 fases`}</div></div><span class="sc">${placar(r)}</span></div>`).join(''):'<div class="empty">Aguardando os primeiros competidores…</div>';
+ $('#tlList').innerHTML=top.length?top.map((r,i)=>`<div class="tl-row"><i class="bar" style="width:${Math.max(4,larg(r))}%"></i><span class="p">${T4&&!completo(r)?'—':i+1}</span><div><div class="nm">${esc(r.nome)}</div><div class="tm">${esc(r.turma||'')} · ${T4?`${r.completas||0} de ${NF()} fases`:`${Object.keys(r.fases||{}).length} de 6 fases`}</div></div><span class="sc">${placar(r)}</span></div>`).join(''):'<div class="tl-cartaz"><img src="cartaz.jpg" alt="Cartaz do Campeonato de Torre de Hanói 2027"></div>';
 }
 $('#bFull').onclick=()=>{const el=$('#v-telao');try{(el.requestFullscreen?el.requestFullscreen():Promise.reject()).catch(()=>{})}catch(_){}};
 
@@ -1464,6 +1483,7 @@ function renderPlacar(){
 }
 setInterval(()=>{if(location.hash==='#placar'&&!document.hidden)loadSala()},3000);
 setInterval(()=>{if(emAula()&&$('#v-jogar').classList.contains('on')&&!document.hidden)conferirSala()},20000);
+$('#bCartaz').onclick=()=>openDlg('#dCartaz');$('#cartazFechar').onclick=()=>closeDlg('#dCartaz');
 $('#plFull').onclick=()=>{const el=$('#v-placar');try{(el.requestFullscreen?el.requestFullscreen():Promise.reject()).catch(()=>{})}catch(_){}};
 function renderAula(){
  const sl=painelDados&&painelDados.sala,ab=!!(sl&&sl.aberta),selT=$('#aTurma'),tv=selT.value;

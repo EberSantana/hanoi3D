@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hanói 3D · 3 modelos de pódio</title>
+<meta name="claude:search" content="Página de comparação com três modelos de pódio para a Grande Final de um campeonato de Torre de Hanói. Mostra um pódio 3D em degraus, um pódio estilo transmissão esportiva com campeão em destaque e um pódio de pedestais com revelação animada. Fundo verde-escuro, medalhas de ouro, prata e bronze.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b3a2c;--bg2:#062419;--card:#0f4a38;--line:rgba(255,255,255,.12);--ink:#f1f7f3;--mut:#a7c8b8;--ok:#7be08a;--au:#f7d35a;--ag:#dfe5ec;--bz:#e39a5f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;line-height:1.08;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 18px;background:#135943;font-weight:600}
+button:focus-visible{outline:3px solid #ffe066;outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+.medal{width:100%;height:auto;display:block;filter:drop-shadow(0 10px 18px rgba(0,0,0,.45))}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:28px 0 8px}
+header h1{font-size:clamp(30px,4.6vw,48px)}
+header p{color:var(--mut);max-width:68ch;margin:10px 0 0}
+.nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}
+.nav a{color:var(--ink);text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:10px 16px;font-weight:600}
+.nav a:hover{border-color:var(--ok)}
+.amostra{font-size:13px;color:var(--mut)}
+section.mod{margin:34px 0 0;padding:26px 0 40px;border-top:1px solid var(--line)}
+.mh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 18px;margin-bottom:6px}
+.mh h2{font-size:clamp(24px,3.2vw,34px)}
+.mh .tag{font:700 15px Sora,Inter,sans-serif;color:#062419;background:var(--ok);border-radius:999px;padding:4px 14px}
+.desc{color:var(--mut);margin:0 0 18px;max-width:72ch}
+.palco{border-radius:22px;overflow:hidden;position:relative}
+</style>
+<header class="wrap">
+ <h1>Pódio da Grande Final: escolha um modelo</h1>
+ <p>Três modelos para o Telão do Hanói 3D. Todos usam as medalhas 3D atuais e os mesmos dados (nome, turma, tempo final, penalidades). Veja cada um e me diga a letra do que vai para o site.</p>
+ <nav class="nav"><a href="#a">A · Arena 3D</a><a href="#b">B · Transmissão</a><a href="#c">C · Cerimônia</a></nav>
+ <div class="amostra">Nomes e tempos de exemplo.</div>
+</header>
+
+<style>
+#a .palco{background:radial-gradient(ellipse at 50% 0%,rgba(255,236,160,.28),transparent 55%),linear-gradient(#0a3022,#041a12);padding:30px 14px 0;min-height:520px;display:flex;flex-direction:column;justify-content:flex-end}
+.luz{position:absolute;top:-40px;width:38%;height:120%;background:linear-gradient(rgba(255,245,200,.22),transparent 70%);clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);pointer-events:none}
+.arena{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:0;perspective:900px;max-width:860px;margin:0 auto;width:100%}
+.deg{display:flex;flex-direction:column;align-items:center}
+.deg .md{width:min(130px,70%);margin-bottom:-4px;animation:flut 3.2s ease-in-out infinite}
+.p1 .md{width:min(160px,80%)}
+@keyframes flut{50%{transform:translateY(-8px)}}
+.deg .who{text-align:center;padding:8px 6px 12px}
+.deg .nm{font:800 clamp(14px,2.1vw,22px) Sora,Inter,sans-serif;overflow-wrap:anywhere}
+.deg .tm{font-size:13px;color:var(--mut)}
+.deg .tf{font:800 clamp(18px,2.6vw,28px) Sora,Inter,sans-serif;color:var(--ok);font-variant-numeric:tabular-nums}
+.bloco{width:100%;position:relative;transform-style:preserve-3d}
+.bloco .topo{height:26px;transform:rotateX(62deg);transform-origin:bottom;margin-bottom:-1px}
+.bloco .frente{display:grid;place-items:center;font:800 clamp(44px,8vw,90px) Sora,Inter,sans-serif;color:rgba(0,0,0,.28);text-shadow:0 2px 0 rgba(255,255,255,.35)}
+.p1 .frente{height:190px;background:linear-gradient(#f3c94a,#b88a12)}.p1 .topo{background:#ffe27a}
+.p2 .frente{height:140px;background:linear-gradient(#d9dfe6,#8f99a5)}.p2 .topo{background:#f4f7fa}
+.p3 .frente{height:100px;background:linear-gradient(#e7a06a,#9c5520)}.p3 .topo{background:#f6c49a}
+.chao{height:22px;background:linear-gradient(#06140e,#020a07);margin:0 -14px}
+.conf{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.conf i{position:absolute;top:-12px;width:8px;height:14px;border-radius:2px;animation:cai linear infinite}
+@keyframes cai{to{transform:translateY(560px) rotate(540deg)}}
+</style>
+<section class="mod wrap" id="a">
+ <div class="mh"><h2>A · Arena 3D</h2><span class="tag">Mais “pódio de verdade”</span></div>
+ <p class="desc">Degraus em 3D com o número gravado na frente, medalhas flutuando sobre cada degrau, holofotes e confete caindo. É o modelo mais fiel a um pódio olímpico e funciona bem projetado de longe.</p>
+ <div class="palco"><span class="luz" style="left:31%"></span><div class="conf" id="confA"></div><div class="arena" id="arenaA"></div><div class="chao"></div></div>
+</section>
+
+<style>
+#b .palco{background:linear-gradient(120deg,#041a12 0%,#0b3a2c 60%,#135943 100%);padding:22px;display:grid;gap:16px}
+.bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;font:700 14px Sora,Inter,sans-serif;color:var(--mut)}
+.bar b{color:#062419;background:#ffe066;border-radius:6px;padding:3px 10px;font-size:13px}
+.trans{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px}
+@media(max-width:720px){.trans{grid-template-columns:minmax(0,1fr)}}
+.hero{position:relative;border-radius:18px;padding:22px;background:linear-gradient(135deg,#3a2c00,#7a5a00 55%,#c99b19);display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:20px;align-items:center;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:-50%;background:repeating-conic-gradient(rgba(255,240,180,.10) 0 8deg,transparent 8deg 20deg);animation:gira 40s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+.hero>*{position:relative}
+.hero .rot{font:700 14px Sora,Inter,sans-serif;color:#ffe9a8}
+.hero h3{font-size:clamp(26px,4vw,46px);color:#fff;overflow-wrap:anywhere;margin:4px 0}
+.hero .tm{color:#ffefc0}
+.hero .tf{font:800 clamp(34px,5.5vw,64px) Sora,Inter,sans-serif;color:#fff;font-variant-numeric:tabular-nums;line-height:1;margin-top:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chips span{background:rgba(0,0,0,.3);border-radius:999px;padding:4px 12px;font-size:13px;color:#fff}
+.lado{display:grid;gap:16px}
+.mini{border-radius:16px;padding:14px 16px;display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:14px;align-items:center;background:rgba(255,255,255,.06);border:1px solid var(--line)}
+.mini.l2{border-left:6px solid var(--ag)}.mini.l3{border-left:6px solid var(--bz)}
+.mini .nm{font:800 clamp(16px,2vw,21px) Sora,Inter,sans-serif;overflow-wrap:anywhere}
+.mini .tm{font-size:13px;color:var(--mut)}
+.mini .tf{font:800 clamp(20px,2.6vw,28px) Sora,Inter,sans-serif;color:var(--ok);font-variant-numeric:tabular-nums}
+.dif{font-size:12px;color:var(--mut);text-align:right}
+</style>
+<section class="mod wrap" id="b">
+ <div class="mh"><h2>B · Transmissão</h2><span class="tag">Destaque total ao campeão</span></div>
+ <p class="desc">No estilo de transmissão esportiva na TV: o campeão ganha um cartão grande com raios dourados girando, a medalha e as estatísticas da partida. O 2º e o 3º lugares aparecem ao lado, com a diferença de tempo para o 1º. É o que mais informa.</p>
+ <div class="palco">
+  <div class="bar"><span>GRANDE FINAL · 5 discos · Estrategista</span><b>RESULTADO OFICIAL</b></div>
+  <div class="trans" id="transB"></div>
+ </div>
+</section>
+
+<style>
+#c .palco{background:radial-gradient(circle at 50% 30%,#135943,#041a12 70%);padding:30px 18px 26px;text-align:center}
+.cer{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,2vw,22px);align-items:end;max-width:900px;margin:0 auto}
+.ped{display:flex;flex-direction:column;align-items:center;opacity:0;transform:translateY(40px)}
+.cer.on .ped{animation:sobe .8s cubic-bezier(.2,.8,.2,1.2) forwards}
+.cer.on .q3{animation-delay:.2s}.cer.on .q2{animation-delay:1.1s}.cer.on .q1{animation-delay:2.1s}
+@keyframes sobe{to{opacity:1;transform:none}}
+.fita{width:4px;height:26px;background:linear-gradient(#c62828,#7f0000)}
+.ped .md{width:min(120px,74%)}
+.q1 .md{width:min(150px,84%)}
+.col{width:100%;border-radius:14px 14px 4px 4px;padding:14px 8px;display:grid;gap:2px;margin-top:10px;background:linear-gradient(rgba(255,255,255,.14),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(6px);position:relative;overflow:hidden}
+.col::before{content:"";position:absolute;left:0;right:0;top:0;height:5px}
+.q1 .col{min-height:230px}.q1 .col::before{background:linear-gradient(90deg,#d4a017,#fff6c2,#d4a017)}
+.q2 .col{min-height:180px}.q2 .col::before{background:linear-gradient(90deg,#a9b2bd,#fff,#a9b2bd)}
+.q3 .col{min-height:145px}.q3 .col::before{background:linear-gradient(90deg,#b8642c,#ffe0c4,#b8642c)}
+.col .lug{font:800 clamp(22px,3.4vw,36px) Sora,Inter,sans-serif}
+.q1 .lug{color:var(--au)}.q2 .lug{color:var(--ag)}.q3 .lug{color:var(--bz)}
+.col .nm{font:700 clamp(14px,2vw,20px) Sora,Inter,sans-serif;overflow-wrap:anywhere}
+.col .tm{font-size:13px;color:var(--mut)}
+.col .tf{font:800 clamp(18px,2.6vw,28px) Sora,Inter,sans-serif;color:var(--ok);font-variant-numeric:tabular-nums;margin-top:6px}
+.acts{margin-top:18px}
+</style>
+<section class="mod wrap" id="c">
+ <div class="mh"><h2>C · Cerimônia</h2><span class="tag">Suspense na revelação</span></div>
+ <p class="desc">Pedestais de vidro com faixa metálica no topo e medalhas penduradas pela fita. Os lugares aparecem um por vez, 3º, depois 2º e por último o campeão, como numa cerimônia de premiação. Elegante e bom para criar clima na hora do anúncio.</p>
+ <div class="palco"><div class="cer" id="cerC"></div><div class="acts"><button type="button" id="replay">Revelar de novo</button></div></div>
+</section>
+
+<style>
+footer{padding:26px 0 40px;color:var(--mut);font-size:14px;text-align:center;border-top:1px solid var(--line);margin-top:20px}
+</style>
+<footer class="wrap">Hanói 3D · Prof. Eber Santana (@prof.ebersantana) · IFS Campus Tobias Barreto</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const MED={1:{c:['#fff6c2','#f7d35a','#d4a017','#8a6100'],r:['#d32f2f','#8e0000','#ffd54f']},2:{c:['#ffffff','#e3e8ee','#a9b2bd','#5f6873'],r:['#2f6fe8','#123f9e','#e8eef5']},3:{c:['#ffe0c4','#eba36a','#b8642c','#6e340d'],r:['#f07a2a','#a84508','#ffc499']}};
+let uid=0;
+function medalha(l){
+ const m=MED[l],g='m'+l+'_'+(uid++),[c1,c2,c3,c4]=m.c,[r1,r2,r3]=m.r;
+ const folhas=lado=>{let o='';const R=52;for(let k=0;k<8;k++){const a=(lado<0?118+k*16:62-k*16)*Math.PI/180,x=100+Math.cos(a)*R,y=104+Math.sin(a)*R,rot=(a*180/Math.PI)+(lado<0?90:-90)+lado*25;
+  o+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="8.5" ry="3.4" transform="rotate(${rot.toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`;
+  const xi=100+Math.cos(a)*(R-7),yi=104+Math.sin(a)*(R-7);if(k>0&&k<7)o+=`<ellipse cx="${xi.toFixed(1)}" cy="${yi.toFixed(1)}" rx="7" ry="2.8" transform="rotate(${(rot-lado*50).toFixed(0)} ${xi.toFixed(1)} ${yi.toFixed(1)})"/>`}
+  return o};
+ const estrela=(cx,cy,r)=>{let p='';for(let i=0;i<10;i++){const rr=i%2?r*.45:r,a=-Math.PI/2+i*Math.PI/5;p+=`${(cx+Math.cos(a)*rr).toFixed(1)},${(cy+Math.sin(a)*rr).toFixed(1)} `}return `<polygon points="${p}"/>`};
+ return `<svg class="medal" viewBox="0 0 200 270" role="img" aria-label="Medalha de ${l}º lugar"><defs>
+ <linearGradient id="${g}a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset=".45" stop-color="${c2}"/><stop offset="1" stop-color="${c4}"/></linearGradient>
+ <radialGradient id="${g}b" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="${c1}"/><stop offset=".55" stop-color="${c2}"/><stop offset="1" stop-color="${c3}"/></radialGradient>
+ <linearGradient id="${g}c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${r1}"/><stop offset="1" stop-color="${r2}"/></linearGradient></defs>
+ <path d="M70 150 L44 262 L62 250 L76 266 L100 160 Z" fill="url(#${g}c)"/><path d="M58 190 L52 222 L60 222 L66 190Z" fill="${r3}" opacity=".9"/>
+ <path d="M130 150 L156 262 L138 250 L124 266 L100 160 Z" fill="url(#${g}c)"/><path d="M142 190 L148 222 L140 222 L134 190Z" fill="${r3}" opacity=".9"/>
+ <circle cx="100" cy="104" r="88" fill="#000" opacity=".18"/><circle cx="100" cy="100" r="88" fill="url(#${g}a)"/>
+ <circle cx="100" cy="100" r="76" fill="${c4}" opacity=".35"/><circle cx="100" cy="100" r="73" fill="url(#${g}b)"/>
+ <g fill="${c3}" opacity=".85">${folhas(-1)}${folhas(1)}</g>
+ <text x="66" y="92" font-family="Sora,Arial" font-weight="800" font-size="13" fill="${c3}">No.</text>
+ <text x="110" y="131" text-anchor="middle" font-family="Sora,Arial" font-weight="800" font-size="70" fill="${c4}" opacity=".35">${l}</text>
+ <text x="108" y="128" text-anchor="middle" font-family="Sora,Arial" font-weight="800" font-size="70" fill="${c3}">${l}</text>
+ <g fill="${c3}">${estrela(87,146,5)}${estrela(100,149,6)}${estrela(113,146,5)}</g>
+ <ellipse cx="78" cy="56" rx="34" ry="14" fill="#fff" opacity=".28" transform="rotate(-25 78 56)"/></svg>`;
+}
+const P=[
+ {nm:'Ana Luiza dos Santos',tm:'INF-2A',t:71.4,pen:0,mov:31},
+ {nm:'João Pedro da Silva',tm:'SUB-INF04',t:78.9,pen:4,mov:33},
+ {nm:'Maria das Graças Lima',tm:'INF-3B',t:84.2,pen:10,mov:35}];
+const fmt=s=>s.toFixed(1).replace('.',',')+' s';
+const ordem=[1,0,2];
+
+$('#arenaA').innerHTML=ordem.map(i=>{const p=P[i],l=i+1;return `<div class="deg p${l}"><div class="md">${medalha(l)}</div><div class="who"><div class="nm">${p.nm}</div><div class="tm">${p.tm}</div><div class="tf">${fmt(p.t)}</div></div><div class="bloco"><div class="topo"></div><div class="frente">${l}</div></div></div>`}).join('');
+const cores=['#f7d35a','#ffffff','#7be08a','#ff5a45','#5aa9ff','#eba36a'];
+$('#confA').innerHTML=Array.from({length:40},(_,k)=>`<i style="left:${(k*37)%100}%;background:${cores[k%6]};animation-duration:${4+(k%5)}s;animation-delay:-${(k*0.37)%6}s"></i>`).join('');
+
+const h=P[0];
+$('#transB').innerHTML=`<div class="hero"><div>${medalha(1)}</div><div><div class="rot">CAMPEÃO DA GRANDE FINAL</div><h3>${h.nm}</h3><div class="tm">${h.tm}</div><div class="tf">${fmt(h.t)}</div><div class="chips"><span>${h.mov} movimentos</span><span>${h.pen?h.pen+' s de penalidade':'sem penalidades'}</span><span>tempo final</span></div></div></div>
+<div class="lado">${[1,2].map(i=>{const p=P[i];return `<div class="mini l${i+1}"><div>${medalha(i+1)}</div><div><div class="nm">${p.nm}</div><div class="tm">${i+1}º lugar · ${p.tm}</div></div><div><div class="tf">${fmt(p.t)}</div><div class="dif">+${fmt(p.t-h.t)}</div></div></div>`}).join('')}</div>`;
+
+const cer=$('#cerC');
+cer.innerHTML=ordem.map(i=>{const p=P[i],l=i+1;return `<div class="ped q${l}"><div class="fita"></div><div class="md">${medalha(l)}</div><div class="col"><div class="lug">${l}º</div><div class="nm">${p.nm}</div><div class="tm">${p.tm}</div><div class="tf">${fmt(p.t)}</div></div></div>`}).join('');
+const revelar=()=>{cer.classList.remove('on');void cer.offsetWidth;cer.classList.add('on')};
+$('#replay').addEventListener('click',revelar);
+const io=new IntersectionObserver(es=>{if(es[0].isIntersecting){revelar();io.disconnect()}},{threshold:.35});
+io.observe(cer);
+}
+</script>
+</body>
+</html>
