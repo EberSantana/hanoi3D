@@ -344,6 +344,12 @@ function registrar(b) {
  * Ao encerrar, o placar sai do telão e as linhas continuam na planilha. */
 const SALA_TTL = 21600;          // 6 horas (máximo do CacheService); depois disso o placar é refeito da planilha
 const SALA_MAX = 80;             // participantes por aula
+function fasesDe(v) {
+  const l = (Array.isArray(v) ? v : String(v == null ? '' : v).split(',')).map(inteiro).filter(function (n) { return FASES.indexOf(n) >= 0; });
+  return l.filter(function (n, i) { return l.indexOf(n) === i; }).sort(function (a, b) { return a - b; });
+}
+/** Aulas gravadas antes dos desafios múltiplos têm só s.fase. */
+function salaFases(s) { return s.fases && s.fases.length ? s.fases : [s.fase]; }
 function salaGravar(s) { cache().put('sala', JSON.stringify(s), SALA_TTL); }
 function nickChave(n) { return n.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
 function salaLer() {
@@ -356,37 +362,43 @@ function salaLer() {
 /** Recria o placar da aula aberta a partir da aba Aula (quando o cache do Google expira ou se perde). */
 function salaRefazer(cfg) {
   const t = turmas().filter(function (x) { return x.id === cfg.aula_turma; })[0];
-  const s = { cod: cfg.aula_cod, nome: cfg.aula_nome || 'Aula', fase: inteiro(cfg.aula_fase), criada: Number(cfg.aula_criada) || Date.now(), turma: t ? { id: t.id, nome: t.nome } : null, j: {} };
+  const fs = fasesDe(cfg.aula_fases || cfg.aula_fase);
+  const s = { cod: cfg.aula_cod, nome: cfg.aula_nome || 'Aula', fases: fs, fase: fs[0], criada: Number(cfg.aula_criada) || Date.now(), turma: t ? { id: t.id, nome: t.nome } : null, j: {} };
   linhas('Aula').forEach(function (v) {
     if (String(v[AU.COD - 1]) !== s.cod) return;
     const aid = String(v[AU.AID - 1] || ''), key = aid ? 'a:' + aid : String(v[AU.TOK - 1]);
     const nome = semApostrofo(v[AU.NICK - 1]), tf = Number(v[AU.TF - 1]), em = new Date(v[AU.DATA - 1]).getTime() || 0;
-    const j = s.j[key] || (s.j[key] = { nick: aid ? nomePublico(nome) : nome, nome: nome, aid: aid, tf: null, tempo: null, pen: null, tent: 0, em: em, ult: '' });
+    const j = s.j[key] || (s.j[key] = { nick: aid ? nomePublico(nome) : nome, nome: nome, aid: aid, f: {}, tent: 0, em: em, ult: '' });
+    const n = Number(v[AU.N - 1]), b = j.f[n];
     j.tent++; j.ult = String(v[AU.ENVIO - 1]);
-    if (j.tf == null || tf < j.tf) { j.tf = tf; j.tempo = Number(v[AU.TEMPO - 1]); j.pen = Number(v[AU.PEN - 1]); j.em = em; }
+    if (!b || tf < b.tf) { j.f[n] = { tf: tf, tempo: Number(v[AU.TEMPO - 1]), pen: Number(v[AU.PEN - 1]) }; j.em = em; }
   });
   salaGravar(s);
   return s;
 }
 
+/** Resumo de um participante: melhor tempo em cada desafio, quantos completou e a soma. */
+function salaResumo(s, j) {
+  const fs = salaFases(s), f = j.f || (j.tf != null ? (function () { const o = {}; o[s.fase] = { tf: j.tf, tempo: j.tempo, pen: j.pen }; return o; })() : {});
+  let total = 0, pen = 0, feitos = 0;
+  const por = {};
+  fs.forEach(function (n) { if (f[n]) { por[n] = f[n].tf; total += f[n].tf; pen += f[n].pen; feitos++; } });
+  return { nick: j.nick, fases: por, feitos: feitos, total: feitos ? Math.round(total * 10) / 10 : null, pen: Math.round(pen * 10) / 10, tent: j.tent, em: j.em,
+    tf: feitos ? Math.round(total * 10) / 10 : null };
+}
 function salaPublica(s) {
   if (!s) return { ok: true, aberta: false };
-  const placar = Object.keys(s.j).map(function (k) {
-    const j = s.j[k];
-    return { nick: j.nick, tf: j.tf, tempo: j.tempo, pen: j.pen, tent: j.tent, em: j.em };
-  }).sort(function (a, b) {
-    if (a.tf == null && b.tf == null) return a.em - b.em;
-    if (a.tf == null) return 1;
-    if (b.tf == null) return -1;
-    return a.tf - b.tf || a.em - b.em;
+  const placar = Object.keys(s.j).map(function (k) { return salaResumo(s, s.j[k]); }).sort(function (a, b) {
+    return b.feitos - a.feitos || (a.total == null ? 0 : a.total - b.total) || a.pen - b.pen || a.em - b.em;
   });
-  return { ok: true, aberta: true, cod: s.cod, nome: s.nome, fase: s.fase, turma: s.turma ? s.turma.nome : '', criada: s.criada, placar: placar };
+  const fs = salaFases(s);
+  return { ok: true, aberta: true, cod: s.cod, nome: s.nome, fases: fs, fase: fs[0], turma: s.turma ? s.turma.nome : '', criada: s.criada, placar: placar };
 }
 
 function salvarSala(b) {
   if (b.fechar) { setConfig('aula_status', 'NAO'); cache().remove('sala'); return { ok: true, msg: 'Aula encerrada. O placar saiu do telão; os resultados ficam na aba Aula da planilha.' }; }
-  const fase = inteiro(b.fase);
-  if (FASES.indexOf(fase) < 0) return { ok: false, msg: 'Fase da aula inválida.' };
+  const fs = fasesDe(b.fases != null ? b.fases : b.fase);
+  if (!fs.length || (b.fase != null && b.fases == null && FASES.indexOf(inteiro(b.fase)) < 0)) return { ok: false, msg: 'Fase da aula inválida: escolha pelo menos um desafio (3 a 8 discos).' };
   let turma = null;
   if (b.turma) {
     const t = turmas().filter(function (x) { return x.id === String(b.turma); })[0];
@@ -396,8 +408,8 @@ function salvarSala(b) {
   const antes = salaLer();
   let cod;
   do { cod = gerarCodigo(5); } while (antes && antes.cod === cod);
-  const s = { cod: cod, nome: texto(b.nome, 60) || (turma ? 'Aula · ' + turma.nome : 'Aula'), fase: fase, criada: Date.now(), turma: turma, j: {} };
-  setConfig('aula_cod', cod); setConfig('aula_nome', s.nome); setConfig('aula_fase', String(fase)); setConfig('aula_turma', turma ? turma.id : '');
+  const s = { cod: cod, nome: texto(b.nome, 60) || (turma ? 'Aula · ' + turma.nome : 'Aula'), fases: fs, fase: fs[0], criada: Date.now(), turma: turma, j: {} };
+  setConfig('aula_cod', cod); setConfig('aula_nome', s.nome); setConfig('aula_fases', fs.join(',')); setConfig('aula_turma', turma ? turma.id : '');
   setConfig('aula_criada', String(s.criada)); setConfig('aula_status', 'ABERTA');
   aba('Aula');
   salaGravar(s);
@@ -433,7 +445,7 @@ function salaParticipante(s, b, tok) {
   let j = s.j[key];
   if (!j) {
     if (Object.keys(s.j).length >= SALA_MAX) return { erro: 'A aula já está com ' + SALA_MAX + ' participantes.' };
-    j = s.j[key] = { nick: novo.nick, nome: novo.nome, aid: novo.aid, tf: null, tempo: null, pen: null, tent: 0, em: Date.now(), ult: '' };
+    j = s.j[key] = { nick: novo.nick, nome: novo.nome, aid: novo.aid, f: {}, tent: 0, em: Date.now(), ult: '' };
   } else if (!s.turma) { j.nick = novo.nick; j.nome = novo.nome; }
   return { j: j };
 }
@@ -444,7 +456,7 @@ function salaEntrar(b) {
   try {
     const c = salaConferir(b);
     if (c.erro) return c.erro;
-    const s = c.s, sala = { cod: s.cod, nome: s.nome, fase: s.fase, turma: s.turma ? s.turma.nome : '' };
+    const s = c.s, sala = { cod: s.cod, nome: s.nome, fases: salaFases(s), fase: salaFases(s)[0], turma: s.turma ? s.turma.nome : '' };
     if (s.turma && !b.aluno) {
       const lista = alunos().filter(function (a) { return a.turma === s.turma.id; }).map(function (a) { return { id: a.id, nome: a.nome }; });
       return { ok: true, escolher: true, sala: sala, alunos: lista };
@@ -453,15 +465,16 @@ function salaEntrar(b) {
     const p = salaParticipante(s, b, c.tok);
     if (p.erro) return { ok: false, msg: p.erro };
     salaGravar(s);
-    return { ok: true, nick: p.j.nick, aluno: p.j.aid, melhor: p.j.tf, sala: sala };
+    const r0 = salaResumo(s, p.j);
+    return { ok: true, nick: p.j.nick, aluno: p.j.aid, melhores: r0.fases, melhor: r0.total, sala: sala };
   } finally { lock.releaseLock(); }
 }
 
 function salaEnviar(b) {
   const pre = salaConferir(b);
   if (pre.erro) return pre.erro;
-  const n = inteiro(b.n), fase = pre.s.fase;
-  if (n !== fase) return { ok: false, msg: 'Nesta aula vale apenas a fase de ' + fase + ' discos.' };
+  const n = inteiro(b.n), fs = salaFases(pre.s);
+  if (fs.indexOf(n) < 0) return { ok: false, msg: 'Nesta aula valem apenas os desafios de ' + fs.join(', ') + ' discos.' };
   const r = Engine.replay(n, String(b.log || ''));
   if (!r.ok) return { ok: false, msg: 'Partida inválida (' + r.erro + ').' };
   if (!r.solved) return { ok: false, msg: 'A torre não foi concluída.' };
@@ -478,17 +491,18 @@ function salaEnviar(b) {
     const s = c.s, p = salaParticipante(s, b, c.tok);
     if (p.erro) return { ok: false, sair: true, msg: 'Entre na aula de novo. ' + p.erro };
     const j = p.j;
+    if (!j.f) j.f = {};
     const resp = function (extra) {
-      const pub = salaPublica(s).placar, pos = pub.findIndex(function (x) { return x.nick === j.nick; }) + 1;
-      const o = { ok: true, tf: tf, pen: pen, melhor: j.tf, pos: pos, total: pub.length, tent: j.tent };
+      const pub = salaPublica(s).placar, pos = pub.findIndex(function (x) { return x.nick === j.nick; }) + 1, eu = pub[pos - 1];
+      const o = { ok: true, n: n, tf: tf, pen: pen, melhor: j.f[n] ? j.f[n].tf : tf, melhores: eu.fases, feitos: eu.feitos, nfases: salaFases(s).length, soma: eu.total, pos: pos, total: pub.length, tent: j.tent };
       for (const k in extra) o[k] = extra[k];
       return o;
     };
     const sh = aba('Aula');
     if (envio && (envio === j.ult || (sh.getLastRow() > 1 && sh.getRange(2, AU.ENVIO, sh.getLastRow() - 1, 1).createTextFinder(envio).matchEntireCell(true).findNext()))) return resp({ duplicado: true, recorde: false });
     sh.appendRow([new Date(), s.cod, celula(s.nome), celula(s.turma ? s.turma.nome : ''), n, celula(j.nome || j.nick), j.aid, c.tok, tempo, pen, tf, r.mov, err, dic, r.und, envio, "'" + String(b.log)]);
-    const recorde = j.tf == null || tf < j.tf;
-    if (recorde) { j.tf = tf; j.tempo = tempo; j.pen = pen; j.em = Date.now(); }
+    const recorde = !j.f[n] || tf < j.f[n].tf;
+    if (recorde) { j.f[n] = { tf: tf, tempo: tempo, pen: pen }; j.em = Date.now(); }
     j.tent++; j.ult = envio;
     salaGravar(s);
     return resp({ recorde: recorde });

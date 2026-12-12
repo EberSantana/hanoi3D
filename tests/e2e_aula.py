@@ -46,7 +46,7 @@ async def main():
         check('card Modo Aula começa fechado', (await prof.text_content('#aStatus')) == 'fechada' and not await prof.is_visible('#aFechar'))
         opts = await prof.eval_on_selector_all('#aTurma option', 'os => os.map(o=>o.textContent)')
         check('lista de turmas no Modo Aula (com opção "sem turma")', opts[0].startswith('Sem turma') and 'INF-2A' in opts, opts)
-        await prof.select_option('#aTurma', label='INF-2A'); await prof.select_option('#aFase', '3'); await prof.click('#aAbrir')
+        await prof.select_option('#aTurma', label='INF-2A'); await prof.uncheck('#aFases input[value="4"]'); await prof.check('#aFases input[value="3"]'); await prof.click('#aAbrir')
         await prof.wait_for_function("document.querySelector('#aStatus').textContent==='aberta'")
         info = await prof.text_content('#aInfo')
         cod = info.split('código ')[1].split(' ')[0]
@@ -136,12 +136,29 @@ async def main():
         check('nome repetido recusado', 'Já tem alguém' in await l2.text_content('#aErr'))
         post({'acao': 'admin', 'senha': SENHA, 'op': 'sala', 'fechar': True})
 
+        print('\n[I] Aula com vários desafios (3 e 4 discos)')
+        r = post({'acao': 'admin', 'senha': SENHA, 'op': 'sala', 'abrir': True, 'fases': [3, 4], 'nome': 'Desafios'}); cod3 = r['sala']['cod']
+        ctxV = await novo()
+        v, errsV = await abrir_aula(ctxV, cod=cod3); await v.wait_for_selector('#aStNick:not([hidden])')
+        await v.fill('#aNick', 'Vera'); await v.click('#aEntrar'); await v.wait_for_selector('#gameArea:not([hidden])')
+        off = await v.eval_on_selector_all('.ph', 'bs => bs.filter(b=>b.disabled).map(b=>+b.dataset.n)')
+        check('desafios 3 e 4 liberados, demais bloqueados', off == [5, 6, 7, 8], off)
+        msgV = await jogar3(v)
+        check('mensagem mostra desafios completos (1 de 2)', '1 de 2' in msgV, msgV)
+        check('botão "próxima" leva ao próximo desafio (4 discos)', await v.is_visible('#bWinNext'))
+        await v.click('#bWinNext'); await settle(v)
+        check('agora no desafio de 4 discos', await v.evaluate('window.__H3D.S.n===4'))
+        await prof.goto(e2e.URL + '#placar')
+        await prof.wait_for_function("document.querySelector('#plList .tl-row')&&document.querySelector('#plList .tl-row .tm').textContent.includes('1 de 2')", timeout=15000)
+        check('placar mostra tempo por desafio e "1 de 2 desafios"', '3 discos' in await prof.text_content('#plList .tl-row .tm') and 'soma' in await prof.text_content('#plSub'))
+        post({'acao': 'admin', 'senha': SENHA, 'op': 'sala', 'fechar': True})
+
         print('\n[H] Celular')
         ctxM = await novo({'width': 360, 'height': 740})
         cel, errsM = await nova_pagina(ctxM, '#aula')
         await cel.wait_for_selector('#aulaPanel:not([hidden])')
         check('tela de entrada da aula sem rolagem horizontal no celular', await cel.evaluate("document.documentElement.scrollWidth<=innerWidth"))
-        todos = errsP + errsA + errsB + errsX + errsL + errsL2 + errsM
+        todos = errsP + errsA + errsB + errsX + errsL + errsL2 + errsV + errsM
         check('nenhum erro de JavaScript', not todos, todos[:3])
         await b.close()
     ok = sum(1 for r in results if r[1]); print(f'\nRESULTADO: {ok}/{len(results)} verificações passaram')

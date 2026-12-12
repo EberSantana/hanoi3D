@@ -46,10 +46,10 @@ Plataforma web para campeonatos escolares de **Torre de Hanói em 3D**, com modo
 
 ## Modo Aula
 
-1. **Professor → Modo Aula:** escolhe a **turma**, a fase (3 a 8 discos) e, se quiser, um nome para a aula. Clica em **Abrir aula** e recebe um código de 5 letras.
+1. **Professor → Modo Aula:** escolhe a **turma**, marca um ou mais **desafios** (3 a 8 discos) e, se quiser, dá um nome para a aula. Clica em **Abrir aula** e recebe um código de 5 letras.
 2. **Professor → Abrir placar no telão:** projeta o placar ao vivo, com o código e o endereço do site em destaque.
 3. **Alunos → aba Aula:** digitam o código e **escolhem o próprio nome na lista da turma**. O link `…/hanoi3D/#aula-CÓDIGO` já preenche o código. Em aula sem turma, o aluno digita o primeiro nome (nomes repetidos são recusados).
-4. Cada aluno joga quantas vezes quiser; vale o **melhor tempo final** (relógio + penalidades), validado no servidor como no campeonato.
+4. Cada aluno joga quantas vezes quiser; vale o **melhor tempo final** (relógio + penalidades) em cada desafio, validado no servidor como no campeonato. Com vários desafios, o placar soma os melhores tempos e coloca à frente quem completou mais desafios.
 5. **Toda partida fica gravada na aba `Aula` da planilha** (data, código, nome da aula, turma, aluno, tempos, penalidades, movimentos, log), separada das `Tentativas` do campeonato. Não entra no ranking oficial.
 6. **Encerrar aula** tira o placar do telão; as linhas continuam na planilha. Se o cache do Google se perder com a aula aberta, o placar é refeito a partir da planilha.
 

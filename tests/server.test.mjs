@@ -545,3 +545,27 @@ test('aula por turma: aluno digita o código, recebe a lista da turma e escolhe 
   assert.equal(p.turma, '2º Informática'); assert.deepEqual(p.placar.map(x => [x.nick, x.tf]), [['Ana Souza', 9]]);
   assert.match(env.admin('sala', { abrir: true, fase: 3, turma: 'nao-existe' }).msg, /Turma não encontrada/);
 });
+
+test('aula com vários desafios: aluno escolhe a fase; placar soma os melhores tempos e prioriza quem completou mais', () => {
+  const env = mockEnv();
+  const ab = env.admin('sala', { abrir: true, fases: [5, 3, 3, 9, 4] });
+  assert.equal(ab.ok, true, ab.msg); assert.deepEqual(ab.sala.fases, [3, 4, 5]);
+  const cod = ab.sala.cod;
+  const entrar = (tok, nick) => env.post({ acao: 'salaEntrar', cod, tok, nick });
+  const enviar = (tok, n, tempo, extra = {}) => env.post({ acao: 'salaEnviar', cod, tok, n, log: solucao(env.Engine, n), tempo, err: 0, dic: 0, id: 'e-' + Math.random(), ...extra });
+  assert.deepEqual(entrar('tok-aaaaaaaa', 'Ana').sala.fases, [3, 4, 5]);
+  entrar('tok-bbbbbbbb', 'Bruno');
+  assert.match(env.post({ acao: 'salaEnviar', cod, tok: 'tok-aaaaaaaa', n: 6, log: solucao(env.Engine, 6), tempo: 60, err: 0, dic: 0, id: 'x' }).msg, /3, 4, 5 discos/);
+  let r = enviar('tok-aaaaaaaa', 3, 10); assert.equal(r.feitos, 1); assert.equal(r.nfases, 3); assert.equal(r.soma, 10);
+  enviar('tok-aaaaaaaa', 4, 20); r = enviar('tok-aaaaaaaa', 5, 40);
+  assert.equal(r.feitos, 3); assert.equal(r.soma, 70); assert.deepEqual(r.melhores, { 3: 10, 4: 20, 5: 40 });
+  r = enviar('tok-aaaaaaaa', 3, 8); assert.equal(r.recorde, true); assert.equal(r.soma, 68);
+  enviar('tok-bbbbbbbb', 3, 5); enviar('tok-bbbbbbbb', 4, 9);
+  const p = env.get({ acao: 'sala' });
+  assert.deepEqual(p.placar.map(x => [x.nick, x.feitos, x.total]), [['Ana', 3, 68], ['Bruno', 2, 14]], 'quem completou os 3 desafios fica na frente');
+  for (const k of Object.keys(env.store)) delete env.store[k];
+  const p2 = env.get({ acao: 'sala' });
+  assert.deepEqual(p2.fases, [3, 4, 5]);
+  assert.deepEqual(p2.placar.map(x => [x.nick, x.total]), [['Ana', 68], ['Bruno', 14]], 'refeito da planilha com os desafios');
+  assert.match(env.admin('sala', { abrir: true, fases: [] }).msg, /pelo menos um desafio/);
+});
