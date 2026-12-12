@@ -226,13 +226,30 @@ td.vazio{text-align:center;color:var(--mut);padding:28px}
 .tl-row .tm{color:var(--mut);font-size:15px}
 .tl-row .sc{font:800 clamp(22px,3vw,38px) Sora;color:var(--ok);font-variant-numeric:tabular-nums}
 .empty{background:var(--card);border-radius:var(--r);padding:28px;text-align:center;color:var(--mut)}
-.podio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end;margin:10px 0 18px}
-.pd{border-radius:var(--r) var(--r) 0 0;text-align:center;padding:16px 10px;display:grid;gap:4px;align-content:end}
-.pd .lug{font:800 clamp(34px,6vw,64px) Sora;line-height:1}
-.pd .nm{font:800 clamp(16px,2.4vw,26px) Sora;overflow-wrap:anywhere}
-.pd .tm{font-size:14px;opacity:.85}
-.pd .t{font:800 clamp(20px,3vw,34px) Sora}
-.pd.p1{background:linear-gradient(#ffe27a,#f5c84c);color:#3a2a00;min-height:300px}.pd.p2{background:linear-gradient(#f2f5f8,#cfd6de);color:#1d2833;min-height:250px}.pd.p3{background:linear-gradient(#f3b98a,#d98a4e);color:#3a1c05;min-height:220px}
+.podio{background:linear-gradient(120deg,#041a12 0%,#0b3a2c 60%,#135943 100%);border-radius:22px;padding:clamp(14px,2.4vw,22px);display:grid;gap:14px;margin:10px 0 18px}
+.pbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;font:700 14px Sora,Inter,sans-serif;color:var(--mut)}
+.pbar b{color:#062419;background:var(--hint);border-radius:6px;padding:3px 10px;font-size:13px}
+.ptrans{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px}
+.ptrans.so{grid-template-columns:minmax(0,1fr)}.ptrans.so .plado{display:none}
+@media(max-width:720px){.ptrans{grid-template-columns:minmax(0,1fr)}}
+.pd.p1{position:relative;border-radius:18px;padding:clamp(16px,2.4vw,24px);background:linear-gradient(135deg,#3a2c00,#7a5a00 55%,#c99b19);display:grid;grid-template-columns:minmax(0,160px) minmax(0,1fr);gap:20px;align-items:center;overflow:hidden;color:#fff}
+.pd.p1::before{content:"";position:absolute;inset:-50%;background:repeating-conic-gradient(rgba(255,240,180,.10) 0 8deg,transparent 8deg 20deg);animation:gira 40s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+.pd.p1>*{position:relative}
+.pd.p1 .rot{font:700 14px Sora,Inter,sans-serif;color:#ffe9a8}
+.pd.p1 .nm{display:block;font:800 clamp(26px,4vw,48px) Sora,Inter,sans-serif;line-height:1.08;overflow-wrap:anywhere;margin:4px 0}
+.pd.p1 .tm{color:#ffefc0}
+.pd.p1 .t{display:block;font:800 clamp(34px,5.5vw,66px) Sora,Inter,sans-serif;font-variant-numeric:tabular-nums;line-height:1;margin-top:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chips span{background:rgba(0,0,0,.3);border-radius:999px;padding:4px 12px;font-size:13px;color:#fff}
+.plado{display:grid;gap:16px;align-content:start}
+.pd.p2,.pd.p3{border-radius:16px;padding:14px 16px;display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:14px;align-items:center;background:rgba(255,255,255,.06);border:1px solid var(--line)}
+.pd.p2{border-left:6px solid #dfe5ec}.pd.p3{border-left:6px solid #e39a5f}
+.pd.p2 .nm,.pd.p3 .nm{display:block;font:800 clamp(16px,2vw,22px) Sora,Inter,sans-serif;overflow-wrap:anywhere}
+.pd.p2 .tm,.pd.p3 .tm{display:block;font-size:13px;color:var(--mut)}
+.pd.p2 .t,.pd.p3 .t{display:block;font:800 clamp(20px,2.6vw,30px) Sora,Inter,sans-serif;color:var(--ok);font-variant-numeric:tabular-nums;text-align:right}
+.pd .dif{display:block;font-size:12px;color:var(--mut);text-align:right}
+@media(max-width:520px){.pd.p1{grid-template-columns:minmax(0,1fr);text-align:center;gap:8px}.pd.p1>div:first-child{width:130px;margin:0 auto}.pd.p1 .chips{justify-content:center}}
 .vivo{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;margin-bottom:16px}
 .vc{background:var(--card);border-radius:var(--r);padding:12px 14px;display:grid;gap:6px;border:2px solid transparent}
 .vc.jog{border-color:var(--ok)}.vc.fim{border-color:var(--hint)}
@@ -244,7 +261,7 @@ td.vazio{text-align:center;color:var(--mut);padding:28px}
 .vc-f{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--mut)}
 .vc-f strong{font:800 22px Sora;color:var(--ink)}
 .medal{width:min(150px,80%);height:auto;margin:0 auto -6px;display:block;filter:drop-shadow(0 10px 14px rgba(0,0,0,.35));transform-origin:50% 0;animation:balanca 5s ease-in-out infinite}
-.pd.p1 .medal{width:min(180px,90%)}
+.pd.p1 .medal{width:100%;margin:0}.pd.p2 .medal,.pd.p3 .medal{width:100%;margin:0}
 @keyframes balanca{0%,100%{transform:perspective(600px) rotateY(-16deg) rotateZ(-1.5deg)}50%{transform:perspective(600px) rotateY(16deg) rotateZ(1.5deg)}}
 .medal .brilho{animation:brilho 5s ease-in-out infinite}
 @keyframes brilho{0%,100%{transform:translateX(-160px)}50%{transform:translateX(160px)}}
@@ -1018,9 +1035,10 @@ function renderTelao(){
  if(fin){
   const res=FINAL.resultado,enc=FINAL.status==='encerrada';
   $('#tlSub').textContent=`Grande Final · ${FINAL.fase} discos · ${FINAL.tentativas===1?'tentativa única':'melhor de '+FINAL.tentativas} · ${enc?'resultado final':'em andamento'}`;
-  const card=(r,i)=>`<div class="pd p${i+1}">${medalha(i+1)}<span class="lug" style="font-size:clamp(22px,3vw,34px)">${i+1}º lugar</span><span class="nm">${esc(r.nome)}</span><span class="tm">${esc(r.turma)}</span><span class="t">${fmtS(r.tf)}</span></div>`;
-  const comTempo=res.filter(r=>r.tf!=null);
-  const podio=enc&&comTempo.length?`<div class="podio">${[1,0,2].map(i=>comTempo[i]?card(comTempo[i],i):'<div></div>').join('')}</div>`:'';
+  const comTempo=res.filter(r=>r.tf!=null),c1=comTempo[0];
+  const hero=r=>`<div class="pd p1"><div>${medalha(1)}</div><div><span class="rot">CAMPEÃO DA GRANDE FINAL</span><span class="nm">${esc(r.nome)}</span><span class="tm">${esc(r.turma)}</span><span class="t">${fmtS(r.tf)}</span><div class="chips"><span>tempo final</span><span>relógio ${fmtS(r.tempo)}</span><span>${r.pen?'penalidades '+fmtS(r.pen):'sem penalidades'}</span></div></div></div>`;
+  const mini=(r,i)=>`<div class="pd p${i+1}"><div>${medalha(i+1)}</div><div><span class="nm">${esc(r.nome)}</span><span class="tm">${i+1}º lugar · ${esc(r.turma)}</span></div><div><span class="t">${fmtS(r.tf)}</span><span class="dif">+${fmtS(Math.round((r.tf-c1.tf)*10)/10)}</span></div></div>`;
+  const podio=enc&&c1?`<div class="podio"><div class="pbar"><span>GRANDE FINAL · ${FINAL.fase} discos · ${NOMES[FINAL.fase]||''}</span><b>RESULTADO OFICIAL</b></div><div class="ptrans${comTempo.length<2?' so':''}">${hero(c1)}<div class="plado">${[1,2].map(i=>comTempo[i]?mini(comTempo[i],i):'').join('')}</div></div></div>`:'';
   const lista=res.map((r,i)=>`<div class="tl-row"><span class="p">${r.tf!=null?i+1:'—'}</span><div><div class="nm">${esc(r.nome)}</div><div class="tm">${esc(r.turma)} · ${r.usadas} de ${FINAL.tentativas} tentativa${FINAL.tentativas>1?'s':''}${r.pen?` · penalidades ${fmtS(r.pen)}`:''}</div></div><span class="sc">${r.tf!=null?fmtS(r.tf):(enc?'não jogou':'aguardando…')}</span></div>`).join('');
   $('#tlFinal').innerHTML=`<div class="finhead"><b>${enc?'Pódio da Grande Final':'Grande Final ao vivo'}</b><span class="note">${res.length} finalistas</span></div>${podio}${enc?`<div class="tl-list">${lista}</div>`:'<div class="vivo" id="tlVivo"></div>'}`;
   if(!enc){if(VIVO)renderVivo();loadVivo()}
@@ -1196,7 +1214,7 @@ newRound(false);log(`Fase de ${S.n} discos carregada. Mínimo: ${minOf(S.n)} mov
 if(TESTE){
  window.__H3D={Engine,S,click:clickPeg,undo,dica,setFase,newRound,startDemo,stopDemo,reset:pedirReset,
   speed:x=>{SPD=x},discY:()=>gl?discs.slice(1).map((d,i)=>({k:i+1,x:+d.position.x.toFixed(2),y:+d.position.y.toFixed(2)})):[],
-  geo:{PX,baseTop,H},q:()=>Q.length+tweens.length+(shake?1:0),backend:()=>backend,BEST:()=>BEST,modo:()=>MODO,P:()=>P,parseLista};
+  geo:{PX,baseTop,H},q:()=>Q.length+tweens.length+(shake?1:0),backend:()=>backend,BEST:()=>BEST,modo:()=>MODO,P:()=>P,parseLista,final:f=>{FINAL=f;renderTelao()}};
 }
 route();renderRank();renderTelao();
 if(backend==='gas'){loadRanking();flushFila()}
