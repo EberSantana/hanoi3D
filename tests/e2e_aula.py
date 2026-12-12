@@ -118,7 +118,7 @@ async def main():
         check('linhas continuam na aba Aula depois de encerrar', len([r for r in pl['Aula'][1:] if r and any(r)]) == 2)
         await ana.reload(); await ana.wait_for_function('() => !!window.__H3D')
         try: await ana.wait_for_function("!document.querySelector('#aulaPanel').hidden&&document.querySelector('#aErr').textContent.length>0", timeout=12000)
-        except Exception: pass
+        except Exception: print('    estado:', await ana.evaluate("JSON.stringify({sala:localStorage.getItem('h3d-aula'),err:document.querySelector('#aErr').textContent,painel:!document.querySelector('#aulaPanel').hidden,modo:window.__H3D.modo(),h:location.hash,mov:window.__H3D.S.moves})"))
         check('aluno volta para a tela de entrada quando a aula acaba', await ana.is_visible('#aulaPanel') and 'encerrada' in await ana.text_content('#aErr'))
 
         print('\n[G] Aula sem turma: aluno digita o nome')

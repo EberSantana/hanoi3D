@@ -361,93 +361,194 @@ td.vazio{text-align:center;color:var(--mut);padding:28px}
 </section>
 
 <style>
-#v-professor .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px;align-items:start}
-#v-professor h3{font-size:19px;margin-bottom:10px}
-.form{display:grid;gap:10px}
-.form label{display:grid;gap:4px;font-weight:600;font-size:14.5px}
-textarea.fld{min-height:170px;padding:10px 12px;font:15px/1.45 Inter,sans-serif;resize:vertical}
-.chk{display:flex!important;flex-direction:row;gap:8px;align-items:center;font-weight:500!important}
+.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.pf-top{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;margin:6px 0 16px}
+.pf-top h2{font-size:clamp(28px,4vw,40px)}
+.pf-top .ghost{display:inline-flex;gap:8px;align-items:center}
+.pf-login{max-width:440px;margin:28px auto;display:grid;gap:12px;padding:28px}
+.pf-login h3{font-size:22px}
+.pf-lock{width:52px;height:52px;border-radius:14px;background:var(--bg2);display:grid;place-items:center;color:var(--ok)}
+.pf-lock svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8}
+.form{display:grid;gap:14px}
+.form label{display:grid;gap:5px;font-weight:600;font-size:14.5px}
+.hint{font-weight:400;color:var(--mut);font-size:13px}
+.form label .hint{display:block}
+.form h4{font:700 17px Sora,Inter,sans-serif;margin:0}
+textarea.fld{min-height:150px;padding:10px 12px;font:15px/1.45 Inter,sans-serif;resize:vertical}
+.fld.file{padding:8px;display:flex;align-items:center}
+.fld.file::file-selector-button{font:600 14px Inter,sans-serif;color:var(--ink);background:var(--card2);border:0;border-radius:8px;padding:8px 14px;margin-inline-end:12px;cursor:pointer}
+.pf-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin:0 0 18px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:2px}
+.kpi small{color:var(--mut);font-size:13px}
+.kpi b{font:800 24px Sora,Inter,sans-serif;font-variant-numeric:tabular-nums;line-height:1.2}
+.kpi .st{display:inline-flex;align-items:center;gap:6px;font:700 15px Inter,sans-serif}
+.kpi .st i{width:9px;height:9px;border-radius:50%;background:var(--mut)}
+.kpi .st.on{color:var(--ok)}.kpi .st.on i{background:var(--ok);box-shadow:0 0 0 4px rgba(123,224,138,.18)}
+.kpi .st.hot{color:var(--hint)}.kpi .st.hot i{background:var(--hint);box-shadow:0 0 0 4px rgba(255,224,102,.2)}
+.pf-layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:22px;align-items:start}
+.pf-nav{margin:0;flex-wrap:nowrap;position:sticky;top:84px;display:grid;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px}
+.pf-nav button{display:flex;gap:10px;align-items:center;justify-content:flex-start;background:transparent;color:var(--mut);min-height:44px;text-align:start}
+.pf-nav button:hover{color:var(--ink);background:rgba(255,255,255,.04)}
+.pf-nav button.on{background:var(--card2);color:var(--ink)}
+.pf-nav button.on .i{color:var(--ok)}
+@media(max-width:900px){.pf-layout{grid-template-columns:minmax(0,1fr)}.pf-nav{top:auto;position:static;display:flex;flex-wrap:nowrap;overflow-x:auto;padding:6px;scrollbar-width:none}.pf-nav button{flex:none}}
+.pf-main{display:grid;gap:30px}
+.pf-sec{scroll-margin-top:90px;display:grid;gap:12px}
+.pf-h{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.pf-h h3{font-size:22px;margin:0 0 2px}
+.pf-h p{color:var(--mut);font-size:14px;margin:0;max-width:72ch}
+.pf-h .tag{flex:none}
+.pf-h.in{padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.pf-msg{margin:0}
+.pf-msg:not(:empty){position:sticky;top:78px;z-index:6;background:var(--bg2);border:1px solid currentColor;border-radius:12px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.pf-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}
+.pf-2.top{align-items:start}
+.pf-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.pf-fs{border:0;padding:0;margin:0;display:grid;gap:8px}
+.pf-fs legend{font-weight:600;font-size:14.5px;margin-bottom:6px}
+.pf-chips{display:flex;flex-wrap:wrap;gap:8px}
+.pf-chips label{display:inline-flex!important;flex-direction:row;align-items:center;gap:8px;border:1px solid var(--line);background:var(--bg2);border-radius:999px;padding:0 14px 0 10px;min-height:40px;cursor:pointer;font-weight:600}
+.pf-chips label:has(input:checked){border-color:var(--ok);background:rgba(123,224,138,.12)}
+.pf-chips input{width:18px;height:18px;accent-color:var(--ok)}
+.pf-sws{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:10px}
+.chk{display:flex!important;flex-direction:row;gap:12px;align-items:center;font-weight:500!important;cursor:pointer}
 .chk input{width:20px;height:20px}
-.turmas{display:grid;gap:12px}
-.tc{background:var(--bg2);border-radius:14px;padding:14px 16px;display:grid;gap:10px}
+.chk.sw input{appearance:none;-webkit-appearance:none;width:44px;height:26px;border-radius:99px;margin:0;flex:none;cursor:pointer;background:#24584a radial-gradient(circle at 13px 50%,#d7e8e0 8px,transparent 9px);transition:background-color .2s}
+.chk.sw input:checked{background:var(--ok) radial-gradient(circle at 31px 50%,#06331f 8px,transparent 9px)}
+.chk.sw input:focus-visible{outline:3px solid var(--hint);outline-offset:2px}
+.pf-sws .chk{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.chk span b{display:block;font-weight:700}.chk span small{display:block;color:var(--mut);font-size:13px}
+.pf-acts{display:flex;flex-wrap:wrap;gap:8px}
+.pf-tool{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pf-tool button{min-height:40px;font-size:14px}
+.pf-info{background:var(--bg2);border-radius:10px;padding:10px 12px}
+.ghost{background:transparent;border:1px solid var(--line)}
+.turmas{display:grid;gap:12px;align-content:start}
+.pf-turmas{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:1100px){.pf-turmas{grid-template-columns:minmax(0,1fr)}}
+.pf-nova{position:sticky;top:84px}
+@media(max-width:1100px){.pf-nova{position:static}}
+.tc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;display:grid;gap:12px}
 .tc-h{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center}
-.tc-h b{font:800 19px Sora}
-.cod{font:800 26px Sora;letter-spacing:.18em;color:var(--hint);background:var(--card);border-radius:10px;padding:4px 12px}
+.tc-h b{font:800 19px Sora,Inter,sans-serif}
+.cod{font:800 24px Sora,Inter,sans-serif;letter-spacing:.16em;color:var(--hint);background:var(--bg2);border:1px dashed rgba(255,224,102,.45);border-radius:10px;padding:4px 12px}
 .tc .acts2{display:flex;flex-wrap:wrap;gap:8px}
-.tc .acts2 button{min-height:40px;padding:0 12px;font-size:14px}
-.tc details summary{cursor:pointer;font-weight:600;color:var(--mut);min-height:32px}
+.tc .acts2 button{min-height:38px;padding:0 12px;font-size:13.5px}
+.tc .acts2 .danger{margin-inline-start:auto;background:transparent;border:1px solid rgba(255,140,120,.4);color:#ffb4a8}
+.tc details{border-top:1px solid var(--line);padding-top:8px}
+.tc details summary{cursor:pointer;font-weight:600;color:var(--mut);min-height:32px;display:flex;align-items:center;list-style:none}
+.tc details summary::-webkit-details-marker{display:none}
+.tc details summary::before{content:'';width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg);margin:0 12px 0 4px;transition:transform .2s}
+.tc details[open] summary::before{transform:rotate(45deg)}
 .al{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px;max-height:300px;overflow:auto}
-.al li{display:flex;justify-content:space-between;gap:8px;align-items:center;background:var(--card);border-radius:8px;padding:4px 4px 4px 10px;font-size:14.5px}
+.al li{display:flex;justify-content:space-between;gap:8px;align-items:center;background:var(--bg2);border-radius:8px;padding:4px 4px 4px 10px;font-size:14.5px}
 .al li button{min-height:36px;padding:0 10px;font-size:13px;background:transparent;color:#ffb4a8}
 .prev{font-size:14px;color:var(--mut);margin:0}
 .danger{background:#5a1f1a;color:#ffd6cf}
+.vazio{background:var(--card);border:1px dashed var(--line);border-radius:16px;padding:26px;text-align:center;color:var(--mut)}
 </style>
 <section class="view" id="v-professor">
- <div class="top"><div><h2>Configurações do professor</h2><p class="note" id="profSub">Crie turmas, importe a lista de alunos e gere o código de cada turma.</p></div>
-  <button type="button" id="bProfSair" hidden>Sair da área do professor</button></div>
- <form class="card form" id="fLogin" style="max-width:460px">
-  <h3>Acesso restrito</h3>
-  <label>Senha do professor<input class="fld" id="iSenha" type="password" autocomplete="current-password" required></label>
-  <p class="note" style="margin:0">A senha inicial está na aba <b>Config</b> da planilha (linha senha_professor).</p>
+ <div class="pf-top">
+  <div><h2>Painel do professor</h2><p class="note" id="profSub">Turmas, campeonato, Grande Final e aulas num só lugar.</p></div>
+  <button type="button" class="ghost" id="bProfSair" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg>Sair</button>
+ </div>
+ <form class="card form pf-login" id="fLogin">
+  <span class="pf-lock"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>
+  <h3>Acesso do professor</h3>
+  <p class="note" style="margin:0">Entre com a senha para gerenciar turmas, o campeonato e as aulas.</p>
+  <label>Senha<input class="fld" id="iSenha" type="password" autocomplete="current-password" required></label>
   <p class="err" id="loginErr" role="alert"></p>
-  <button class="pri" type="submit">Entrar</button>
+  <button class="pri" type="submit">Entrar no painel</button>
+  <p class="note" style="margin:0">Primeiro acesso? A senha inicial está na aba <b>Config</b> da planilha (linha senha_professor).</p>
  </form>
  <div id="profPanel" hidden>
-  <p class="okmsg" id="profMsg" role="status" style="margin-bottom:12px"></p>
-  <div class="grid2">
-   <form class="card form" id="fNovaTurma">
-    <h3>Nova turma</h3>
-    <label>Nome da turma<input class="fld" id="tNome" maxlength="60" placeholder="ex.: 2º Informática Integrado" required></label>
-    <label>Lista de alunos <span class="note" style="font-weight:400">uma pessoa por linha; aceita colar do SUAP ou planilha (Matrícula;Nome)</span>
-     <textarea class="fld" id="tLista" placeholder="2025101234;ANA CLARA SOUZA&#10;2025101235;BRUNO LIMA DOS SANTOS&#10;Carla Dias"></textarea></label>
-    <label>…ou importar arquivo (.csv ou .txt)<input class="fld" id="tArq" type="file" accept=".csv,.txt,text/csv,text/plain" style="padding:10px"></label>
-    <label class="chk"><input type="checkbox" id="tTitulo" checked>Converter NOMES EM MAIÚSCULAS para Nomes Próprios</label>
-    <p class="prev" id="tPrev">Nenhum aluno na lista.</p>
-    <button class="pri" type="submit">Criar turma e gerar código</button>
-   </form>
-   <div class="card form">
-    <h3>Campeonato</h3>
-    <label>Nome do campeonato<input class="fld" id="cNome" maxlength="80"></label>
-    <label>Modalidade<select class="fld" id="cModal"><option value="tempo">Tempo — menor tempo vence</option><option value="pontos">Pontos — maior pontuação vence</option></select></label>
-    <fieldset style="border:0;padding:0;margin:0;display:grid;gap:6px"><legend style="font-weight:600;font-size:14.5px;margin-bottom:4px">Fases que valem na modalidade Tempo</legend>
-     <div id="cFases" style="display:flex;flex-wrap:wrap;gap:6px 16px"><label class="chk"><input type="checkbox" value="3">3</label><label class="chk"><input type="checkbox" value="4">4</label><label class="chk"><input type="checkbox" value="5">5</label><label class="chk"><input type="checkbox" value="6">6</label><label class="chk"><input type="checkbox" value="7">7</label><label class="chk"><input type="checkbox" value="8">8 discos</label></div><p class="note" id="cFasesInfo" style="margin:0"></p></fieldset>
-    <label class="chk"><input type="checkbox" id="cAberto">Campeonato aberto (aceitando partidas oficiais)</label>
-    <label class="chk"><input type="checkbox" id="cAbrev">Mostrar nomes abreviados no Ranking e no Telão (LGPD, ex.: “Ana C. S.”)</label>
-    <button type="button" class="pri" id="bCfg">Salvar</button>
-    <hr style="border:0;border-top:1px solid var(--line);width:100%">
-    <h3>Ranking</h3>
-    <div class="acts2" style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" id="bCsv">Baixar ranking (CSV)</button><button type="button" id="bCsvCopy">Copiar ranking</button></div>
-    <hr style="border:0;border-top:1px solid var(--line);width:100%">
-    <h3>Trocar senha</h3>
-    <label>Nova senha (mín. 6 caracteres)<input class="fld" id="cSenha" type="password" autocomplete="new-password" minlength="6"></label>
-    <button type="button" id="bSenha">Trocar senha</button>
+  <div class="pf-kpis" id="pfKpis"></div>
+  <div class="pf-layout">
+   <nav class="pf-nav" aria-label="Seções do painel">
+    <button type="button" class="on" data-sec="pfTurmas"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg>Turmas</button>
+    <button type="button" data-sec="pfCamp"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4a3 3 0 0 0 4 4M16 6h4a3 3 0 0 1-4 4M12 13v4M8 21h8M9 17h6v4H9z"/></svg>Campeonato</button>
+    <button type="button" data-sec="pfFinal"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg>Grande Final</button>
+    <button type="button" data-sec="pfAula"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Modo Aula</button>
+    <button type="button" data-sec="pfConta"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></svg>Ranking e senha</button>
+   </nav>
+   <div class="pf-main">
+    <p class="pf-msg okmsg" id="profMsg" role="status"></p>
+
+    <section class="pf-sec" id="pfTurmas">
+     <div class="pf-h"><div><h3>Turmas</h3><p>Crie a turma, cole a lista do SUAP e entregue o código aos alunos.</p></div></div>
+     <div class="pf-turmas">
+      <div class="turmas" id="turmasList"></div>
+      <form class="card form pf-nova" id="fNovaTurma">
+       <h4>Nova turma</h4>
+       <label>Nome da turma<input class="fld" id="tNome" maxlength="60" placeholder="ex.: 2º Informática Integrado" required></label>
+       <label>Lista de alunos<span class="hint">Um por linha. Aceita colar do SUAP ou planilha (Matrícula;Nome).</span>
+        <textarea class="fld" id="tLista" placeholder="2025101234;ANA CLARA SOUZA&#10;2025101235;BRUNO LIMA DOS SANTOS&#10;Carla Dias"></textarea></label>
+       <label>Ou importe um arquivo<span class="hint">.csv ou .txt</span><input class="fld file" id="tArq" type="file" accept=".csv,.txt,text/csv,text/plain"></label>
+       <label class="chk sw"><input type="checkbox" id="tTitulo" checked>Converter NOMES EM MAIÚSCULAS para Nomes Próprios</label>
+       <p class="prev" id="tPrev">Nenhum aluno na lista.</p>
+       <button class="pri" type="submit">Criar turma e gerar código</button>
+      </form>
+     </div>
+    </section>
+
+    <section class="pf-sec" id="pfCamp">
+     <div class="pf-h"><div><h3>Campeonato</h3><p>Nome, modalidade, fases que valem e visibilidade dos nomes.</p></div></div>
+     <div class="card form">
+      <div class="pf-2">
+       <label>Nome do campeonato<input class="fld" id="cNome" maxlength="80"></label>
+       <label>Modalidade<select class="fld" id="cModal"><option value="tempo">Tempo: menor tempo vence</option><option value="pontos">Pontos: maior pontuação vence</option></select></label>
+      </div>
+      <fieldset class="pf-fs"><legend>Fases que valem na modalidade Tempo</legend>
+       <div id="cFases" class="pf-chips"><label><input type="checkbox" value="3">3 discos</label><label><input type="checkbox" value="4">4 discos</label><label><input type="checkbox" value="5">5 discos</label><label><input type="checkbox" value="6">6 discos</label><label><input type="checkbox" value="7">7 discos</label><label><input type="checkbox" value="8">8 discos</label></div>
+       <p class="note" id="cFasesInfo" style="margin:0"></p></fieldset>
+      <div class="pf-sws">
+       <label class="chk sw"><input type="checkbox" id="cAberto"><span><b>Campeonato aberto</b><small>Aceitando partidas oficiais</small></span></label>
+       <label class="chk sw"><input type="checkbox" id="cAbrev"><span><b>Nomes abreviados</b><small>No Ranking e no Telão (LGPD), ex.: “Ana C. S.”</small></span></label>
+      </div>
+      <div class="pf-acts"><button type="button" class="pri" id="bCfg">Salvar configurações</button></div>
+     </div>
+    </section>
+
+    <section class="pf-sec" id="pfFinal">
+     <div class="card form" id="finalCard">
+      <div class="pf-h in"><div><h3>Grande Final</h3><p>Escolha os finalistas, a fase e o número de tentativas. O Telão mostra tudo ao vivo.</p></div><span class="tag" id="fStatus">fechada</span></div>
+      <div class="pf-2">
+       <label>Fase da final<select class="fld" id="fFase"><option value="3">3 discos · Aprendiz</option><option value="4">4 discos · Explorador</option><option value="5" selected>5 discos · Estrategista</option><option value="6">6 discos · Especialista</option><option value="7">7 discos · Mestre</option><option value="8">8 discos · Grão-Mestre</option></select></label>
+       <label>Tentativas<select class="fld" id="fTent"><option value="1">Tentativa única</option><option value="2">2 tentativas</option><option value="3">Melhor de 3</option></select></label>
+      </div>
+      <div class="pf-tool"><span class="note">Sugerir finalistas</span><button type="button" id="fTop8">8 melhores</button><button type="button" id="fTurma2">2 melhores por turma</button><button type="button" id="fLimpar">Limpar</button><button type="button" class="ghost" id="fAtualizar">Atualizar lista</button></div>
+      <label class="chk sw"><input type="checkbox" id="fTodos">Mostrar também alunos que ainda não jogaram</label>
+      <ul class="al" id="fLista" style="max-height:340px"></ul>
+      <p class="prev" id="fCont">0 finalistas selecionados.</p>
+      <div class="pf-acts"><button type="button" class="pri" id="fAbrir">Abrir Grande Final</button><button type="button" id="fEncerrar">Encerrar e mostrar pódio</button><button type="button" class="danger" id="fCancelar">Cancelar final</button></div>
+     </div>
+    </section>
+
+    <section class="pf-sec" id="pfAula">
+     <div class="card form" id="aulaCard">
+      <div class="pf-h in"><div><h3>Modo Aula</h3><p>Disputa rápida em sala, fora do campeonato. Os alunos entram na aba <b>Aula</b> com o código e escolhem o nome na lista. Cada partida fica na aba <b>Aula</b> da planilha e não entra no ranking.</p></div><span class="tag" id="aStatus">fechada</span></div>
+      <div class="pf-3">
+       <label>Turma<select class="fld" id="aTurma"><option value="">Sem turma (alunos digitam o nome)</option></select></label>
+       <label>Fase da aula<select class="fld" id="aFase"><option value="3">3 discos · Aprendiz</option><option value="4" selected>4 discos · Explorador</option><option value="5">5 discos · Estrategista</option><option value="6">6 discos · Especialista</option><option value="7">7 discos · Mestre</option><option value="8">8 discos · Grão-Mestre</option></select></label>
+       <label>Nome da aula <span class="hint">opcional</span><input class="fld" id="aNome" maxlength="60" placeholder="ex.: Lógica · aula 12"></label>
+      </div>
+      <p class="prev pf-info" id="aInfo">Nenhuma aula aberta.</p>
+      <div class="pf-acts"><button type="button" class="pri" id="aAbrir">Abrir aula</button><button type="button" id="aPlacar" hidden>Abrir placar no telão</button><button type="button" class="danger" id="aFechar" hidden>Encerrar aula</button></div>
+     </div>
+    </section>
+
+    <section class="pf-sec" id="pfConta">
+     <div class="pf-h"><div><h3>Ranking e senha</h3><p>Exporte a classificação e mantenha o painel protegido.</p></div></div>
+     <div class="pf-2 top">
+      <div class="card form"><h4>Exportar ranking</h4><p class="note" style="margin:0">Planilha com a classificação oficial atual, pronta para o Excel ou o Google Planilhas.</p>
+       <div class="pf-acts"><button type="button" id="bCsv">Baixar CSV</button><button type="button" id="bCsvCopy">Copiar para colar</button></div></div>
+      <div class="card form"><h4>Trocar senha</h4>
+       <label>Nova senha <span class="hint">mínimo 6 caracteres</span><input class="fld" id="cSenha" type="password" autocomplete="new-password" minlength="6"></label>
+       <div class="pf-acts"><button type="button" id="bSenha">Trocar senha</button></div></div>
+     </div>
+    </section>
    </div>
   </div>
-  <div class="card form" id="finalCard" style="margin-top:14px">
-   <div class="tc-h"><h3 style="margin:0">Grande Final</h3><span class="tag" id="fStatus">fechada</span></div>
-   <div class="grid2" style="gap:10px">
-    <label>Fase da final<select class="fld" id="fFase"><option value="3">3 discos</option><option value="4">4 discos</option><option value="5" selected>5 discos</option><option value="6">6 discos</option><option value="7">7 discos</option><option value="8">8 discos</option></select></label>
-    <label>Tentativas<select class="fld" id="fTent"><option value="1">Tentativa única</option><option value="2">2 tentativas</option><option value="3">Melhor de 3</option></select></label>
-   </div>
-   <div class="acts2" style="display:flex;flex-wrap:wrap;gap:8px"><span class="note" style="align-self:center">Sugerir finalistas:</span><button type="button" id="fTop8">8 melhores</button><button type="button" id="fTurma2">2 melhores por turma</button><button type="button" id="fLimpar">Limpar</button><button type="button" id="fAtualizar">Atualizar lista</button></div>
-   <label class="chk"><input type="checkbox" id="fTodos">Mostrar também alunos que ainda não jogaram</label>
-   <ul class="al" id="fLista" style="max-height:340px"></ul>
-   <p class="prev" id="fCont">0 finalistas selecionados.</p>
-   <div class="acts2" style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="pri" id="fAbrir">Abrir Grande Final</button><button type="button" id="fEncerrar">Encerrar e mostrar pódio</button><button type="button" class="danger" id="fCancelar">Cancelar final</button></div>
-  </div>
-  <div class="card form" id="aulaCard" style="margin-top:14px">
-   <div class="tc-h"><h3 style="margin:0">Modo Aula</h3><span class="tag" id="aStatus">fechada</span></div>
-   <p class="note" style="margin:0">Disputa rápida em sala, fora do campeonato: os alunos entram na aba <b>Aula</b> com o código da aula e escolhem o nome na lista da turma. Cada partida fica guardada na aba <b>Aula</b> da planilha (separada do campeonato, não entra no ranking). Ao encerrar, o placar sai do telão e os resultados continuam na planilha.</p>
-   <div class="grid2" style="gap:10px">
-    <label>Turma<select class="fld" id="aTurma"><option value="">Sem turma (alunos digitam o nome)</option></select></label>
-    <label>Nome da aula <span class="note" style="font-weight:400">opcional</span><input class="fld" id="aNome" maxlength="60" placeholder="ex.: Lógica · aula 12"></label>
-    <label>Fase da aula<select class="fld" id="aFase"><option value="3">3 discos · Aprendiz</option><option value="4" selected>4 discos · Explorador</option><option value="5">5 discos · Estrategista</option><option value="6">6 discos · Especialista</option><option value="7">7 discos · Mestre</option><option value="8">8 discos · Grão-Mestre</option></select></label>
-   </div>
-   <p class="prev" id="aInfo">Nenhuma aula aberta.</p>
-   <div class="acts2" style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="pri" id="aAbrir">Abrir aula</button><button type="button" id="aPlacar" hidden>Abrir placar no telão</button><button type="button" class="danger" id="aFechar" hidden>Encerrar aula</button></div>
-  </div>
-  <h3 style="margin:22px 0 10px;font-size:22px">Turmas</h3>
-  <div class="turmas" id="turmasList"></div>
  </div>
 </section>
 </main>
@@ -892,6 +993,7 @@ function aplicarModo(){
   :aulaM?(SALA?`Aula: ${SALA.nome}${SALA.turma&&!SALA.nome.includes(SALA.turma)?' · '+SALA.turma:''} · ${SALA.fase} discos. Jogue quantas vezes quiser: vale o seu melhor tempo final. O placar fica no telão da sala.`:'Entre com o código da aula para disputar com a turma.'):camp?(P?`Valendo! ${P.nome} · ${P.turmaNome}. `+(porTempo()?`Vale o menor tempo nas fases de ${listaFases()}.`:'Cada fase concluída vai para o ranking.'):'Identifique-se para jogar valendo.'):'Treino livre: nada é enviado ao ranking. A demonstração fica disponível.';
  $('#modoTxt').style.color=fin?'var(--hint)':'';$('#modoTxt').style.fontWeight=fin?'700':'';
  if(precisaId)carregarTurmas();
+ if(precisaAula){const m=LS.get('h3d-aula-msg','');if(m&&!$('#aErr').textContent)$('#aErr').textContent=m}
  if(precisaAula&&preCod&&!$('#aCod').value){$('#aCod').value=preCod;preCod='';setTimeout(()=>$('#aulaPanel').requestSubmit(),0)}
  if(emAula())conferirSala();
  updWho();renderPhases();updUI();
@@ -972,7 +1074,7 @@ async function flushFila(){
 }
 async function loadRanking(){
  if(backend!=='gas')return;
- try{const r=await gasGet({acao:'ranking'});if(r.ok){rows=r.rows;setModal(r.modalidade);setFT(r.fasesTempo);const fAntes=JSON.stringify(FINAL&&[FINAL.status,FINAL.alunos]);FINAL=r.final||null;if(r.nome){$('#campNome').textContent=r.nome;$('#tlTitulo').textContent=r.nome}renderRank();renderTelao();if(fAntes!==JSON.stringify(FINAL&&[FINAL.status,FINAL.alunos])&&$('#v-jogar').classList.contains('on'))aplicarModo();else{renderPhases();updUI()}if(painelDados)renderFinalLista()}}
+ try{const r=await gasGet({acao:'ranking'});if(r.ok){rows=r.rows;setModal(r.modalidade);setFT(r.fasesTempo);const fAntes=JSON.stringify(FINAL&&[FINAL.status,FINAL.alunos]);FINAL=r.final||null;if(r.nome){$('#campNome').textContent=r.nome;$('#tlTitulo').textContent=r.nome}renderRank();renderTelao();if(fAntes!==JSON.stringify(FINAL&&[FINAL.status,FINAL.alunos])&&$('#v-jogar').classList.contains('on'))aplicarModo();else{renderPhases();updUI()}if(painelDados){renderFinalLista();renderKpis()}}}
  catch(_){if(!rows)$('#rkSrc').textContent='Sem conexão com o ranking agora. Tentando de novo…'}
 }
 
@@ -1139,7 +1241,8 @@ async function adm(op,extra={}){
  if(r.auth===false){senhaProf=null;try{sessionStorage.removeItem('h3d-prof')}catch(_){}renderProf();}
  return r;
 }
-function profMsg(t,erro){const m=$('#profMsg');m.textContent=t||'';m.className=erro?'err':'okmsg'}
+let profMsgT=0;
+function profMsg(t,erro){const m=$('#profMsg');m.textContent=t||'';m.className='pf-msg '+(erro?'err':'okmsg');clearTimeout(profMsgT);if(t&&!erro&&!/…$/.test(t))profMsgT=setTimeout(()=>{if(m.textContent===t)m.textContent=''},6000)}
 function renderProf(){
  const local=backend==='local';
  $('#fLogin').hidden=!!senhaProf||local;$('#profPanel').hidden=!senhaProf||local;$('#bProfSair').hidden=!senhaProf;
@@ -1156,7 +1259,8 @@ function renderProf(){
   <details${abertos.has(t.id)?' open':''}><summary>Alunos e importação</summary>
    <ul class="al">${t.alunos.map(a=>`<li><span>${esc(a.nome)}${a.matricula?` <small class="note">· ${esc(a.matricula)}</small>`:''}</span><button type="button" data-a="remover" data-al="${esc(a.id)}" aria-label="Remover ${esc(a.nome)}">Remover</button></li>`).join('')||'<li>Nenhum aluno.</li>'}</ul>
    <div class="form" style="margin-top:10px"><textarea class="fld" data-add placeholder="Cole mais alunos (um por linha)" style="min-height:90px"></textarea><button type="button" data-a="add">Adicionar alunos</button></div>
-  </details></div>`).join(''):'<p class="note">Nenhuma turma ainda. Crie a primeira ao lado.</p>';
+  </details></div>`).join(''):'<div class="vazio">Nenhuma turma ainda. Crie a primeira no formulário <b>Nova turma</b>.</div>';
+ renderKpis();
 }
 $('#fLogin').addEventListener('submit',async e=>{e.preventDefault();
  const s=$('#iSenha').value;if(!s)return;$('#loginErr').textContent='Entrando…';
@@ -1166,6 +1270,19 @@ $('#fLogin').addEventListener('submit',async e=>{e.preventDefault();
   $('#iSenha').value='';$('#loginErr').textContent='';painelDados=r;renderProf();profMsg('');
  }catch(_){senhaProf=null;$('#loginErr').textContent='Sem conexão com o servidor.'}
 });
+function renderKpis(){
+ const d=painelDados;if(!d)return;
+ const nAl=d.turmas.reduce((a,t)=>a+t.alunos.length,0),fs=d.final&&d.final.status,sl=d.sala;
+ const st=(on,txt,cls)=>`<span class="st ${on?cls||'on':''}"><i></i>${txt}</span>`;
+ const K=[['Turmas',`<b>${d.turmas.length}</b>`],['Alunos cadastrados',`<b>${nAl}</b>`],['No ranking',`<b>${rows?rows.length:'—'}</b>`],
+  ['Campeonato',st(d.config.aberto,d.config.aberto?'Aberto':'Fechado')],
+  ['Grande Final',st(fs&&fs!=='nao',fs==='aberta'?'Em andamento':fs==='encerrada'?'Encerrada':'Fechada',fs==='aberta'?'hot':'on')],
+  ['Modo Aula',st(sl&&sl.aberta,sl&&sl.aberta?`Aberta · ${sl.cod}`:'Fechada','hot')]];
+ $('#pfKpis').innerHTML=K.map(([a,b])=>`<div class="kpi"><small>${a}</small>${b}</div>`).join('');
+}
+$$('.pf-nav button').forEach(b=>b.onclick=()=>{const el=document.getElementById(b.dataset.sec);if(el)el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})});
+const pfObs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)$$('.pf-nav button').forEach(b=>b.classList.toggle('on',b.dataset.sec===e.target.id))})},{rootMargin:'-90px 0px -60% 0px'});
+$$('.pf-sec').forEach(s=>pfObs.observe(s));
 $('#bProfSair').onclick=()=>{senhaProf=null;painelDados=null;try{sessionStorage.removeItem('h3d-prof')}catch(_){}renderProf()};
 async function admAcao(op,extra,okMsg){
  profMsg('Salvando…');
@@ -1245,12 +1362,12 @@ $('#aulaPanel').addEventListener('submit',async e=>{e.preventDefault();
   if(!r.ok){$('#aErr').textContent=r.msg||'Não foi possível entrar.';return}
   if(r.escolher){$('#aAluno').innerHTML='<option value="">Selecione o seu nome</option>'+r.alunos.map(a=>`<option value="${esc(a.id)}">${esc(a.nome)}</option>`).join('');$('#aTurmaNome').textContent='· '+r.sala.turma;aulaPasso('aluno');$('#aAluno').focus();return}
   if(r.pedirNome){aulaPasso('nick');$('#aNick').focus();return}
-  SALA={cod:r.sala.cod,nome:r.sala.nome,fase:r.sala.fase,turma:r.sala.turma,nick:r.nick,aluno:r.aluno||'',melhor:r.melhor};LS.set('h3d-aula',SALA);
+  SALA={cod:r.sala.cod,nome:r.sala.nome,fase:r.sala.fase,turma:r.sala.turma,nick:r.nick,aluno:r.aluno||'',melhor:r.melhor};LS.set('h3d-aula',SALA);LS.set('h3d-aula-msg','');
   log(`${SALA.nick} entrou na aula ${SALA.nome}.`,'ok');aulaPasso(null);newRound(false);setFase(SALA.fase);aplicarModo();
  }catch(_){$('#aErr').textContent='Sem conexão com o servidor. Tente de novo.'}
  finally{b.disabled=false;if(b.textContent==='Conferindo…')b.textContent=aPasso?'Entrar na aula':'Continuar'}
 });
-function sairDaSala(msg){SALA=null;LS.set('h3d-aula',null);aplicarModo();if(msg)$('#aErr').textContent=msg}
+function sairDaSala(msg){SALA=null;LS.set('h3d-aula',null);if(msg)LS.set('h3d-aula-msg',msg);aplicarModo()}
 let salaConf=0;
 async function conferirSala(){
  if(backend!=='gas'||!SALA||Date.now()-salaConf<15000)return;salaConf=Date.now();
