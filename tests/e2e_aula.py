@@ -5,7 +5,7 @@ import asyncio, json, sys, pathlib, urllib.request
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import e2e
 from e2e import check, results, settle
-from e2e_campeonato import nova_pagina, API, BASE, SENHA
+from e2e_campeonato import nova_pagina, aba, API, BASE, SENHA
 from playwright.async_api import async_playwright
 
 SOL3 = [(1, 3), (1, 2), (3, 2), (1, 3), (2, 1), (2, 3), (1, 3)]
@@ -43,6 +43,7 @@ async def main():
         prof, errsP = await nova_pagina(ctxP, '#professor')
         await prof.fill('#iSenha', SENHA); await prof.click('#fLogin button[type=submit]')
         await prof.wait_for_selector('#profPanel:not([hidden])')
+        await aba(prof, 'aula')
         check('card Modo Aula começa fechado', (await prof.text_content('#aStatus')) == 'fechada' and not await prof.is_visible('#aFechar'))
         opts = await prof.eval_on_selector_all('#aTurma option', 'os => os.map(o=>o.textContent)')
         check('lista de turmas no Modo Aula (com opção "sem turma")', opts[0].startswith('Sem turma') and 'INF-2A' in opts, opts)
@@ -108,6 +109,7 @@ async def main():
 
         print('\n[F] Professor encerra a aula')
         await prof.goto(e2e.URL + '#professor'); await prof.wait_for_selector('#profPanel:not([hidden])')
+        await aba(prof, 'aula')
         await prof.wait_for_function("document.querySelector('#aStatus').textContent==='aberta'")
         await prof.click('#aFechar'); await prof.wait_for_selector('#dConf[open]'); await prof.click('#cYes')
         await prof.wait_for_function("document.querySelector('#aStatus').textContent==='fechada'")

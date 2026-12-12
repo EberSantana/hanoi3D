@@ -32,6 +32,9 @@ async def nova_pagina(ctx, hash_=''):
     await pg.evaluate("window.__H3D.speed(60)")
     return pg, errs
 
+async def aba(pg, p):
+    await pg.click(f'#pfNav [data-pane="{p}"]')
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path=e2e.CHROME, args=['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
@@ -52,8 +55,11 @@ async def main():
         check('senha errada recusada', not await pg.is_visible('#profPanel'))
         await pg.fill('#iSenha', SENHA); await pg.click('#fLogin button[type=submit]')
         await pg.wait_for_selector('#profPanel:not([hidden])')
-        check('senha certa abre o painel', await pg.is_visible('#turmasList'))
+        check('senha certa abre o painel (visão geral)', await pg.is_visible('#pfKpis'))
+        await aba(pg, 'turmas')
+        check('aba Turmas mostra a tabela de turmas', await pg.is_visible('#turmasList'))
         check('formulário de login some após entrar', not await pg.is_visible('#fLogin'))
+        await pg.click('#bNovaTurma'); await pg.wait_for_selector('#dTurma[open]')
         await pg.fill('#tNome', '2º Informática')
         await pg.fill('#tLista', LISTA_SUAP)
         prev = await pg.text_content('#tPrev')
@@ -75,8 +81,9 @@ async def main():
         check('remover aluno (com confirmação)', True)
         await pg.click('.tc button[data-a="renomear"]'); await pg.wait_for_selector('#dConf[open]')
         await pg.fill('#cInp', '2º Info A'); await pg.click('#cYes')
-        await pg.wait_for_function("document.querySelector('.tc-h b').textContent==='2º Info A'")
+        await pg.wait_for_function("document.querySelector('.tc .nm b').textContent==='2º Info A'")
         check('renomear turma', True)
+        await aba(pg, 'camp')
         await pg.uncheck('#cFases input[value="6"]')
         info = await pg.text_content('#cFasesInfo')
         check('ao escolher 3, 4 e 5 discos o painel mostra 53 movimentos mínimos e estimativa de tempo', '53 movimentos' in info and 'min' in info, info)
@@ -152,6 +159,7 @@ async def main():
         check('confirmar vai para o Campeonato já identificado', await aluno.evaluate("window.__H3D.modo()==='campeonato'&&window.__H3D.S.moves===0") and await aluno.is_visible('#gameArea'))
 
         print('\n[G] Professor troca o código: aluno é avisado e volta à identificação')
+        await aba(pg, 'turmas')
         await pg.click('.tc button[data-a="novo"]'); await pg.wait_for_selector('#dConf[open]'); await pg.click('#cYes')
         await pg.wait_for_function(f"document.querySelector('.tc .cod').textContent!=='{cod}'")
         await aluno.evaluate("window.__H3D.speed(1);window.__H3D.setFase(3)"); await settle(aluno)
@@ -164,6 +172,7 @@ async def main():
         check('aluno volta para a tela de identificação', await aluno.is_visible('#idPanel'))
 
         print('\n[H] Encerrar campeonato')
+        await aba(pg, 'camp')
         await pg.uncheck('#cAberto'); await pg.click('#bCfg'); await pg.wait_for_function("document.querySelector('#profMsg').textContent.includes('salvas')")
         await aluno.reload(); await aluno.wait_for_timeout(1200)
         check('aluno vê aviso de campeonato encerrado', 'encerrado' in (await aluno.text_content('#idErr')))
@@ -172,10 +181,12 @@ async def main():
         # outra aluna joga a classificatória direto pela API (para haver 2 no ranking)
         painel = json.loads(urllib.request.urlopen(urllib.request.Request(API, data=json.dumps({'acao':'admin','senha':SENHA,'op':'painel'}).encode())).read())
         t = painel['turmas'][0]; ana = [a for a in t['alunos'] if a['nome'].startswith('Ana')][0]; bruno = [a for a in t['alunos'] if a['nome'].startswith('Bruno')][0]
+        await aba(pg, 'camp')
         await pg.check('#cAberto'); await pg.click('#bCfg'); await pg.wait_for_timeout(800)
         r = json.loads(urllib.request.urlopen(urllib.request.Request(API, data=json.dumps({'acao':'registrar','turma':t['id'],'aluno':ana['id'],'codigo':t['codigo'],'n':3,'log':'02,01,21,02,10,12,02','tempo':6,'err':0,'dic':0,'rein':0,'id':'ana-1'}).encode())).read())
         check('aluna registrada via API', r.get('ok'), r)
         await pg.reload(); await pg.wait_for_selector('#profPanel:not([hidden])'); await pg.wait_for_function("document.querySelectorAll('#fLista input[data-f]').length===2", timeout=15000)
+        await aba(pg, 'final')
         await pg.click('#fTop8'); await pg.wait_for_timeout(200)
         check('"8 melhores" não sugere quem não completou as 4 fases', (await pg.text_content('#fCont')).startswith('0 '))
         for cb in await pg.query_selector_all('#fLista input[data-f]'): await cb.check()
@@ -217,6 +228,7 @@ async def main():
         tv, _ = await nova_pagina(ctx, '#telao'); await tv.wait_for_function("!document.querySelector('#tlFinal').hidden", timeout=15000)
         txt = await tv.text_content('#tlFinal')
         check('Telão mostra "Grande Final ao vivo" com Bruno e Ana aguardando', 'Grande Final ao vivo' in txt and 'aguardando' in txt and 'Bruno Lima dos Santos' in txt, txt[:200])
+        await aba(pg, 'final')
         await pg.click('#fEncerrar'); await pg.wait_for_selector('#dConf[open]'); await pg.click('#cYes')
         await pg.wait_for_function("document.querySelector('#fStatus').textContent==='encerrada'")
         await tv.reload(); await tv.wait_for_selector('.podio', timeout=15000)
@@ -238,10 +250,12 @@ async def main():
         check('área do professor sem rolagem horizontal no celular', ov <= 0, ov)
 
         print('\n[J] Nome malicioso não executa código (XSS)')
+        await aba(pg, 'turmas')
         await pg.click('.tc summary') if not await pg.is_visible('.tc [data-add]') else None
         await pg.fill('.tc [data-add]', '<img src=x onerror="window.__xss=1"> Hacker da Silva')
         await pg.click('.tc button[data-a="add"]'); await pg.wait_for_timeout(1500)
         x, errs4 = await nova_pagina(ctx, '#campeonato')
+        await aba(pg, 'camp')
         await pg.click('#cAberto'); await pg.click('#bCfg'); await pg.wait_for_timeout(800)
         await x.evaluate("localStorage.removeItem('h3d-comp')"); await x.reload(); await x.wait_for_function("document.querySelectorAll('#selTurma option').length===2")
         await x.select_option('#selTurma', label='2º Info A'); await x.wait_for_timeout(1500)
