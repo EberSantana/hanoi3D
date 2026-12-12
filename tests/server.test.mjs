@@ -18,7 +18,7 @@ function comTurma(alunos = ['Ana Souza', 'Bruno Lima', 'Carla Dias']) {
 
 test('setup cria as abas e uma senha de professor aleatória', () => {
   const { sheets, senha } = mockEnv();
-  assert.deepEqual(Object.keys(sheets).sort(), ['Alunos', 'Config', 'Ranking', 'Tentativas', 'Turmas']);
+  assert.deepEqual(Object.keys(sheets).sort(), ['Alunos', 'Aula', 'Config', 'Ranking', 'Tentativas', 'Turmas']);
   assert.match(senha, /^[A-Z2-9]{10}$/);
 });
 
@@ -469,7 +469,7 @@ test('aula: recusa fase errada, torre incompleta, tempo impossível e envio repe
   assert.equal(a.ok && b.ok, true); assert.equal(b.duplicado, true);
 });
 
-test('aula: nada vai para a planilha do campeonato; encerrar apaga o placar', () => {
+test('aula: nada vai para a planilha do campeonato; encerrar tira o placar do telão', () => {
   const { entrar, enviar, sheets, admin, get, post, cod } = comAula(3);
   entrar('tok-aaaaaaaa', 'Ana'); enviar('tok-aaaaaaaa');
   assert.equal(sheets.Tentativas.getLastRow(), 1);
@@ -488,4 +488,60 @@ test('aula: nova sala troca o código e zera o placar; nome com HTML volta como 
   const r = admin('sala', { abrir: true, fase: 5, nome: 'Outra' });
   assert.notEqual(r.sala.cod, cod); assert.deepEqual(r.sala.placar, []); assert.equal(r.sala.fase, 5);
   assert.match(admin('sala', { abrir: true, fase: 9 }).msg, /Fase/);
+});
+
+test('aula: cada partida fica guardada na aba Aula (e continua lá depois de encerrar)', () => {
+  const { entrar, enviar, sheets, admin, cod } = comAula(3);
+  entrar('tok-aaaaaaaa', 'Ana'); enviar('tok-aaaaaaaa', { tempo: 10 }); enviar('tok-aaaaaaaa', { tempo: 8, dic: 1 });
+  const rows = sheets.Aula.d.slice(1).filter(r => r && r.length);
+  assert.equal(rows.length, 2);
+  assert.equal(sheets.Aula.d[0][0], 'Data/hora');
+  const [r] = rows;
+  assert.equal(r[1], cod); assert.equal(r[2], 'Aula de Lógica'); assert.equal(r[3], ''); assert.equal(r[4], 3); assert.equal(r[5], 'Ana');
+  assert.equal(r[8], 10); assert.equal(r[10], 10); assert.equal(rows[1][9], 10); assert.equal(rows[1][10], 18);
+  admin('sala', { fechar: true });
+  assert.equal(sheets.Aula.d.slice(1).filter(x => x && x.length).length, 2);
+});
+
+test('aula: se o cache do Google se perder, a aula e o placar voltam a partir da planilha', () => {
+  const { entrar, enviar, store, get, cod, post } = comAula(3);
+  entrar('tok-aaaaaaaa', 'Ana'); enviar('tok-aaaaaaaa', { tempo: 10 });
+  entrar('tok-bbbbbbbb', 'Bruno'); enviar('tok-bbbbbbbb', { tempo: 7 });
+  for (const k of Object.keys(store)) delete store[k];
+  const p = get({ acao: 'sala' });
+  assert.equal(p.aberta, true); assert.equal(p.cod, cod);
+  assert.deepEqual(p.placar.map(x => [x.nick, x.tf]), [['Bruno', 7], ['Ana', 10]]);
+  assert.match(entrar('tok-cccccccc', 'ana').msg, /Já tem alguém/, 'nomes continuam únicos depois da recuperação');
+  const r = post({ acao: 'salaEnviar', cod, tok: 'tok-dddddddd', nick: 'Davi', n: 3, log: '02,01,21,02,10,12,02', tempo: 9, err: 0, dic: 0, id: 'z1' });
+  assert.equal(r.ok, true, 'aparelho que perdeu a entrada volta a valer pelo nome enviado junto');
+});
+
+test('aula: nome com "=" não vira fórmula na aba Aula', () => {
+  const { entrar, enviar, sheets } = comAula(3);
+  entrar('tok-aaaaaaaa', '=HYPERLINK(1)'); enviar('tok-aaaaaaaa');
+  assert.equal(String(sheets.Aula.d[1][5]).startsWith("'"), true);
+});
+
+test('aula por turma: aluno digita o código, recebe a lista da turma e escolhe o nome', () => {
+  const env = comTurma();
+  const ab = env.admin('sala', { abrir: true, fase: 3, turma: env.t.id });
+  assert.equal(ab.ok, true, ab.msg); assert.equal(ab.sala.turma, '2º Informática'); assert.match(ab.sala.nome, /2º Informática/);
+  const cod = ab.sala.cod, tok = 'tok-aaaaaaaa';
+  const passo1 = env.post({ acao: 'salaEntrar', cod, tok });
+  assert.equal(passo1.ok, true); assert.equal(passo1.escolher, true);
+  assert.deepEqual(passo1.alunos.map(a => a.nome), ['Ana Souza', 'Bruno Lima', 'Carla Dias']);
+  assert.equal(env.post({ acao: 'salaEntrar', cod: 'ZZZZZ', tok }).ok, false, 'lista só com o código certo');
+  assert.match(env.post({ acao: 'salaEntrar', cod, tok, aluno: 'outro' }).msg, /lista da turma/);
+  const ana = env.al('Ana Souza');
+  const e = env.post({ acao: 'salaEntrar', cod, tok, aluno: ana });
+  assert.equal(e.ok, true); assert.equal(e.nick, 'Ana Souza'); assert.equal(e.aluno, ana);
+  const r = env.post({ acao: 'salaEnviar', cod, tok, aluno: ana, n: 3, log: solucao(env.Engine, 3), tempo: 9, err: 0, dic: 0, id: 'p1' });
+  assert.equal(r.ok, true, r.msg);
+  const row = env.sheets.Aula.d[1];
+  assert.equal(row[3], '2º Informática'); assert.equal(row[5], 'Ana Souza'); assert.equal(row[6], ana);
+  assert.equal(env.sheets.Tentativas.getLastRow(), 1, 'nada nas Tentativas oficiais');
+  for (const k of Object.keys(env.store)) delete env.store[k];
+  const p = env.get({ acao: 'sala' });
+  assert.equal(p.turma, '2º Informática'); assert.deepEqual(p.placar.map(x => [x.nick, x.tf]), [['Ana Souza', 9]]);
+  assert.match(env.admin('sala', { abrir: true, fase: 3, turma: 'nao-existe' }).msg, /Turma não encontrada/);
 });

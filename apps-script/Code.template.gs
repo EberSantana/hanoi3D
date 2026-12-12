@@ -27,9 +27,12 @@ const CAB = {
   Turmas: ['ID', 'Turma', 'Código', 'Criada em'],
   Alunos: ['ID', 'ID da turma', 'Matrícula', 'Nome'],
   Tentativas: ['Data/hora', 'ID da turma', 'Turma', 'ID do aluno', 'Nome', 'Fase (discos)', 'Movimentos', 'Desfazer', 'Tempo (s)', 'Erros', 'Dicas', 'Reinícios', 'Pontos', 'Cliente', 'ID do envio', 'Log de movimentos', 'Grande Final', 'Tempo final (s)'],
+  Aula: ['Data/hora', 'Código da aula', 'Nome da aula', 'Turma', 'Fase (discos)', 'Aluno', 'ID do aluno', 'Aparelho', 'Tempo (s)', 'Penalidades (s)', 'Tempo final (s)', 'Movimentos', 'Erros', 'Dicas', 'Desfazer', 'ID do envio', 'Log de movimentos'],
   Ranking: ['Posição', 'Nome', 'Turma', '3 discos', '4 discos', '5 discos', '6 discos', '7 discos', '8 discos', 'Total', 'Desempate', 'Última partida']
 };
 // colunas (1-based) da aba Tentativas
+// colunas (1-based) da aba Aula
+const AU = { DATA: 1, COD: 2, NOME: 3, TURMA: 4, N: 5, NICK: 6, AID: 7, TOK: 8, TEMPO: 9, PEN: 10, TF: 11, MOV: 12, ERR: 13, DIC: 14, UND: 15, ENVIO: 16, LOG: 17 };
 const T = { DATA: 1, TID: 2, TURMA: 3, AID: 4, NOME: 5, N: 6, MOV: 7, UND: 8, TEMPO: 9, ERR: 10, DIC: 11, REIN: 12, PTS: 13, CLI: 14, ENVIO: 15, LOG: 16, FINAL: 17, TF: 18 };
 
 /*ENGINE*/
@@ -122,7 +125,7 @@ function setup() {
   if (!tem('fases_tempo')) add.push(['fases_tempo', FASES_TEMPO_PADRAO.join(',')]);
   if (add.length) sh.getRange(sh.getLastRow() + 1, 1, add.length, 2).setValues(add);
   removerDuplicadasConfig();
-  ['Turmas', 'Alunos', 'Ranking'].forEach(aba);
+  ['Turmas', 'Alunos', 'Ranking', 'Aula'].forEach(aba);
   atualizarCabecalho('Tentativas');
   atualizarCabecalho('Ranking');
   limparCache();
@@ -132,7 +135,7 @@ function setup() {
 function config() {
   const c = cache().get('config');
   if (c) return JSON.parse(c);
-  const cfg = { nome: 'Campeonato de Torre de Hanói', aberto: 'SIM', senha_professor: '', modalidade: 'PONTOS', final_status: 'NAO', final_fase: '5', final_tentativas: '1', final_alunos: '', fases_tempo: FASES_TEMPO_PADRAO.join(','), nomes_publicos: 'COMPLETO' };
+  const cfg = { nome: 'Campeonato de Torre de Hanói', aberto: 'SIM', senha_professor: '', modalidade: 'PONTOS', final_status: 'NAO', final_fase: '5', final_tentativas: '1', final_alunos: '', fases_tempo: FASES_TEMPO_PADRAO.join(','), nomes_publicos: 'COMPLETO', aula_status: 'NAO', aula_cod: '', aula_nome: '', aula_fase: '4', aula_criada: '', aula_turma: '' };
   const vistos = {};
   linhas('Config', 2).forEach(function (r) {
     const k = String(r[0]).trim().toLowerCase();
@@ -299,14 +302,37 @@ function registrar(b) {
 }
 
 /* ---------- Modo Aula ----------
- * Disputa rápida em sala, fora do campeonato. Fica só no cache do Apps Script (até 6 h):
- * nada vai para a planilha e, ao encerrar, o placar some. Os alunos entram com o código
- * da aula e um apelido; cada aparelho é identificado por um token aleatório gerado no navegador. */
-const SALA_TTL = 21600;          // 6 horas (máximo do CacheService)
+ * Disputa rápida em sala, fora do campeonato. Com turma escolhida pelo professor, o aluno digita o
+ * código da aula e escolhe o próprio nome na lista da turma; sem turma, digita um apelido.
+ * Cada partida é gravada na aba Aula da planilha (separada das Tentativas oficiais). O placar ao vivo
+ * fica no cache para ser rápido e, se o cache se perder, é refeito a partir da planilha.
+ * Ao encerrar, o placar sai do telão e as linhas continuam na planilha. */
+const SALA_TTL = 21600;          // 6 horas (máximo do CacheService); depois disso o placar é refeito da planilha
 const SALA_MAX = 80;             // participantes por aula
-function salaLer() { const s = cache().get('sala'); try { return s ? JSON.parse(s) : null; } catch (e) { return null; } }
 function salaGravar(s) { cache().put('sala', JSON.stringify(s), SALA_TTL); }
 function nickChave(n) { return n.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+function salaLer() {
+  const c = cache().get('sala');
+  if (c) { try { return JSON.parse(c); } catch (e) { /* refaz abaixo */ } }
+  const cfg = config();
+  if (cfg.aula_status !== 'ABERTA' || !cfg.aula_cod) return null;
+  return salaRefazer(cfg);
+}
+/** Recria o placar da aula aberta a partir da aba Aula (quando o cache do Google expira ou se perde). */
+function salaRefazer(cfg) {
+  const t = turmas().filter(function (x) { return x.id === cfg.aula_turma; })[0];
+  const s = { cod: cfg.aula_cod, nome: cfg.aula_nome || 'Aula', fase: inteiro(cfg.aula_fase), criada: Number(cfg.aula_criada) || Date.now(), turma: t ? { id: t.id, nome: t.nome } : null, j: {} };
+  linhas('Aula').forEach(function (v) {
+    if (String(v[AU.COD - 1]) !== s.cod) return;
+    const aid = String(v[AU.AID - 1] || ''), key = aid ? 'a:' + aid : String(v[AU.TOK - 1]);
+    const nome = semApostrofo(v[AU.NICK - 1]), tf = Number(v[AU.TF - 1]), em = new Date(v[AU.DATA - 1]).getTime() || 0;
+    const j = s.j[key] || (s.j[key] = { nick: aid ? nomePublico(nome) : nome, nome: nome, aid: aid, tf: null, tempo: null, pen: null, tent: 0, em: em, ult: '' });
+    j.tent++; j.ult = String(v[AU.ENVIO - 1]);
+    if (j.tf == null || tf < j.tf) { j.tf = tf; j.tempo = Number(v[AU.TEMPO - 1]); j.pen = Number(v[AU.PEN - 1]); j.em = em; }
+  });
+  salaGravar(s);
+  return s;
+}
 
 function salaPublica(s) {
   if (!s) return { ok: true, aberta: false };
@@ -319,48 +345,80 @@ function salaPublica(s) {
     if (b.tf == null) return -1;
     return a.tf - b.tf || a.em - b.em;
   });
-  return { ok: true, aberta: true, cod: s.cod, nome: s.nome, fase: s.fase, criada: s.criada, placar: placar };
+  return { ok: true, aberta: true, cod: s.cod, nome: s.nome, fase: s.fase, turma: s.turma ? s.turma.nome : '', criada: s.criada, placar: placar };
 }
 
 function salvarSala(b) {
-  if (b.fechar) { cache().remove('sala'); return { ok: true, msg: 'Aula encerrada. O placar foi apagado.' }; }
+  if (b.fechar) { setConfig('aula_status', 'NAO'); cache().remove('sala'); return { ok: true, msg: 'Aula encerrada. O placar saiu do telão; os resultados ficam na aba Aula da planilha.' }; }
   const fase = inteiro(b.fase);
   if (FASES.indexOf(fase) < 0) return { ok: false, msg: 'Fase da aula inválida.' };
+  let turma = null;
+  if (b.turma) {
+    const t = turmas().filter(function (x) { return x.id === String(b.turma); })[0];
+    if (!t) return { ok: false, msg: 'Turma não encontrada.' };
+    turma = { id: t.id, nome: t.nome };
+  }
   const antes = salaLer();
   let cod;
   do { cod = gerarCodigo(5); } while (antes && antes.cod === cod);
-  salaGravar({ cod: cod, nome: texto(b.nome, 60) || 'Aula', fase: fase, criada: Date.now(), j: {} });
+  const s = { cod: cod, nome: texto(b.nome, 60) || (turma ? 'Aula · ' + turma.nome : 'Aula'), fase: fase, criada: Date.now(), turma: turma, j: {} };
+  setConfig('aula_cod', cod); setConfig('aula_nome', s.nome); setConfig('aula_fase', String(fase)); setConfig('aula_turma', turma ? turma.id : '');
+  setConfig('aula_criada', String(s.criada)); setConfig('aula_status', 'ABERTA');
+  aba('Aula');
+  salaGravar(s);
   return { ok: true, msg: 'Aula aberta! Código ' + cod + '.' };
 }
 
-/** Confere código e token; devolve { s } ou { erro }. */
+/** Confere código e token; devolve { s, tok } ou { erro }. */
 function salaConferir(b) {
   const s = salaLer();
-  if (!s) return { erro: { ok: false, fechada: true, msg: 'Não há aula aberta agora. Peça ao professor para abrir a sala.' } };
+  if (!s) return { erro: { ok: false, fechada: true, msg: 'Não há aula aberta agora. Peça ao professor para abrir a aula.' } };
   if (String(b.cod || '').trim().toUpperCase() !== s.cod) return { erro: { ok: false, fechada: true, msg: 'Código da aula incorreto. Confira no quadro.' } };
   const tok = texto(b.tok, 40);
   if (tok.length < 8) return { erro: { ok: false, msg: 'Aparelho não identificado. Recarregue a página.' } };
   return { s: s, tok: tok };
 }
 
+/** Encontra (ou cria) o participante: pelo aluno da turma ou, em aula sem turma, pelo aparelho + apelido. */
+function salaParticipante(s, b, tok) {
+  let key, novo;
+  if (s.turma) {
+    const aid = texto(b.aluno, 40);
+    const al = alunos().filter(function (a) { return a.id === aid && a.turma === s.turma.id; })[0];
+    if (!al) return { erro: 'Escolha o seu nome na lista da turma.' };
+    key = 'a:' + aid; novo = { nick: nomePublico(al.nome), nome: al.nome, aid: aid };
+  } else {
+    if (s.j[tok] && !b.nick) return { j: s.j[tok] };
+    const nick = texto(b.nick, 18);
+    if (nick.replace(/[^A-Za-zÀ-ÿ0-9]/g, '').length < 2) return { erro: 'Digite o seu nome (pelo menos 2 letras).' };
+    const ch = nickChave(nick);
+    if (Object.keys(s.j).some(function (k) { return k !== tok && nickChave(s.j[k].nick) === ch; })) return { erro: 'Já tem alguém com esse nome na aula. Acrescente a inicial do sobrenome (ex.: ' + nick.split(' ')[0] + ' S.).' };
+    key = tok; novo = { nick: nick, nome: nick, aid: '' };
+  }
+  let j = s.j[key];
+  if (!j) {
+    if (Object.keys(s.j).length >= SALA_MAX) return { erro: 'A aula já está com ' + SALA_MAX + ' participantes.' };
+    j = s.j[key] = { nick: novo.nick, nome: novo.nome, aid: novo.aid, tf: null, tempo: null, pen: null, tent: 0, em: Date.now(), ult: '' };
+  } else if (!s.turma) { j.nick = novo.nick; j.nome = novo.nome; }
+  return { j: j };
+}
+
 function salaEntrar(b) {
-  const nick = texto(b.nick, 18);
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(10000)) return { ok: false, retry: true, msg: 'Servidor ocupado. Tente de novo.' };
   try {
     const c = salaConferir(b);
     if (c.erro) return c.erro;
-    if (nick.replace(/[^A-Za-zÀ-ÿ0-9]/g, '').length < 2) return { ok: false, msg: 'Digite o seu nome (pelo menos 2 letras).' };
-    const s = c.s, chave = nickChave(nick);
-    const outro = Object.keys(s.j).some(function (k) { return k !== c.tok && nickChave(s.j[k].nick) === chave; });
-    if (outro) return { ok: false, msg: 'Já tem alguém com esse nome na aula. Acrescente a inicial do sobrenome (ex.: ' + nick.split(' ')[0] + ' S.).' };
-    if (!s.j[c.tok]) {
-      if (Object.keys(s.j).length >= SALA_MAX) return { ok: false, msg: 'A aula já está com ' + SALA_MAX + ' participantes.' };
-      s.j[c.tok] = { nick: nick, tf: null, tempo: null, pen: null, tent: 0, em: Date.now(), ult: '' };
-    } else s.j[c.tok].nick = nick;
+    const s = c.s, sala = { cod: s.cod, nome: s.nome, fase: s.fase, turma: s.turma ? s.turma.nome : '' };
+    if (s.turma && !b.aluno) {
+      const lista = alunos().filter(function (a) { return a.turma === s.turma.id; }).map(function (a) { return { id: a.id, nome: a.nome }; });
+      return { ok: true, escolher: true, sala: sala, alunos: lista };
+    }
+    if (!s.turma && !b.nick) return { ok: true, pedirNome: true, sala: sala };
+    const p = salaParticipante(s, b, c.tok);
+    if (p.erro) return { ok: false, msg: p.erro };
     salaGravar(s);
-    const j = s.j[c.tok];
-    return { ok: true, nick: nick, melhor: j.tf, sala: { cod: s.cod, nome: s.nome, fase: s.fase } };
+    return { ok: true, nick: p.j.nick, aluno: p.j.aid, melhor: p.j.tf, sala: sala };
   } finally { lock.releaseLock(); }
 }
 
@@ -376,24 +434,27 @@ function salaEnviar(b) {
   if (!isFinite(tempo) || tempo < (r.mov - 1) * SEG_MIN_POR_MOV || tempo > 4 * 3600) return { ok: false, msg: 'Tempo inválido.' };
   const err = inteiro(b.err), dic = inteiro(b.dic);
   if ([err, dic].some(function (x) { return !(x >= 0 && x <= 100000); })) return { ok: false, msg: 'Telemetria inválida.' };
-  const tf = Engine.tempoFinal(n, r.mov, tempo, err, dic, r.und), envio = texto(b.id, 80);
+  const tf = Engine.tempoFinal(n, r.mov, tempo, err, dic, r.und), envio = texto(b.id, 80), pen = Math.round((tf - tempo) * 10) / 10;
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(10000)) return { ok: false, retry: true, msg: 'Servidor ocupado.' };
   try {
     const c = salaConferir(b);
     if (c.erro) return c.erro;
-    const s = c.s, j = s.j[c.tok];
-    if (!j) return { ok: false, sair: true, msg: 'Entre na aula de novo com o seu nome.' };
+    const s = c.s, p = salaParticipante(s, b, c.tok);
+    if (p.erro) return { ok: false, sair: true, msg: 'Entre na aula de novo. ' + p.erro };
+    const j = p.j;
     const resp = function (extra) {
       const pub = salaPublica(s).placar, pos = pub.findIndex(function (x) { return x.nick === j.nick; }) + 1;
-      const o = { ok: true, tf: tf, pen: Math.round((tf - tempo) * 10) / 10, melhor: j.tf, pos: pos, total: pub.length, tent: j.tent };
+      const o = { ok: true, tf: tf, pen: pen, melhor: j.tf, pos: pos, total: pub.length, tent: j.tent };
       for (const k in extra) o[k] = extra[k];
       return o;
     };
-    if (envio && envio === j.ult) return resp({ duplicado: true, recorde: false });
+    const sh = aba('Aula');
+    if (envio && (envio === j.ult || (sh.getLastRow() > 1 && sh.getRange(2, AU.ENVIO, sh.getLastRow() - 1, 1).createTextFinder(envio).matchEntireCell(true).findNext()))) return resp({ duplicado: true, recorde: false });
+    sh.appendRow([new Date(), s.cod, celula(s.nome), celula(s.turma ? s.turma.nome : ''), n, celula(j.nome || j.nick), j.aid, c.tok, tempo, pen, tf, r.mov, err, dic, r.und, envio, "'" + String(b.log)]);
     const recorde = j.tf == null || tf < j.tf;
-    if (recorde) { j.tf = tf; j.tempo = tempo; j.pen = Math.round((tf - tempo) * 10) / 10; }
-    j.tent++; j.ult = envio; j.em = recorde ? Date.now() : j.em;
+    if (recorde) { j.tf = tf; j.tempo = tempo; j.pen = pen; j.em = Date.now(); }
+    j.tent++; j.ult = envio;
     salaGravar(s);
     return resp({ recorde: recorde });
   } finally { lock.releaseLock(); }

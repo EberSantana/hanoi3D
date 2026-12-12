@@ -119,11 +119,12 @@ main{max-width:1280px;margin:auto;padding:16px}
  </form>
  <form class="card idbox" id="aulaPanel" hidden novalidate>
   <h2>Entrar na aula</h2>
-  <p class="note" style="margin:0">Disputa da turma, fora do campeonato. Digite o código que o professor mostrou e o seu primeiro nome.</p>
+  <p class="note" style="margin:0">Disputa da turma, fora do campeonato. Digite o código que o professor mostrou no quadro.</p>
   <div class="step"><label for="aCod"><i>1</i>Código da aula</label><input id="aCod" required maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ex.: K7Q2M"></div>
-  <div class="step"><label for="aNick"><i>2</i>Seu nome</label><input class="nick" id="aNick" required maxlength="18" autocomplete="given-name" placeholder="ex.: Ana C."></div>
+  <div class="step" id="aStAluno" hidden><label for="aAluno"><i>2</i>Seu nome <span class="note" id="aTurmaNome" style="font-weight:500"></span></label><select id="aAluno"><option value="">Selecione o seu nome</option></select></div>
+  <div class="step" id="aStNick" hidden><label for="aNick"><i>2</i>Seu nome</label><input class="nick" id="aNick" maxlength="18" autocomplete="given-name" placeholder="ex.: Ana C."></div>
   <p class="err" id="aErr" role="alert"></p>
-  <button class="pri" type="submit" id="aEntrar">Entrar na aula</button>
+  <button class="pri" type="submit" id="aEntrar">Continuar</button>
  </form>
  <div id="gameArea">
  <div class="phases" id="phases"></div>
@@ -436,9 +437,10 @@ textarea.fld{min-height:170px;padding:10px 12px;font:15px/1.45 Inter,sans-serif;
   </div>
   <div class="card form" id="aulaCard" style="margin-top:14px">
    <div class="tc-h"><h3 style="margin:0">Modo Aula</h3><span class="tag" id="aStatus">fechada</span></div>
-   <p class="note" style="margin:0">Disputa rápida em sala, fora do campeonato: os alunos entram na aba <b>Aula</b> com o código e o primeiro nome, sem matrícula. Nada vai para a planilha nem para o ranking; ao encerrar a aula (ou depois de 6 horas) o placar some.</p>
+   <p class="note" style="margin:0">Disputa rápida em sala, fora do campeonato: os alunos entram na aba <b>Aula</b> com o código da aula e escolhem o nome na lista da turma. Cada partida fica guardada na aba <b>Aula</b> da planilha (separada do campeonato, não entra no ranking). Ao encerrar, o placar sai do telão e os resultados continuam na planilha.</p>
    <div class="grid2" style="gap:10px">
-    <label>Nome da aula<input class="fld" id="aNome" maxlength="60" placeholder="ex.: Lógica · 2º A"></label>
+    <label>Turma<select class="fld" id="aTurma"><option value="">Sem turma (alunos digitam o nome)</option></select></label>
+    <label>Nome da aula <span class="note" style="font-weight:400">opcional</span><input class="fld" id="aNome" maxlength="60" placeholder="ex.: Lógica · aula 12"></label>
     <label>Fase da aula<select class="fld" id="aFase"><option value="3">3 discos · Aprendiz</option><option value="4" selected>4 discos · Explorador</option><option value="5">5 discos · Estrategista</option><option value="6">6 discos · Especialista</option><option value="7">7 discos · Mestre</option><option value="8">8 discos · Grão-Mestre</option></select></label>
    </div>
    <p class="prev" id="aInfo">Nenhuma aula aberta.</p>
@@ -887,10 +889,10 @@ function aplicarModo(){
  if(fin&&S.n!==FINAL.fase&&!S.moves)setFase(FINAL.fase);
  const usadas=fin?finalUsadas():0;
  $('#modoTxt').textContent=fin?(usadas>=FINAL.tentativas?`Grande Final: você já usou ${FINAL.tentativas===1?'a sua tentativa':'as suas '+FINAL.tentativas+' tentativas'}. Acompanhe o resultado no Telão.`:`GRANDE FINAL · ${FINAL.fase} discos · tentativa ${usadas+1} de ${FINAL.tentativas}. Boa sorte, ${P.nome.split(' ')[0]}!`)
-  :aulaM?(SALA?`Aula: ${SALA.nome} · ${SALA.fase} discos. Jogue quantas vezes quiser: vale o seu melhor tempo final. O placar fica no telão da sala.`:'Entre com o código da aula para disputar com a turma.'):camp?(P?`Valendo! ${P.nome} · ${P.turmaNome}. `+(porTempo()?`Vale o menor tempo nas fases de ${listaFases()}.`:'Cada fase concluída vai para o ranking.'):'Identifique-se para jogar valendo.'):'Treino livre: nada é enviado ao ranking. A demonstração fica disponível.';
+  :aulaM?(SALA?`Aula: ${SALA.nome}${SALA.turma&&!SALA.nome.includes(SALA.turma)?' · '+SALA.turma:''} · ${SALA.fase} discos. Jogue quantas vezes quiser: vale o seu melhor tempo final. O placar fica no telão da sala.`:'Entre com o código da aula para disputar com a turma.'):camp?(P?`Valendo! ${P.nome} · ${P.turmaNome}. `+(porTempo()?`Vale o menor tempo nas fases de ${listaFases()}.`:'Cada fase concluída vai para o ranking.'):'Identifique-se para jogar valendo.'):'Treino livre: nada é enviado ao ranking. A demonstração fica disponível.';
  $('#modoTxt').style.color=fin?'var(--hint)':'';$('#modoTxt').style.fontWeight=fin?'700':'';
  if(precisaId)carregarTurmas();
- if(precisaAula&&preCod&&!$('#aCod').value)$('#aCod').value=preCod;
+ if(precisaAula&&preCod&&!$('#aCod').value){$('#aCod').value=preCod;preCod='';setTimeout(()=>$('#aulaPanel').requestSubmit(),0)}
  if(emAula())conferirSala();
  updWho();renderPhases();updUI();
  if(!$('#gameArea').hidden)requestAnimationFrame(resize);
@@ -1228,17 +1230,25 @@ function askTexto(msg,valor){return new Promise(r=>{askRes=ok=>r(ok?$('#cInp').v
 /* ---------- Modo Aula ---------- */
 $('#aCod').addEventListener('input',()=>{$('#aCod').value=$('#aCod').value.toUpperCase().replace(/[^A-Z0-9]/g,'');$('#aErr').textContent=''});
 $('#aNick').addEventListener('input',()=>{$('#aErr').textContent=''});
+$('#aAluno').addEventListener('change',()=>{$('#aErr').textContent=''});
+let aPasso=null;   /* null = só o código · 'aluno' = escolher na lista · 'nick' = digitar o nome */
+function aulaPasso(p){aPasso=p;$('#aStAluno').hidden=p!=='aluno';$('#aStNick').hidden=p!=='nick';$('#aEntrar').textContent=p?'Entrar na aula':'Continuar'}
+$('#aCod').addEventListener('input',()=>{if(aPasso)aulaPasso(null)},true);
 $('#aulaPanel').addEventListener('submit',async e=>{e.preventDefault();
- const cod=$('#aCod').value.trim().toUpperCase(),nick=$('#aNick').value.replace(/\s+/g,' ').trim();
+ const cod=$('#aCod').value.trim().toUpperCase(),nick=$('#aNick').value.replace(/\s+/g,' ').trim(),aluno=$('#aAluno').value;
  if(cod.length<4){$('#aErr').textContent='Digite o código da aula.';$('#aCod').focus();return}
- if(nick.length<2){$('#aErr').textContent='Digite o seu nome.';$('#aNick').focus();return}
- const b=$('#aEntrar');b.disabled=true;b.textContent='Entrando…';$('#aErr').textContent='';
- try{const r=await gas({acao:'salaEntrar',cod,nick,tok:TOK});
+ if(aPasso==='aluno'&&!aluno){$('#aErr').textContent='Escolha o seu nome na lista.';$('#aAluno').focus();return}
+ if(aPasso==='nick'&&nick.length<2){$('#aErr').textContent='Digite o seu nome.';$('#aNick').focus();return}
+ const b=$('#aEntrar'),txt=b.textContent;b.disabled=true;b.textContent='Conferindo…';$('#aErr').textContent='';
+ try{const body={acao:'salaEntrar',cod,tok:TOK};if(aPasso==='aluno')body.aluno=aluno;if(aPasso==='nick')body.nick=nick;
+  const r=await gas(body);
   if(!r.ok){$('#aErr').textContent=r.msg||'Não foi possível entrar.';return}
-  SALA={cod:r.sala.cod,nome:r.sala.nome,fase:r.sala.fase,nick:r.nick,melhor:r.melhor};LS.set('h3d-aula',SALA);
-  log(`${SALA.nick} entrou na aula ${SALA.nome}.`,'ok');newRound(false);setFase(SALA.fase);aplicarModo();
+  if(r.escolher){$('#aAluno').innerHTML='<option value="">Selecione o seu nome</option>'+r.alunos.map(a=>`<option value="${esc(a.id)}">${esc(a.nome)}</option>`).join('');$('#aTurmaNome').textContent='· '+r.sala.turma;aulaPasso('aluno');$('#aAluno').focus();return}
+  if(r.pedirNome){aulaPasso('nick');$('#aNick').focus();return}
+  SALA={cod:r.sala.cod,nome:r.sala.nome,fase:r.sala.fase,turma:r.sala.turma,nick:r.nick,aluno:r.aluno||'',melhor:r.melhor};LS.set('h3d-aula',SALA);
+  log(`${SALA.nick} entrou na aula ${SALA.nome}.`,'ok');aulaPasso(null);newRound(false);setFase(SALA.fase);aplicarModo();
  }catch(_){$('#aErr').textContent='Sem conexão com o servidor. Tente de novo.'}
- finally{b.disabled=false;b.textContent='Entrar na aula'}
+ finally{b.disabled=false;if(b.textContent==='Conferindo…')b.textContent=aPasso?'Entrar na aula':'Continuar'}
 });
 function sairDaSala(msg){SALA=null;LS.set('h3d-aula',null);aplicarModo();if(msg)$('#aErr').textContent=msg}
 let salaConf=0;
@@ -1252,7 +1262,7 @@ async function conferirSala(){
 }
 async function salaSubmit(res){
  if(backend!=='gas'||!SALA)return 'Entre na aula para a partida contar no placar.';
- const body={acao:'salaEnviar',cod:SALA.cod,tok:TOK,n:res.n,log:res.log,tempo:res.tempo,err:res.err,dic:res.dic,id:cid+'-'+res.data};
+ const body={acao:'salaEnviar',cod:SALA.cod,tok:TOK,...(SALA.aluno?{aluno:SALA.aluno}:{nick:SALA.nick}),n:res.n,log:res.log,tempo:res.tempo,err:res.err,dic:res.dic,id:cid+'-'+res.data};
  for(let i=0;i<3;i++){
   try{const r=await gas(body);
    if(!r.ok){if(r.retry){await new Promise(z=>setTimeout(z,1500));continue}
@@ -1274,7 +1284,7 @@ function renderPlacar(){
  if(!r.aberta){$('#plTit').textContent='Placar da aula';$('#plSub').textContent='';$('#plCod').hidden=true;$('#plList').innerHTML='<div class="empty">Nenhuma aula aberta agora. O professor abre a aula na aba Professor → Modo Aula.</div>';return}
  $('#plTit').textContent=r.nome;
  const feitos=r.placar.filter(x=>x.tf!=null).length;
- $('#plSub').textContent=`Modo Aula · ${r.fase} discos · ${NOMES[r.fase]} · ${r.placar.length} participante${r.placar.length===1?'':'s'}, ${feitos} com tempo · vale o melhor tempo final`;
+ $('#plSub').textContent=`Modo Aula${r.turma?' · '+r.turma:''} · ${r.fase} discos · ${NOMES[r.fase]} · ${r.placar.length} participante${r.placar.length===1?'':'s'}, ${feitos} com tempo · vale o melhor tempo final`;
  $('#plCod').hidden=false;$('#plCodV').textContent=r.cod;
  const eu=MODO==='aula'&&SALA&&SALA.cod===r.cod?SALA.nick:null;
  $('#plList').innerHTML=r.placar.length?r.placar.map((x,i)=>{const ok=x.tf!=null,pos=i+1;
@@ -1285,17 +1295,17 @@ setInterval(()=>{if(location.hash==='#placar'&&!document.hidden)loadSala()},3000
 setInterval(()=>{if(emAula()&&$('#v-jogar').classList.contains('on')&&!document.hidden)conferirSala()},20000);
 $('#plFull').onclick=()=>{const el=$('#v-placar');try{(el.requestFullscreen?el.requestFullscreen():Promise.reject()).catch(()=>{})}catch(_){}};
 function renderAula(){
- const sl=painelDados&&painelDados.sala,ab=!!(sl&&sl.aberta);
+ const sl=painelDados&&painelDados.sala,ab=!!(sl&&sl.aberta),selT=$('#aTurma'),tv=selT.value;
+ selT.innerHTML='<option value="">Sem turma (alunos digitam o nome)</option>'+(painelDados.turmas||[]).map(t=>`<option value="${esc(t.id)}"${t.id===tv?' selected':''}>${esc(t.nome)}</option>`).join('');
  $('#aStatus').textContent=ab?'aberta':'fechada';$('#aStatus').classList.toggle('of',ab);
  $('#aPlacar').hidden=!ab;$('#aFechar').hidden=!ab;$('#aAbrir').textContent=ab?'Abrir nova aula (zera o placar)':'Abrir aula';
- $('#aInfo').textContent=ab?`Aberta: ${sl.nome} · ${sl.fase} discos · código ${sl.cod} · ${sl.placar.length} aluno${sl.placar.length===1?'':'s'} na sala.`:'Nenhuma aula aberta.';
- if(ab&&!$('#aNome').value)$('#aNome').value=sl.nome;
+ $('#aInfo').textContent=ab?`Aberta: ${sl.nome}${sl.turma&&!sl.nome.includes(sl.turma)?' · '+sl.turma:''} · ${sl.fase} discos · código ${sl.cod} · ${sl.placar.length} aluno${sl.placar.length===1?'':'s'} na sala.`:'Nenhuma aula aberta.';
  if(ab)$('#aFase').value=String(sl.fase);
 }
 $('#aAbrir').onclick=async()=>{
  const sl=painelDados&&painelDados.sala;
  if(sl&&sl.aberta&&!(await ask('Abrir uma nova aula? O código muda e o placar atual é apagado.')))return;
- if(await admAcao('sala',{abrir:true,fase:+$('#aFase').value,nome:$('#aNome').value.trim()}))PLACAR=null;
+ if(await admAcao('sala',{abrir:true,fase:+$('#aFase').value,nome:$('#aNome').value.trim(),turma:$('#aTurma').value}))PLACAR=null;
 };
 $('#aFechar').onclick=async()=>{if(await ask('Encerrar a aula? O placar é apagado e os alunos saem da sala.'))admAcao('sala',{fechar:true})};
 $('#aPlacar').onclick=()=>{location.hash='placar'};
