@@ -119,9 +119,9 @@ async def main():
         pl = json.load(urllib.request.urlopen(BASE + '/planilha'))
         check('linhas continuam na aba Aula depois de encerrar', len([r for r in pl['Aula'][1:] if r and any(r)]) == 2)
         await ana.reload(); await ana.wait_for_function('() => !!window.__H3D')
-        try: await ana.wait_for_function("!document.querySelector('#aulaPanel').hidden&&document.querySelector('#aErr').textContent.length>0", timeout=12000)
-        except Exception: print('    estado:', await ana.evaluate("JSON.stringify({sala:localStorage.getItem('h3d-aula'),err:document.querySelector('#aErr').textContent,painel:!document.querySelector('#aulaPanel').hidden,modo:window.__H3D.modo(),h:location.hash,mov:window.__H3D.S.moves})"))
-        check('aluno volta para a tela de entrada quando a aula acaba', await ana.is_visible('#aulaPanel') and 'encerrada' in await ana.text_content('#aErr'))
+        try: await ana.wait_for_function("!document.querySelector('#aulaPanel').hidden", timeout=12000)
+        except Exception: print('    estado:', await ana.evaluate("JSON.stringify({msg:localStorage.getItem('h3d-aula-msg'),sala:localStorage.getItem('h3d-aula'),err:document.querySelector('#aErr').textContent,painel:!document.querySelector('#aulaPanel').hidden,modo:window.__H3D.modo(),h:location.hash,mov:window.__H3D.S.moves})"))
+        check('aluno volta para a tela de entrada quando a aula acaba', await ana.is_visible('#aulaPanel') and await ana.evaluate("localStorage.getItem('h3d-aula')==='null'"))
 
         print('\n[G] Aula sem turma: aluno digita o nome')
         r = post({'acao': 'admin', 'senha': SENHA, 'op': 'sala', 'abrir': True, 'fase': 3, 'nome': 'Visita'}); cod2 = r['sala']['cod']

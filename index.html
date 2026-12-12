@@ -2,7 +2,8 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06221a">
 <title>Hanói 3D — Campeonato 2027</title>
 <meta name="description" content="Campeonato de Torre de Hanói 2027 · IFS Campus Tobias Barreto. Treine em 3D, dispute o campeonato e acompanhe o ranking ao vivo.">
 <meta property="og:title" content="Campeonato de Torre de Hanói · Edição Oficial 2027">
@@ -30,30 +31,56 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 <body>
 
 <style>
-header{position:sticky;top:0;z-index:20;background:var(--bg2);border-bottom:1px solid var(--line)}
-.hbar{max-width:1280px;margin:auto;padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
-.logo{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--ink)}
+header{position:sticky;top:0;z-index:30;background:rgba(6,34,26,.92);-webkit-backdrop-filter:saturate(1.4) blur(12px);backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.hbar{max-width:1280px;margin:auto;padding:8px 16px;display:flex;gap:16px;align-items:center;min-height:64px}
+.logo{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--ink);min-width:0}
 .logo svg{flex:none}
-.logo b{font:800 20px Sora}.logo small{display:block;color:var(--mut);font-size:12.5px;line-height:1.2}
-nav{display:flex;gap:4px;margin-inline-start:auto;flex-wrap:wrap}
-nav a{color:var(--mut);text-decoration:none;padding:10px 14px;border-radius:10px;font-weight:600;font-size:15px}
-nav a.on{background:var(--card2);color:var(--ink)}
-.who{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 14px;min-height:44px}
-.who span{font-weight:600;font-size:14px;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tag{font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:999px;background:#2b6a55;color:var(--mut)}
+.logo span{min-width:0}
+.logo b{display:block;font:800 19px/1.1 Sora,Inter,sans-serif;letter-spacing:-.01em}
+.logo small{display:block;color:var(--mut);font-size:12px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46ch}
+.mnav{display:flex;gap:2px;margin-inline-start:auto;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:4px}
+.mnav a{display:flex;align-items:center;gap:7px;color:var(--mut);text-decoration:none;padding:0 12px;min-height:38px;border-radius:10px;font-weight:600;font-size:14.5px;transition:background-color .18s,color .18s}
+.mnav a svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.mnav a:hover{color:var(--ink);background:rgba(255,255,255,.05)}
+.mnav a.on{background:var(--card2);color:var(--ink)}
+.mnav a.on svg{color:var(--ok)}
+.who{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 4px 4px 12px;min-height:40px;flex:none}
+.who[hidden]{display:none!important}
+.who span{font-weight:600;font-size:13.5px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:#2b6a55;color:var(--mut)}
 .tag.of{background:var(--ok);color:#06331f}
-.who button{min-height:36px;padding:0 12px;font-size:13.5px;border-radius:999px}
+.who button{min-height:32px;padding:0 12px;font-size:13px;border-radius:999px}
+.view.on{animation:vin .22s ease-out}
+@keyframes vin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(max-width:1180px){.logo small{display:none}}
+@media(max-width:860px){
+ header{-webkit-backdrop-filter:none;backdrop-filter:none;background:#06221a}
+ .hbar{min-height:56px;padding:6px 14px;gap:10px}
+ .logo svg{width:32px;height:32px}.logo b{font-size:18px}
+ .who{margin-inline-start:auto;min-height:36px;padding-left:10px}.who span{max-width:110px;font-size:13px}.who .tag{display:none}
+ .mnav{position:fixed;z-index:40;left:0;right:0;bottom:0;margin:0;border-radius:0;border:0;border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;background:rgba(6,34,26,.96);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px)}
+ .mnav a{flex-direction:column;justify-content:center;gap:3px;padding:4px 0;min-height:52px;font-size:11px;font-weight:600;border-radius:12px;letter-spacing:-.01em}
+ .mnav a svg{width:22px;height:22px}
+ .mnav a.on{background:transparent;color:var(--ok)}
+ .mnav a.on svg{background:rgba(123,224,138,.16);border-radius:999px;padding:3px 12px;width:46px;height:28px;box-sizing:border-box}
+ body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+}
 </style>
 <header>
  <div class="hbar">
-  <a class="logo" href="#treino">
+  <a class="logo" href="#treino" aria-label="Hanói 3D, início">
    <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="33" width="34" height="4" rx="2" fill="#c98a4b"/><rect x="19" y="6" width="2" height="28" fill="#dfe4ea"/><rect x="8" y="27" width="24" height="6" rx="3" fill="#ff5a45"/><rect x="11" y="21" width="18" height="6" rx="3" fill="#ffb03a"/><rect x="14" y="15" width="12" height="6" rx="3" fill="#7be08a"/></svg>
    <span><b>Hanói 3D</b><small id="campNome">Campeonato de Torre de Hanói 2027</small></span>
   </a>
-  <nav aria-label="Seções">
-   <a href="#treino" data-v="treino">Treino</a><a href="#campeonato" data-v="campeonato">Campeonato</a><a href="#ranking" data-v="ranking">Ranking</a><a href="#telao" data-v="telao">Telão</a><a href="#regras" data-v="regras">Regras</a><a href="#professor" data-v="professor">Professor</a>
+  <nav class="mnav" aria-label="Seções">
+   <a href="#treino" data-v="treino"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M12 4v16M6.5 15.5h11M8 11h8"/></svg>Treino</a>
+   <a href="#campeonato" data-v="campeonato"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 21h7M10 17h4v4h-4z"/></svg>Campeonato</a>
+   <a href="#ranking" data-v="ranking"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V12M10 20V5M16 20v-9M22 20H2"/></svg>Ranking</a>
+   <a href="#telao" data-v="telao"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Telão</a>
+   <a href="#regras" data-v="regras"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10l4 4v12H5zM15 4v4h4M8.5 12h7M8.5 16h5"/></svg>Regras</a>
+   <a href="#professor" data-v="professor"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>Professor</a>
   </nav>
-  <div class="who"><span id="whoNome">Modo Treino</span><i class="tag" id="whoTag">Treino</i><button id="btnSair" type="button" hidden>Sair</button></div>
+  <div class="who" id="whoBox" hidden><span id="whoNome">Modo Treino</span><i class="tag" id="whoTag">Treino</i><button id="btnSair" type="button" hidden>Sair</button></div>
  </div>
 </header>
 
@@ -1012,6 +1039,7 @@ function updWho(){
  $('#whoTag').textContent=aula?'Aula':camp?(P.turmaNome||'Oficial'):(MODO==='campeonato'?'Campeonato':MODO==='aula'?'Aula':'Treino');
  $('#whoTag').classList.toggle('of',!!(camp||aula));
  $('#btnSair').hidden=!(camp||aula);
+ $('#whoBox').hidden=!(camp||aula);
 }
 function aplicarModo(){
  $$('.seg a').forEach(a=>{const on=a.dataset.m===MODO;a.classList.toggle('on',on);a.setAttribute('aria-selected',on)});
@@ -1501,7 +1529,7 @@ function route(){
  const jogo=v==='treino'||v==='campeonato'||v==='aula';
  if(jogo&&v!==MODO){MODO=v;LS.set('h3d-modo',v);if(S.moves&&!S.done)newRound(false)}
  $$('.view').forEach(s=>s.classList.toggle('on',s.id===(jogo?'v-jogar':'v-'+v)));
- $$('nav a').forEach(a=>{const on=a.dataset.v===v;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ $$('.mnav a').forEach(a=>{const on=a.dataset.v===v;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  if(jogo)aplicarModo();
  if(v==='regras')$('#regFases').textContent=listaFases();
  if(v==='placar'){renderPlacar();loadSala()}
