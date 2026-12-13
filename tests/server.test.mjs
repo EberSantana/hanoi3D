@@ -594,3 +594,63 @@ test('aula sem sequência: qualquer desafio marcado pode ser jogado em qualquer 
   const r = env.post({ acao: 'salaEnviar', cod: ab.sala.cod, tok: 'tok-aaaaaaaa', n: 5, log: solucao(env.Engine, 5), tempo: 60, err: 0, dic: 0, id: 'x' });
   assert.equal(r.ok, true, r.msg);
 });
+
+/* ---------- Desempenho (tempo médio por fase e nível de cada aluno) ---------- */
+const comVoltas = (E, n, k) => Array(k).fill('01,10').concat(solucao(E, n)).join(',');
+
+test('desempenho: exige senha do professor', () => {
+  const env = mockEnv();
+  assert.equal(env.post({ acao: 'admin', senha: 'errada', op: 'desempenho' }).ok, false);
+});
+
+test('desempenho: tempo médio, mediana, movimentos e eficiência por fase', () => {
+  const env = comTurma();
+  env.post(env.base(3, 'Ana Souza', { tempo: 10 }));
+  env.post(env.base(3, 'Ana Souza', { tempo: 20 }));
+  env.post(env.base(3, 'Bruno Lima', { tempo: 30, log: comVoltas(env.Engine, 3, 2) }));
+  const d = env.admin('desempenho', {});
+  assert.equal(d.ok, true, d.msg);
+  const f3 = d.porFase.find(f => f.n === 3);
+  assert.equal(f3.partidas, 3); assert.equal(f3.alunos, 2);
+  assert.equal(f3.tempoMedio, 20); assert.equal(f3.tempoMediano, 20);
+  assert.equal(f3.movMedio, 8.3); assert.equal(f3.minimo, 7);
+  assert.equal(f3.eficiencia, 88);              // (100 + 100 + 64) / 3
+  assert.equal(d.porFase.find(f => f.n === 4).partidas, 0);
+});
+
+test('desempenho: níveis 1 a 4 conforme maior fase, eficiência e dicas', () => {
+  const env = comTurma(['Ana Souza', 'Bruno Lima', 'Carla Dias', 'Davi Melo']);
+  [3, 4, 5].forEach(n => env.post(env.base(n, 'Ana Souza')));                       // 5 discos, 100%, sem dica → 3
+  env.post(env.base(3, 'Bruno Lima', { log: comVoltas(env.Engine, 3, 2) }));          // só 3 discos → 1
+  env.post(env.base(4, 'Carla Dias', { log: comVoltas(env.Engine, 4, 1) }));          // 4 discos, 88% → 2
+  env.post(env.base(5, 'Carla Dias', { dic: 1 }));                                    // 5 discos com dica → continua 2
+  env.post(env.base(7, 'Davi Melo'));                                                 // 7 discos, 100%, sem dica → 4
+  const d = env.admin('desempenho', {});
+  const nivel = nome => d.alunos.find(a => a.nome === nome).nivel;
+  assert.equal(nivel('Ana Souza'), 3); assert.equal(nivel('Bruno Lima'), 1);
+  assert.equal(nivel('Carla Dias'), 2); assert.equal(nivel('Davi Melo'), 4);
+  assert.deepEqual(d.niveis, { 1: 1, 2: 1, 3: 1, 4: 1 });
+  const ana = d.alunos.find(a => a.nome === 'Ana Souza');
+  assert.equal(ana.maiorFase, 5); assert.equal(ana.partidas, 3); assert.equal(ana.turma, '2º Informática');
+  assert.equal(d.alunos[0].nome, 'Davi Melo', 'ordenado do nível mais alto para o mais baixo');
+});
+
+test('desempenho: inclui o Modo Aula e filtra por fonte e por turma', () => {
+  const env = comTurma();
+  env.post(env.base(3, 'Ana Souza', { tempo: 10 }));
+  const ab = env.admin('sala', { abrir: true, fases: [3, 4], turma: env.t.id });
+  const ana = env.al('Ana Souza');
+  env.post({ acao: 'salaEntrar', cod: ab.sala.cod, tok: 'tok-aaaaaaaa', aluno: ana });
+  env.post({ acao: 'salaEnviar', cod: ab.sala.cod, tok: 'tok-aaaaaaaa', aluno: ana, n: 3, log: solucao(env.Engine, 3), tempo: 30, err: 0, dic: 0, id: 'a1' });
+  env.post({ acao: 'salaEnviar', cod: ab.sala.cod, tok: 'tok-aaaaaaaa', aluno: ana, n: 4, log: solucao(env.Engine, 4), tempo: 40, err: 0, dic: 0, id: 'a2' });
+  let d = env.admin('desempenho', {});
+  assert.equal(d.porFase.find(f => f.n === 3).partidas, 2);
+  assert.equal(d.alunos.length, 1, 'mesmo aluno no campeonato e na aula conta uma vez');
+  assert.equal(d.alunos[0].maiorFase, 4); assert.equal(d.alunos[0].nivel, 2);
+  d = env.admin('desempenho', { fonte: 'campeonato' });
+  assert.equal(d.porFase.find(f => f.n === 3).partidas, 1); assert.equal(d.alunos[0].maiorFase, 3);
+  d = env.admin('desempenho', { fonte: 'aula' });
+  assert.equal(d.porFase.find(f => f.n === 3).tempoMedio, 30);
+  d = env.admin('desempenho', { turma: 'outra' });
+  assert.equal(d.alunos.length, 0);
+});

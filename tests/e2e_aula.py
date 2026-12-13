@@ -159,6 +159,16 @@ async def main():
         check('placar mostra tempo por desafio e "1 de 2 desafios"', '3 discos' in await prof.text_content('#plList .tl-row .tm') and 'soma' in await prof.text_content('#plSub'))
         post({'acao': 'admin', 'senha': SENHA, 'op': 'sala', 'fechar': True})
 
+        print('\n[J] Desempenho no painel do professor')
+        await prof.goto(e2e.URL + '#professor'); await prof.wait_for_selector('#profPanel:not([hidden])')
+        await aba(prof, 'desemp')
+        await prof.wait_for_function("document.querySelectorAll('#dAlunos tr').length>1", timeout=15000)
+        nomesD = await prof.eval_on_selector_all('#dAlunos td.nm', 'ts => ts.map(t=>t.textContent)')
+        check('desempenho lista os alunos que jogaram na aula', 'Ana Clara de Souza' in nomesD and 'Vera' in nomesD, nomesD)
+        f3 = await prof.text_content('#dFases tr:nth-child(2)')
+        check('tabela por fase mostra as partidas de 3 discos', '3 discos' in f3 and 'Nenhuma' not in f3, f3[:80])
+        check('cada aluno tem um nível', await prof.eval_on_selector_all('#dAlunos .nv', 'e=>e.length') == len(nomesD))
+
         print('\n[H] Celular')
         ctxM = await novo({'width': 360, 'height': 740})
         cel, errsM = await nova_pagina(ctxM, '#aula')

@@ -476,6 +476,67 @@ function salaEnviar(b) {
   } finally { lock.releaseLock(); }
 }
 
+/* ---------- Desempenho: tempo médio por fase e nível de cada aluno ----------
+ * Lê as partidas do campeonato (Tentativas) e do Modo Aula (Aula). Os níveis são indicadores
+ * pedagógicos (não um teste padronizado):
+ *   4 Avançado        concluiu 7+ discos com eficiência ≥ 90% e sem dicas
+ *   3 Proficiente     concluiu 5+ discos com eficiência ≥ 85% e sem dicas
+ *   2 Em desenvolvimento  concluiu 4+ discos com eficiência ≥ 60%
+ *   1 Inicial         demais casos (já concluiu ao menos uma fase)
+ * Eficiência = mínimo de movimentos ÷ movimentos feitos. */
+function nivelDe(ps) {
+  const tem = function (nmin, ef, semDica) { return ps.some(function (p) { return p.n >= nmin && p.ef >= ef && (!semDica || p.dic === 0); }); };
+  return tem(7, 90, true) ? 4 : tem(5, 85, true) ? 3 : tem(4, 60, false) ? 2 : 1;
+}
+function desempenho(b) {
+  const fonte = b.fonte === 'campeonato' || b.fonte === 'aula' ? b.fonte : 'todos';
+  const tnome = {}; turmas().forEach(function (t) { tnome[t.id] = t.nome; });
+  const ft = b.turma ? String(b.turma) : '';
+  const ps = [];
+  const num = function (v) { return Number(String(v).replace(',', '.')) || 0; };
+  if (fonte !== 'aula') linhas('Tentativas').forEach(function (v) {
+    if (ft && String(v[T.TID - 1]) !== ft) return;
+    ps.push({ chave: 'a:' + v[T.AID - 1], nome: semApostrofo(v[T.NOME - 1]), turma: semApostrofo(v[T.TURMA - 1]), n: inteiro(v[T.N - 1]), mov: inteiro(v[T.MOV - 1]),
+      tempo: num(v[T.TEMPO - 1]), err: inteiro(v[T.ERR - 1]), dic: inteiro(v[T.DIC - 1]), und: inteiro(v[T.UND - 1]), quando: new Date(v[T.DATA - 1]).getTime() || 0, fonte: 'campeonato' });
+  });
+  if (fonte !== 'campeonato') linhas('Aula').forEach(function (v) {
+    const turma = semApostrofo(v[AU.TURMA - 1]);
+    if (ft && turma !== tnome[ft]) return;
+    const aid = String(v[AU.AID - 1] || ''), nome = semApostrofo(v[AU.NICK - 1]);
+    ps.push({ chave: aid ? 'a:' + aid : 'n:' + nickChave(nome) + '|' + v[AU.COD - 1], nome: nome, turma: turma, n: inteiro(v[AU.N - 1]), mov: inteiro(v[AU.MOV - 1]),
+      tempo: num(v[AU.TEMPO - 1]), err: inteiro(v[AU.ERR - 1]), dic: inteiro(v[AU.DIC - 1]), und: inteiro(v[AU.UND - 1]), quando: new Date(v[AU.DATA - 1]).getTime() || 0, fonte: 'aula' });
+  });
+  ps.forEach(function (p) { p.ef = p.mov > 0 ? Math.min(100, Engine.min(p.n) / p.mov * 100) : 0; });
+  const r1 = function (x) { return Math.round(x * 10) / 10; };
+  const media = function (l) { return l.length ? l.reduce(function (a, b) { return a + b; }, 0) / l.length : null; };
+  const mediana = function (l) { if (!l.length) return null; const o = l.slice().sort(function (a, b) { return a - b; }), m = Math.floor(o.length / 2); return o.length % 2 ? o[m] : (o[m - 1] + o[m]) / 2; };
+  const porFase = FASES.map(function (n) {
+    const l = ps.filter(function (p) { return p.n === n; }), t = l.map(function (p) { return p.tempo; });
+    const al = {}; l.forEach(function (p) { al[p.chave] = 1; });
+    return { n: n, minimo: Engine.min(n), partidas: l.length, alunos: Object.keys(al).length,
+      tempoMedio: l.length ? r1(media(t)) : null, tempoMediano: l.length ? r1(mediana(t)) : null,
+      movMedio: l.length ? r1(media(l.map(function (p) { return p.mov; }))) : null,
+      eficiencia: l.length ? Math.round(media(l.map(function (p) { return p.ef; }))) : null,
+      errosMedio: l.length ? r1(media(l.map(function (p) { return p.err; }))) : null,
+      semDica: l.length ? Math.round(l.filter(function (p) { return p.dic === 0; }).length / l.length * 100) : null };
+  });
+  const grupos = {};
+  ps.forEach(function (p) { (grupos[p.chave] = grupos[p.chave] || []).push(p); });
+  const alunosOut = Object.keys(grupos).map(function (k) {
+    const l = grupos[k], ult = l.reduce(function (a, b) { return b.quando > a.quando ? b : a; });
+    const maior = Math.max.apply(null, l.map(function (p) { return p.n; }));
+    const naMaior = l.filter(function (p) { return p.n === maior; });
+    return { nome: ult.nome, turma: ult.turma, partidas: l.length, maiorFase: maior,
+      eficiencia: Math.round(Math.max.apply(null, naMaior.map(function (p) { return p.ef; }))),
+      melhorTempo: r1(Math.min.apply(null, naMaior.map(function (p) { return p.tempo; }))),
+      dicas: l.reduce(function (a, p) { return a + p.dic; }, 0), erros: l.reduce(function (a, p) { return a + p.err; }, 0),
+      nivel: nivelDe(l), ultima: ult.quando, fontes: Object.keys(l.reduce(function (o, p) { o[p.fonte] = 1; return o; }, {})) };
+  }).sort(function (a, b) { return b.nivel - a.nivel || b.maiorFase - a.maiorFase || b.eficiencia - a.eficiencia || a.nome.localeCompare(b.nome, 'pt-BR'); });
+  const niveis = { 1: 0, 2: 0, 3: 0, 4: 0 };
+  alunosOut.forEach(function (a) { niveis[a.nivel]++; });
+  return { ok: true, fonte: fonte, turma: ft, total: ps.length, porFase: porFase, alunos: alunosOut, niveis: niveis };
+}
+
 function contarFinal(aid) {
   const fc = finalCfg();
   return linhas('Tentativas', T.FINAL).filter(function (v) { return String(v[T.AID - 1]) === aid && String(v[T.FINAL - 1]) === 'SIM' && Number(v[T.N - 1]) === fc.fase; }).length;
@@ -628,6 +689,7 @@ function admin(b) {
   }
   const op = b.op;
   if (op === 'painel') return painel();
+  if (op === 'desempenho') return desempenho(b);
 
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(15000)) return { ok: false, retry: true, msg: 'Servidor ocupado.' };

@@ -56,6 +56,8 @@ async def main():
         await pg.fill('#iSenha', SENHA); await pg.click('#fLogin button[type=submit]')
         await pg.wait_for_selector('#profPanel:not([hidden])')
         check('senha certa abre o painel (visão geral)', await pg.is_visible('#pfKpis'))
+        dup = await pg.evaluate("(()=>{const c={};document.querySelectorAll('[id]').forEach(e=>c[e.id]=(c[e.id]||0)+1);return Object.keys(c).filter(k=>c[k]>1)})()")
+        check('nenhum id repetido na página', not dup, dup)
         await aba(pg, 'turmas')
         check('aba Turmas mostra a tabela de turmas', await pg.is_visible('#turmasList'))
         check('formulário de login some após entrar', not await pg.is_visible('#fLogin'))

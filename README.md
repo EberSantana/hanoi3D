@@ -44,6 +44,10 @@ Plataforma web para campeonatos escolares de **Torre de Hanói em 3D**, com modo
 
 ---
 
+## Desempenho (painel do professor)
+
+Tempo médio, mediana, movimentos, eficiência e erros por fase, e o **nível de cada aluno** (1 Inicial · 2 Em desenvolvimento · 3 Proficiente · 4 Avançado), calculados a partir das partidas do campeonato e do Modo Aula. Filtros por fonte e turma; a tabela pode ser copiada para planilha. Critérios: 4 = 7+ discos com eficiência ≥ 90% sem dicas; 3 = 5+ discos com ≥ 85% sem dicas; 2 = 4+ discos com ≥ 60%; 1 = demais. Indicadores pedagógicos, não um teste padronizado.
+
 ## Modo Aula
 
 1. **Professor → Modo Aula:** escolhe a **turma**, marca um ou mais **desafios** (3 a 9 discos) e, se quiser, dá um nome para a aula. Clica em **Abrir aula** e recebe um código de 5 letras.

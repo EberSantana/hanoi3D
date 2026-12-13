@@ -506,6 +506,21 @@ td.vazio{text-align:center;color:var(--mut);padding:28px}
 #v-professor .fl li{background:var(--s2)}
 #dTurma .dlg{gap:14px}
 #dTurma{width:min(600px,94vw)}
+.dt{width:100%;border-collapse:collapse;font-size:14px}
+.dt th{text-align:start;font-size:12.5px;color:var(--tx2);font-weight:700;background:var(--s2);padding:10px 14px;white-space:nowrap}
+.dt td{padding:10px 14px;border-top:1px solid var(--ln);font-variant-numeric:tabular-nums;white-space:nowrap}
+.dt td.nm{white-space:normal;min-width:160px}
+.dt .vz{color:var(--tx2)}
+.efb{display:inline-flex;align-items:center;gap:8px}.efb i{display:block;width:70px;height:7px;border-radius:9px;background:var(--s3);overflow:hidden}.efb i b{display:block;height:100%;background:var(--ok)}
+.nv{display:inline-block;font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.nv.n1{background:#3a4a45;color:#d6e2dc}.nv.n2{background:#6b5410;color:#ffe08a}.nv.n3{background:#1f6b3e;color:#b9f5c6}.nv.n4{background:#e8b020;color:#2a1d00}
+.nvs{display:grid;gap:10px}
+.nvl{display:grid;grid-template-columns:180px minmax(0,1fr) 60px;gap:12px;align-items:center}
+.nvl .bar{height:12px;border-radius:9px;background:var(--s2);overflow:hidden}.nvl .bar b{display:block;height:100%;border-radius:9px}
+.nvl .q{text-align:end;font-weight:700;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.nvl{grid-template-columns:minmax(0,1fr) 50px}.nvl .bar{grid-column:1/-1;grid-row:2}}
+.dcrit summary{padding:14px 18px;cursor:pointer;font-weight:700;font-family:Sora,Inter,sans-serif}
+.crit{margin:0;padding-inline-start:0;list-style:none;display:grid;gap:8px;font-size:14px}.crit .nv{margin-inline-end:8px}
 #dTurma .fld{min-height:42px;font:15px Inter,sans-serif;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:0 12px;color:var(--ink);width:100%;letter-spacing:0;text-transform:none}
 #dTurma textarea.fld{min-height:150px;padding:10px 12px;font:14.5px/1.45 Inter,sans-serif;resize:vertical}
 #dTurma .fld:focus{border-color:var(--ok);outline:0;box-shadow:0 0 0 3px rgba(123,224,138,.2)}
@@ -531,6 +546,7 @@ td.vazio{text-align:center;color:var(--mut);padding:28px}
     <button type="button" data-pane="camp"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4a3 3 0 0 0 4 4M16 6h4a3 3 0 0 1-4 4M12 13v4M8 21h8M9 17h6v4H9z"/></svg>Campeonato<span class="bd" id="bdCamp"></span></button>
     <button type="button" data-pane="final"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg>Grande Final<span class="bd" id="bdFinal"></span></button>
     <button type="button" data-pane="aula"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Modo Aula<span class="bd" id="bdAula"></span></button>
+    <button type="button" data-pane="desemp"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M6 16l4-5 3 3 5-7"/><circle cx="18" cy="7" r="1.2"/></svg>Desempenho</button>
     <button type="button" data-pane="conta"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Configurações</button>
    </nav>
    <button type="button" class="ghost btn" id="bProfSair"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg>Sair do painel</button>
@@ -591,6 +607,22 @@ td.vazio{text-align:center;color:var(--mut);padding:28px}
      <div class="srow"><div><b>Nome da aula</b><small>Opcional. Aparece no placar.</small></div><input class="fld" id="aNome" maxlength="60" placeholder="ex.: Lógica · aula 12"></div>
      <div class="box-f"><button type="button" class="pri" id="aAbrir">Abrir aula</button></div>
     </div>
+   </section>
+
+   <section class="pane" data-pane="desemp" hidden>
+    <div class="pane-h"><div><h2>Desempenho</h2><p>Tempo médio por fase e nível de cada aluno, calculados a partir das partidas do campeonato e do Modo Aula.</p></div>
+     <div class="acts"><select class="fld" id="dFonte" style="width:auto" aria-label="Fonte dos dados"><option value="todos">Campeonato + Aula</option><option value="campeonato">Só campeonato</option><option value="aula">Só Modo Aula</option></select><select class="fld" id="dTurmaF" style="width:auto" aria-label="Turma"><option value="">Todas as turmas</option></select><button type="button" id="dAtualizar">Atualizar</button></div></div>
+    <div class="kpis" id="dKpis"></div>
+    <div class="box"><div class="box-h"><div><h3>Por fase</h3><p>Tempo no relógio, sem penalidades. Eficiência = mínimo de movimentos ÷ movimentos feitos.</p></div></div><div class="scroll"><table class="dt" id="dFases"></table></div></div>
+    <div class="box"><div class="box-h"><div><h3>Níveis da turma</h3><p>Quantos alunos estão em cada nível (veja os critérios no fim da página).</p></div></div><div class="box-b" id="dNiveis"></div></div>
+    <div class="box"><div class="box-h"><div><h3>Alunos</h3><p id="dAlCont">—</p></div><div class="acts"><input class="fld" id="dBusca" type="search" placeholder="Buscar aluno" style="width:200px" aria-label="Buscar aluno"><button type="button" id="dCopiar">Copiar tabela</button></div></div><div class="scroll"><table class="dt" id="dAlunos"></table></div></div>
+    <details class="box dcrit"><summary>Como os níveis são calculados</summary><div class="box-b">
+     <p class="prev" style="margin:0">Cada aluno fica no maior nível que já alcançou em alguma partida (campeonato ou aula):</p>
+     <ul class="crit"><li><b class="nv n4">4 · Avançado</b> concluiu 7 discos ou mais com eficiência de 90% ou mais, sem dicas. Indica que generalizou o padrão recursivo.</li>
+     <li><b class="nv n3">3 · Proficiente</b> concluiu 5 discos ou mais com eficiência de 85% ou mais, sem dicas.</li>
+     <li><b class="nv n2">2 · Em desenvolvimento</b> concluiu 4 discos ou mais com eficiência de 60% ou mais.</li>
+     <li><b class="nv n1">1 · Inicial</b> concluiu ao menos uma fase, ainda por tentativa e erro.</li></ul>
+     <p class="prev" style="margin:0">Eficiência alta indica algoritmo (pensamento computacional); poucas dicas indicam autonomia; erros de regra mostram a compreensão das regras. São indicadores pedagógicos para acompanhar a turma, não um teste psicológico padronizado.</p></div></details>
    </section>
 
    <section class="pane" data-pane="conta" hidden>
@@ -1365,6 +1397,7 @@ let PANE=(()=>{try{return sessionStorage.getItem('h3d-pane')||'geral'}catch(_){r
 function pane(p){
  if(!$(`.pane[data-pane="${p}"]`))p='geral';PANE=p;try{sessionStorage.setItem('h3d-pane',p)}catch(_){}
  $$('.pane').forEach(x=>x.hidden=x.dataset.pane!==p);
+ if(p==='desemp'&&senhaProf)setTimeout(()=>{if(!DESEMP)loadDesempenho()},0);
  $$('#pfNav button').forEach(b=>{const on=b.dataset.pane===p;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
 }
 pane(PANE);
@@ -1374,6 +1407,42 @@ function filtrarTurmas(){const q=norm($('#tBusca').value||'');$$('#turmasList .t
 $('#tBusca').addEventListener('input',filtrarTurmas);
 $('#bNovaTurma').onclick=()=>{openDlg('#dTurma');setTimeout(()=>$('#tNome').focus(),30)};
 $('#tCancelar').onclick=()=>closeDlg('#dTurma');
+const NIVEL={1:'Inicial',2:'Em desenvolvimento',3:'Proficiente',4:'Avançado'},NCOR={1:'#7d918a',2:'#e0b33a',3:'#5fd38a',4:'#e8b020'};
+let DESEMP=null;
+async function loadDesempenho(){
+ if(!senhaProf||backend!=='gas'){$('#dFases').innerHTML='<tr><td class="vz">O desempenho fica disponível no site ebersantana.github.io/hanoi3D.</td></tr>';return}
+ const sel=$('#dTurmaF'),tv=sel.value;sel.innerHTML='<option value="">Todas as turmas</option>'+((painelDados&&painelDados.turmas)||[]).map(t=>`<option value="${esc(t.id)}"${t.id===tv?' selected':''}>${esc(t.nome)}</option>`).join('');
+ $('#dAtualizar').disabled=true;$('#dAtualizar').textContent='Carregando…';
+ try{const r=await gas({acao:'admin',senha:senhaProf,op:'desempenho',fonte:$('#dFonte').value,turma:sel.value});
+  if(!r.ok){profMsg(r.msg||'Não foi possível carregar o desempenho.',true);return}DESEMP=r;renderDesempenho()}
+ catch(_){profMsg('Sem conexão com o servidor.',true)}
+ finally{$('#dAtualizar').disabled=false;$('#dAtualizar').textContent='Atualizar'}
+}
+function renderDesempenho(){
+ const d=DESEMP;if(!d)return;
+ const com=d.porFase.filter(f=>f.partidas),efm=com.length?Math.round(com.reduce((a,f)=>a+f.eficiencia*f.partidas,0)/d.total):null;
+ $('#dKpis').innerHTML=[['Partidas analisadas',d.total],['Alunos',d.alunos.length],['Eficiência média',efm==null?'—':efm+'%'],['Nível mais comum',d.alunos.length?NIVEL[[4,3,2,1].reduce((m,n)=>d.niveis[n]>d.niveis[m]?n:m,1)]:'—']]
+  .map(([a,b])=>`<div class="kpi"><small>${a}</small><b style="font-size:${String(b).length>8?'19px':'26px'}">${b}</b></div>`).join('');
+ const ef=v=>v==null?'—':`<span class="efb"><i><b style="width:${v}%"></b></i>${v}%</span>`;
+ $('#dFases').innerHTML='<tr><th>Fase</th><th>Partidas</th><th>Alunos</th><th>Tempo médio</th><th>Mediana</th><th>Movimentos (mín.)</th><th>Eficiência</th><th>Erros/partida</th><th>Sem dica</th></tr>'+
+  d.porFase.map(f=>f.partidas?`<tr><td><b>${f.n} discos</b> <span class="vz">· ${NOMES[f.n]}</span></td><td>${f.partidas}</td><td>${f.alunos}</td><td><b>${fmtDur(f.tempoMedio)}</b></td><td>${fmtDur(f.tempoMediano)}</td><td>${nf1(f.movMedio)} <span class="vz">(${f.minimo})</span></td><td>${ef(f.eficiencia)}</td><td>${nf1(f.errosMedio)}</td><td>${f.semDica}%</td></tr>`
+   :`<tr><td><b>${f.n} discos</b> <span class="vz">· ${NOMES[f.n]}</span></td><td colspan="8" class="vz">Nenhuma partida ainda</td></tr>`).join('');
+ const tot=Math.max(1,d.alunos.length);
+ $('#dNiveis').innerHTML=d.alunos.length?`<div class="nvs">${[4,3,2,1].map(n=>`<div class="nvl"><span class="nv n${n}">${n} · ${NIVEL[n]}</span><span class="bar"><b style="width:${d.niveis[n]/tot*100}%;background:${NCOR[n]}"></b></span><span class="q">${d.niveis[n]}</span></div>`).join('')}</div>`:'<p class="prev">Nenhum aluno com partidas ainda.</p>';
+ renderDesAlunos();
+}
+function renderDesAlunos(){
+ const d=DESEMP;if(!d)return;const q=norm($('#dBusca').value||''),l=d.alunos.filter(a=>!q||norm(a.nome+' '+a.turma).includes(q));
+ $('#dAlCont').textContent=`${l.length} aluno${l.length===1?'':'s'}`+(q?' encontrados':'')+' · do nível mais alto para o mais baixo';
+ $('#dAlunos').innerHTML='<tr><th>Aluno</th><th>Turma</th><th>Nível</th><th>Maior fase</th><th>Eficiência nela</th><th>Melhor tempo nela</th><th>Partidas</th><th>Dicas</th><th>Erros</th></tr>'+
+  (l.length?l.map(a=>`<tr><td class="nm">${esc(a.nome)}</td><td>${esc(a.turma||'—')}</td><td><span class="nv n${a.nivel}">${a.nivel} · ${NIVEL[a.nivel]}</span></td><td>${a.maiorFase} discos</td><td><span class="efb"><i><b style="width:${a.eficiencia}%"></b></i>${a.eficiencia}%</span></td><td>${fmtDur(a.melhorTempo)}</td><td>${a.partidas}</td><td>${a.dicas}</td><td>${a.erros}</td></tr>`).join('')
+   :'<tr><td colspan="9" class="vz">Nenhum aluno com partidas'+(q?' para essa busca':' ainda')+'.</td></tr>');
+}
+function fmtDur(s){if(s==null)return '—';if(s<60)return fmtS(s);const m=Math.floor(s/60),r=Math.round(s-m*60);return `${m} min ${String(r).padStart(2,'0')} s`}
+const nf1=v=>v==null?'—':String(v).replace('.',',');
+$('#dAtualizar').onclick=loadDesempenho;$('#dFonte').onchange=loadDesempenho;$('#dTurmaF').onchange=loadDesempenho;$('#dBusca').addEventListener('input',renderDesAlunos);
+$('#dCopiar').onclick=async()=>{if(!DESEMP)return;const L=[['Aluno','Turma','Nível','Maior fase','Eficiência (%)','Melhor tempo (s)','Partidas','Dicas','Erros']].concat(DESEMP.alunos.map(a=>[a.nome,a.turma,a.nivel+' - '+NIVEL[a.nivel],a.maiorFase,a.eficiencia,a.melhorTempo,a.partidas,a.dicas,a.erros]));
+ try{await navigator.clipboard.writeText(L.map(r=>r.join('\t')).join('\n'));profMsg('Tabela copiada: cole direto numa planilha.')}catch(_){profMsg('Não foi possível copiar.',true)}};
 $('#bProfSair').onclick=()=>{senhaProf=null;painelDados=null;try{sessionStorage.removeItem('h3d-prof')}catch(_){}renderProf()};
 async function admAcao(op,extra,okMsg){
  profMsg('Salvando…');
