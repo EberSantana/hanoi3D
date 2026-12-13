@@ -18,7 +18,7 @@ function comTurma(alunos = ['Ana Souza', 'Bruno Lima', 'Carla Dias']) {
 
 test('setup cria as abas e uma senha de professor aleatória', () => {
   const { sheets, senha } = mockEnv();
-  assert.deepEqual(Object.keys(sheets).sort(), ['Alunos', 'Aula', 'Config', 'Ranking', 'Tentativas', 'Turmas']);
+  assert.deepEqual(Object.keys(sheets).sort(), ['Alunos', 'Aula', 'Config', 'Ranking', 'Tentativas', 'Treino', 'Turmas']);
   assert.match(senha, /^[A-Z2-9]{10}$/);
 });
 
@@ -653,4 +653,63 @@ test('desempenho: inclui o Modo Aula e filtra por fonte e por turma', () => {
   assert.equal(d.porFase.find(f => f.n === 3).tempoMedio, 30);
   d = env.admin('desempenho', { turma: 'outra' });
   assert.equal(d.alunos.length, 0);
+});
+
+/* ---------- Registro do Treino (pesquisa) ---------- */
+const treino = (env, n, extra = {}) => env.post({ acao: 'treino', tok: 'tok-aparelho1', n, log: solucao(env.Engine, n), tempo: (2 ** n - 1) * 0.8, err: 0, dic: 0, und: 0, rein: 0, id: 'tr-' + Math.random(), ...extra });
+
+test('treino: partida anônima validada é gravada na aba Treino (fora do ranking)', () => {
+  const env = mockEnv();
+  const r = treino(env, 3, { tempo: 12 });
+  assert.equal(r.ok, true, r.msg); assert.equal(r.anonimo, true);
+  const row = env.sheets.Treino.d[1];
+  assert.equal(row[1], 'tok-aparelho1'); assert.equal(row[5], ''); assert.equal(row[6], 3);
+  assert.equal(row[7], 7); assert.equal(row[8], 7); assert.equal(row[9], 100); assert.equal(row[10], 12);
+  assert.equal(env.sheets.Tentativas.getLastRow(), 1, 'nada nas Tentativas');
+  assert.equal(env.get().rows.length, 0, 'nada no ranking');
+});
+
+test('treino: recusa torre incompleta, tempo impossível, envio repetido; desligado pelo professor não grava', () => {
+  const env = mockEnv();
+  assert.match(treino(env, 3, { log: '02,01' }).msg, /não foi concluída/);
+  assert.match(treino(env, 3, { tempo: 0.5 }).msg, /Tempo inválido/);
+  const a = treino(env, 3, { id: 'mesmo' }), b = treino(env, 3, { id: 'mesmo' });
+  assert.equal(a.ok && b.ok, true); assert.equal(b.duplicado, true);
+  assert.equal(env.sheets.Treino.d.filter(r => r && r.length).length, 2);
+  env.admin('config', { treino: false });
+  const c = treino(env, 3);
+  assert.equal(c.ok, true); assert.equal(c.gravado, false);
+  assert.equal(env.sheets.Treino.d.filter(r => r && r.length).length, 2);
+  assert.equal(env.get().treinoRegistro, false);
+});
+
+test('treino: aluno identificado no aparelho (turma + código certos) fica com nome; código errado vira anônimo', () => {
+  const env = comTurma();
+  const ana = env.al('Ana Souza');
+  let r = treino(env, 4, { turma: env.t.id, aluno: ana, codigo: env.t.codigo });
+  assert.equal(r.anonimo, false);
+  assert.equal(env.sheets.Treino.d[1][5], 'Ana Souza'); assert.equal(env.sheets.Treino.d[1][3], '2º Informática');
+  r = treino(env, 4, { turma: env.t.id, aluno: ana, codigo: 'ERRADO' });
+  assert.equal(r.anonimo, true);
+});
+
+test('desempenho inclui o treino (anônimos por aparelho) e a exportação para pesquisa anonimiza', () => {
+  const env = comTurma();
+  env.post(env.base(3, 'Ana Souza'));
+  treino(env, 5, { turma: env.t.id, aluno: env.al('Ana Souza'), codigo: env.t.codigo });
+  treino(env, 3, { tok: 'tok-aparelho9' });
+  let d = env.admin('desempenho', {});
+  assert.equal(d.total, 3);
+  assert.equal(d.alunos.length, 2);
+  assert.equal(d.alunos.find(a => a.nome === 'Ana Souza').maiorFase, 5);
+  assert.match(d.alunos.find(a => a.nome !== 'Ana Souza').nome, /^Anônimo/);
+  d = env.admin('desempenho', { fonte: 'treino' });
+  assert.equal(d.total, 2);
+  const x = env.admin('pesquisa', { anonimo: true });
+  assert.equal(x.ok, true); assert.equal(x.linhas.length, 3);
+  assert.deepEqual(Object.keys(x.linhas[0]).slice(0, 4), ['fonte', 'data', 'turma', 'participante']);
+  assert.equal(x.linhas.some(l => /Ana/.test(l.participante)), false, 'sem nomes na versão anônima');
+  assert.equal(new Set(x.linhas.filter(l => l.fonte !== 'treino' || l.turma).map(l => l.participante)).size, 1, 'mesmo aluno = mesmo código');
+  const y = env.admin('pesquisa', { anonimo: false });
+  assert.equal(y.linhas.some(l => l.participante === 'Ana Souza'), true);
 });

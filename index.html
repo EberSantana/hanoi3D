@@ -576,6 +576,7 @@ td.vazio{text-align:center;color:var(--mut);padding:28px}
      <div class="srow"><div><b>Fases que valem</b><small>Na modalidade Tempo, soma o melhor tempo de cada fase marcada. As demais viram fases de honra.</small></div>
       <div style="display:grid;gap:8px"><div id="cFases" class="chips"><label><input type="checkbox" value="3">3 discos</label><label><input type="checkbox" value="4">4 discos</label><label><input type="checkbox" value="5">5 discos</label><label><input type="checkbox" value="6">6 discos</label><label><input type="checkbox" value="7">7 discos</label><label><input type="checkbox" value="8">8 discos</label><label><input type="checkbox" value="9">9 discos</label></div><p class="prev" id="cFasesInfo"></p></div></div>
      <div class="srow"><div><b>Campeonato aberto</b><small>Desligado, o site não aceita novas partidas oficiais.</small></div><label class="sw" aria-label="Campeonato aberto"><input type="checkbox" id="cAberto"></label></div>
+     <div class="srow"><div><b>Registrar partidas do treino</b><small>Guarda as partidas do modo Treino na aba Treino da planilha, para pesquisa e acompanhamento. Anônimas, a não ser que o aluno já tenha se identificado no campeonato naquele aparelho. Não entram no ranking.</small></div><label class="sw" aria-label="Registrar partidas do treino"><input type="checkbox" id="cTreino" checked></label></div>
      <div class="srow"><div><b>Nomes abreviados (LGPD)</b><small>No Ranking e no Telão aparece “Ana C. S.” em vez do nome completo.</small></div><label class="sw" aria-label="Nomes abreviados"><input type="checkbox" id="cAbrev"></label></div>
      <div class="box-f"><button type="button" class="pri" id="bCfg">Salvar alterações</button></div>
     </div>
@@ -611,11 +612,15 @@ td.vazio{text-align:center;color:var(--mut);padding:28px}
 
    <section class="pane" data-pane="desemp" hidden>
     <div class="pane-h"><div><h2>Desempenho</h2><p>Tempo médio por fase e nível de cada aluno, calculados a partir das partidas do campeonato e do Modo Aula.</p></div>
-     <div class="acts"><select class="fld" id="dFonte" style="width:auto" aria-label="Fonte dos dados"><option value="todos">Campeonato + Aula</option><option value="campeonato">Só campeonato</option><option value="aula">Só Modo Aula</option></select><select class="fld" id="dTurmaF" style="width:auto" aria-label="Turma"><option value="">Todas as turmas</option></select><button type="button" id="dAtualizar">Atualizar</button></div></div>
+     <div class="acts"><select class="fld" id="dFonte" style="width:auto" aria-label="Fonte dos dados"><option value="todos">Todas as partidas</option><option value="campeonato">Só campeonato</option><option value="aula">Só Modo Aula</option><option value="treino">Só treino</option></select><select class="fld" id="dTurmaF" style="width:auto" aria-label="Turma"><option value="">Todas as turmas</option></select><button type="button" id="dAtualizar">Atualizar</button></div></div>
     <div class="kpis" id="dKpis"></div>
     <div class="box"><div class="box-h"><div><h3>Por fase</h3><p>Tempo no relógio, sem penalidades. Eficiência = mínimo de movimentos ÷ movimentos feitos.</p></div></div><div class="scroll"><table class="dt" id="dFases"></table></div></div>
     <div class="box"><div class="box-h"><div><h3>Níveis da turma</h3><p>Quantos alunos estão em cada nível (veja os critérios no fim da página).</p></div></div><div class="box-b" id="dNiveis"></div></div>
     <div class="box"><div class="box-h"><div><h3>Alunos</h3><p id="dAlCont">—</p></div><div class="acts"><input class="fld" id="dBusca" type="search" placeholder="Buscar aluno" style="width:200px" aria-label="Buscar aluno"><button type="button" id="dCopiar">Copiar tabela</button></div></div><div class="scroll"><table class="dt" id="dAlunos"></table></div></div>
+    <div class="box"><div class="box-h"><div><h3>Dados para pesquisa</h3><p>Uma linha por partida (campeonato, Modo Aula e treino), com fase, movimentos, mínimo, eficiência, tempo, erros, dicas, desfazer, reinícios e o nível do participante. Pronto para Excel, R, Python ou SPSS.</p></div></div>
+     <div class="box-b"><label class="chk sw"><input type="checkbox" id="pAnon" checked>Anonimizar (nomes viram P001, P002…; o mesmo aluno mantém o mesmo código)</label>
+      <div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="pri" id="pBaixar">Baixar CSV</button><button type="button" id="pCopiar">Copiar para planilha</button></div>
+      <p class="prev" id="pInfo" style="margin:0">Respeitando a turma escolhida no filtro acima.</p></div></div>
     <details class="box dcrit"><summary>Como os níveis são calculados</summary><div class="box-b">
      <p class="prev" style="margin:0">Cada aluno fica no maior nível que já alcançou em alguma partida (campeonato ou aula):</p>
      <ul class="crit"><li><b class="nv n4">4 · Avançado</b> concluiu 7 discos ou mais com eficiência de 90% ou mais, sem dicas. Indica que generalizou o padrão recursivo.</li>
@@ -745,7 +750,7 @@ const liberada=n=>{const fs=aulaFases(),i=fs.indexOf(n);if(i<0)return false;if(!
 const aulaAtual=()=>{const fs=aulaFases(),m=(SALA&&SALA.melhores)||{};const l=fs.filter(liberada);return l.find(n=>m[n]==null)||l[l.length-1]||fs[0]};
 const listaN=l=>l.length===1?l[0]+' discos':l.slice(0,-1).join(', ')+' e '+l[l.length-1]+' discos';
 const TOK=LS.get('h3d-tok',null)||(()=>{const t='t'+Math.random().toString(36).slice(2,12)+Date.now().toString(36);LS.set('h3d-tok',t);return t})();
-let PLACAR=null;
+let PLACAR=null,TREINO_REG=true;
 let BEST=LS.get('h3d-best',{}),BESTT=LS.get('h3d-bestt',{});
 let MODAL=LS.get('h3d-modal','tempo')==='pontos'?'pontos':'tempo',FINAL=null;
 const porTempo=()=>MODO==='aula'||MODAL==='tempo';
@@ -1092,7 +1097,7 @@ function aplicarModo(){
  if(fin&&S.n!==FINAL.fase&&!S.moves)setFase(FINAL.fase);
  const usadas=fin?finalUsadas():0;
  $('#modoTxt').textContent=fin?(usadas>=FINAL.tentativas?`Grande Final: você já usou ${FINAL.tentativas===1?'a sua tentativa':'as suas '+FINAL.tentativas+' tentativas'}. Acompanhe o resultado no Telão.`:`GRANDE FINAL · ${FINAL.fase} discos · tentativa ${usadas+1} de ${FINAL.tentativas}. Boa sorte, ${P.nome.split(' ')[0]}!`)
-  :aulaM?(SALA?`Aula: ${SALA.nome}${SALA.turma&&!SALA.nome.includes(SALA.turma)?' · '+SALA.turma:''} · ${aulaFases().length>1?'desafios de '+listaN(aulaFases())+'. Jogue quantas vezes quiser: vale a soma dos seus melhores tempos.'+(aulaSeq()?' Os desafios abrem em sequência: conclua um para liberar o próximo.':''):listaN(aulaFases())+'. Jogue quantas vezes quiser: vale o seu melhor tempo final.'} O placar fica no telão da sala.`:'Entre com o código da aula para disputar com a turma.'):camp?(P?`Valendo! ${P.nome} · ${P.turmaNome}. `+(porTempo()?`Vale o menor tempo nas fases de ${listaFases()}.`:'Cada fase concluída vai para o ranking.'):'Identifique-se para jogar valendo.'):'Treino livre: nada é enviado ao ranking. A demonstração fica disponível.';
+  :aulaM?(SALA?`Aula: ${SALA.nome}${SALA.turma&&!SALA.nome.includes(SALA.turma)?' · '+SALA.turma:''} · ${aulaFases().length>1?'desafios de '+listaN(aulaFases())+'. Jogue quantas vezes quiser: vale a soma dos seus melhores tempos.'+(aulaSeq()?' Os desafios abrem em sequência: conclua um para liberar o próximo.':''):listaN(aulaFases())+'. Jogue quantas vezes quiser: vale o seu melhor tempo final.'} O placar fica no telão da sala.`:'Entre com o código da aula para disputar com a turma.'):camp?(P?`Valendo! ${P.nome} · ${P.turmaNome}. `+(porTempo()?`Vale o menor tempo nas fases de ${listaFases()}.`:'Cada fase concluída vai para o ranking.'):'Identifique-se para jogar valendo.'):(backend==='gas'&&TREINO_REG?'Treino livre: não vale no ranking. As partidas ficam registradas de forma anônima para a pesquisa do professor. A demonstração fica disponível.':'Treino livre: nada é enviado ao ranking. A demonstração fica disponível.');
  $('#modoTxt').style.color=fin?'var(--hint)':'';$('#modoTxt').style.fontWeight=fin?'700':'';
  if(precisaId)carregarTurmas();
  if(precisaAula){const m=LS.get('h3d-aula-msg','');if(m&&!$('#aErr').textContent)$('#aErr').textContent=m}
@@ -1176,14 +1181,24 @@ async function flushFila(){
 }
 async function loadRanking(){
  if(backend!=='gas')return;
- try{const r=await gasGet({acao:'ranking'});if(r.ok){rows=r.rows;setModal(r.modalidade);setFT(r.fasesTempo);const fAntes=JSON.stringify(FINAL&&[FINAL.status,FINAL.alunos]);FINAL=r.final||null;if(r.nome){$('#campNome').textContent=r.nome;$('#tlTitulo').textContent=r.nome}renderRank();renderTelao();if(fAntes!==JSON.stringify(FINAL&&[FINAL.status,FINAL.alunos])&&$('#v-jogar').classList.contains('on'))aplicarModo();else{renderPhases();updUI()}if(painelDados){renderFinalLista();renderKpis()}}}
+ try{const r=await gasGet({acao:'ranking'});if(r.ok){rows=r.rows;if(r.treinoRegistro!=null)TREINO_REG=r.treinoRegistro!==false;setModal(r.modalidade);setFT(r.fasesTempo);const fAntes=JSON.stringify(FINAL&&[FINAL.status,FINAL.alunos]);FINAL=r.final||null;if(r.nome){$('#campNome').textContent=r.nome;$('#tlTitulo').textContent=r.nome}renderRank();renderTelao();if(fAntes!==JSON.stringify(FINAL&&[FINAL.status,FINAL.alunos])&&$('#v-jogar').classList.contains('on'))aplicarModo();else{renderPhases();updUI()}if(painelDados){renderFinalLista();renderKpis()}}}
  catch(_){if(!rows)$('#rkSrc').textContent='Sem conexão com o ranking agora. Tentando de novo…'}
 }
 
 /* ---------- envio de resultado ---------- */
+async function treinoSubmit(res){
+ const base='Treino: não vale no ranking (para valer, jogue na aba Campeonato). Recorde salvo neste navegador.';
+ if(backend!=='gas'||!TREINO_REG)return base;
+ const body={acao:'treino',tok:TOK,n:res.n,log:res.log,tempo:res.tempo,err:res.err,dic:res.dic,rein:res.rein,id:cid+'-t-'+res.data};
+ if(P){body.turma=P.turma;body.aluno=P.aluno;body.codigo=P.codigo}
+ for(let i=0;i<2;i++){try{const r=await gas(body);if(r.ok){if(r.gravado===false)return base;
+   return r.anonimo?'Treino registrado de forma anônima para a pesquisa do professor. Não vale no ranking; o recorde fica salvo neste navegador.':`Treino registrado para o acompanhamento do professor (${P?P.nome:'você'}). Não vale no ranking.`}
+  if(!r.retry)return base}catch(_){}await new Promise(z=>setTimeout(z,1200))}
+ return base;
+}
 async function submit(res){
  if(MODO==='aula')return salaSubmit(res);
- if(MODO!=='campeonato')return 'Treino: recorde salvo neste navegador. Para valer no ranking, jogue na aba Campeonato.';
+ if(MODO!=='campeonato')return treinoSubmit(res);
  if(backend!=='gas'||!P)return 'Partida não enviada: entre no campeonato pelo site oficial.';
  const body={acao:'registrar',turma:P.turma,aluno:P.aluno,codigo:P.codigo,cid,n:res.n,log:res.log,tempo:res.tempo,err:res.err,dic:res.dic,rein:res.rein,id:cid+'-'+res.data,final:!!res.final};
  try{const r=await gas(body);
@@ -1351,7 +1366,7 @@ function renderProf(){
  if(local){$('#profSub').textContent='A área do professor funciona no site ebersantana.github.io/hanoi3D.';return}
  if(!senhaProf||!painelDados)return;
  const d=painelDados,abertos=new Set($$('.tc details[open]').map(x=>x.closest('.tc').dataset.t));
- $('#cNome').value=d.config.nome;$('#cAberto').checked=!!d.config.aberto;$('#cModal').value=d.config.modalidade||'tempo';$('#cAbrev').checked=!!d.config.abreviar;renderAula();
+ $('#cNome').value=d.config.nome;$('#cAberto').checked=!!d.config.aberto;$('#cModal').value=d.config.modalidade||'tempo';$('#cAbrev').checked=!!d.config.abreviar;$('#cTreino').checked=d.config.treino!==false;renderAula();
  if(d.config.fases){setFT(d.config.fases);$$('#cFases input').forEach(c=>c.checked=d.config.fases.includes(+c.value));infoFases()}
  if(d.final){if(!finalEditado){finalSel=new Set(d.final.alunos);$('#fFase').value=String(d.final.fase);$('#fTent').value=String(Math.min(3,d.final.tentativas))}const st={nao:'fechada',aberta:'ABERTA',encerrada:'encerrada'}[d.final.status];$('#fStatus').textContent=st;$('#fStatus').classList.toggle('of',d.final.status==='aberta')}
  renderFinalLista();
@@ -1441,6 +1456,18 @@ function renderDesAlunos(){
 function fmtDur(s){if(s==null)return '—';if(s<60)return fmtS(s);const m=Math.floor(s/60),r=Math.round(s-m*60);return `${m} min ${String(r).padStart(2,'0')} s`}
 const nf1=v=>v==null?'—':String(v).replace('.',',');
 $('#dAtualizar').onclick=loadDesempenho;$('#dFonte').onchange=loadDesempenho;$('#dTurmaF').onchange=loadDesempenho;$('#dBusca').addEventListener('input',renderDesAlunos);
+async function dadosPesquisa(){
+ const r=await gas({acao:'admin',senha:senhaProf,op:'pesquisa',anonimo:$('#pAnon').checked,turma:$('#dTurmaF').value});
+ if(!r.ok)throw new Error(r.msg||'erro');
+ const H=['Fonte','Data e hora (UTC)','Turma','Participante','Identificado','Fase (discos)','Mínimo','Movimentos','Eficiência (%)','Tempo (s)','Tempo final (s)','Erros','Dicas','Desfazer','Reinícios','Nível do participante'];
+ const K=['fonte','data','turma','participante','identificado','fase','minimo','movimentos','eficiencia','tempo','tempoFinal','erros','dicas','desfazer','reinicios','nivelParticipante'];
+ return {n:r.linhas.length,linhas:[H].concat(r.linhas.map(l=>K.map(k=>k==='identificado'?(l[k]?'sim':'não'):l[k])))};
+}
+const csvCel=v=>{v=v==null?'':String(v);if(typeof v==='string'&&/^\d+\.\d+$/.test(v))v=v.replace('.',',');return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+$('#pBaixar').onclick=async()=>{try{profMsg('Gerando os dados…');const d=await dadosPesquisa();const csv=d.linhas.map(r=>r.map(csvCel).join(';')).join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}));a.download=`hanoi3d-pesquisa-${new Date().toLocaleDateString('pt-BR').split('/').reverse().join('-')}.csv`;document.body.append(a);a.click();a.remove();
+ profMsg(`${d.n} partida${d.n===1?'':'s'} exportada${d.n===1?'':'s'}.`)}catch(e){profMsg('Não foi possível gerar os dados.',true)}};
+$('#pCopiar').onclick=async()=>{try{const d=await dadosPesquisa();await navigator.clipboard.writeText(d.linhas.map(r=>r.map(v=>String(v??'').replace(/^(\d+)\.(\d+)$/,'$1,$2')).join('\t')).join('\n'));profMsg(`${d.n} partidas copiadas: cole direto numa planilha.`)}catch(_){profMsg('Não foi possível copiar.',true)}};
 $('#dCopiar').onclick=async()=>{if(!DESEMP)return;const L=[['Aluno','Turma','Nível','Maior fase','Eficiência (%)','Melhor tempo (s)','Partidas','Dicas','Erros']].concat(DESEMP.alunos.map(a=>[a.nome,a.turma,a.nivel+' - '+NIVEL[a.nivel],a.maiorFase,a.eficiencia,a.melhorTempo,a.partidas,a.dicas,a.erros]));
  try{await navigator.clipboard.writeText(L.map(r=>r.join('\t')).join('\n'));profMsg('Tabela copiada: cole direto numa planilha.')}catch(_){profMsg('Não foi possível copiar.',true)}};
 $('#bProfSair').onclick=()=>{senhaProf=null;painelDados=null;try{sessionStorage.removeItem('h3d-prof')}catch(_){}renderProf()};
@@ -1460,7 +1487,7 @@ const fasesMarcadas=()=>$$('#cFases input:checked').map(c=>+c.value);
 function infoFases(){const f=fasesMarcadas(),mov=f.reduce((a,n)=>a+minOf(n),0);$('#cFasesInfo').textContent=f.length?`${f.length} fase${f.length>1?'s':''} · ${mov} movimentos no mínimo · cerca de ${Math.max(1,Math.round(mov*1.2/60))}–${Math.max(2,Math.round(mov*4/60))} min para completar todas`:'Escolha pelo menos uma fase.'}
 $('#cFases').addEventListener('change',infoFases);
 $('#bCfg').onclick=async()=>{const fases=fasesMarcadas();if(!fases.length){profMsg('Escolha pelo menos uma fase.',true);return}
- if(await admAcao('config',{nome:$('#cNome').value.trim(),aberto:$('#cAberto').checked,modalidade:$('#cModal').value,fases,abreviar:$('#cAbrev').checked})){setModal($('#cModal').value);setFT(fases);loadRanking()}};
+ if(await admAcao('config',{nome:$('#cNome').value.trim(),aberto:$('#cAberto').checked,modalidade:$('#cModal').value,fases,abreviar:$('#cAbrev').checked,treino:$('#cTreino').checked})){TREINO_REG=$('#cTreino').checked;setModal($('#cModal').value);setFT(fases);loadRanking()}};
 let finalSel=new Set(),finalEditado=false;
 function renderFinalLista(){
  if(!painelDados)return;

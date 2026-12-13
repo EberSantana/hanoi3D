@@ -48,6 +48,14 @@ Plataforma web para campeonatos escolares de **Torre de Hanói em 3D**, com modo
 
 Tempo médio, mediana, movimentos, eficiência e erros por fase, e o **nível de cada aluno** (1 Inicial · 2 Em desenvolvimento · 3 Proficiente · 4 Avançado), calculados a partir das partidas do campeonato e do Modo Aula. Filtros por fonte e turma; a tabela pode ser copiada para planilha. Critérios: 4 = 7+ discos com eficiência ≥ 90% sem dicas; 3 = 5+ discos com ≥ 85% sem dicas; 2 = 4+ discos com ≥ 60%; 1 = demais. Indicadores pedagógicos, não um teste padronizado.
 
+## Dados para pesquisa (treino registrado)
+
+As partidas do **Treino** também são gravadas na aba `Treino` da planilha (data, aparelho, fase, mínimo, movimentos, eficiência, tempo, erros, dicas, desfazer, reinícios e o log de movimentos). Ficam **anônimas** (identificadas só por um código do aparelho), a não ser que o aluno já tenha se identificado no campeonato naquele aparelho. Não entram no ranking. O professor liga ou desliga o registro em *Campeonato → Registrar partidas do treino* (chave `treino_registro`).
+
+Em *Desempenho → Dados para pesquisa* o professor baixa um CSV (ou copia para planilha) com **uma linha por partida** de todas as fontes (campeonato, Modo Aula e treino). Com *Anonimizar*, os nomes viram P001, P002…, e o mesmo aluno mantém o mesmo código. O arquivo abre direto no Excel, R, Python ou SPSS.
+
+> Para publicar resultados com dados de alunos, a pesquisa normalmente precisa de aprovação do Comitê de Ética (CEP/Plataforma Brasil) e de TCLE/TALE.
+
 ## Modo Aula
 
 1. **Professor → Modo Aula:** escolhe a **turma**, marca um ou mais **desafios** (3 a 9 discos) e, se quiser, dá um nome para a aula. Clica em **Abrir aula** e recebe um código de 5 letras.
@@ -146,6 +154,7 @@ Navegador (GitHub Pages)                    Google Apps Script (Web App)        
 |---|---|
 | `nome` | Nome exibido no site e no Telão |
 | `aberto` | `SIM` aceita partidas oficiais · `NÃO` encerra o campeonato |
+| `treino_registro` | `SIM` grava as partidas do treino na aba `Treino` (pesquisa) · `NAO` não grava |
 | `senha_professor` | Senha da área do professor (pode ser trocada pelo painel) |
 
 ---
@@ -160,6 +169,7 @@ python3 tests/e2e.py                   # jogo no navegador (Playwright)
 node tools/dev_server.mjs 8787 &       # servidor local com planilha simulada
 python3 tests/e2e_campeonato.py        # fluxo completo professor → aluno → ranking
 python3 tests/e2e_aula.py              # Modo Aula: abrir aula → alunos → placar → encerrar
+python3 tests/e2e_treino.py            # treino registrado → Desempenho → exportação para pesquisa
 ```
 
 | Suíte | Cobertura |
@@ -168,6 +178,7 @@ python3 tests/e2e_aula.py              # Modo Aula: abrir aula → alunos → pl
 | `server.test.mjs` | Turmas, alunos, códigos, identificação, registro, recusa de trapaças, duplicidade, ranking, área do professor, injeção de fórmulas e requisições malformadas |
 | `e2e.py` | As 6 fases resolvidas pelo teclado; erros, desfazer, dica, demonstração, cronômetro, cliques rápidos, clique 3D, 1.500 ações aleatórias, celular e tablet |
 | `e2e_aula.py` | Professor abre a aula → alunos entram com código e nome → jogam → placar ao vivo, nome repetido, código errado, XSS, nada na planilha, encerramento e celular |
+| `e2e_treino.py` | Treino anônimo gravado na aba Treino, filtro "Só treino" no Desempenho, exportação anonimizada (CSV) e registro desligado pelo professor |
 | `e2e_campeonato.py` | Professor cria e edita a turma → aluno entra (Turma → Nome → Código) → joga → planilha, Ranking e Telão; troca de código, campeonato encerrado, XSS e celular |
 
 ---
