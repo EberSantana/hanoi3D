@@ -23,7 +23,7 @@ Plataforma web para campeonatos escolares de **Torre de Hanói em 3D**, com modo
 
 | Área | Recursos |
 |---|---|
-| **Jogo** | Cena 3D (Three.js) com câmera girável, discos animados e destaque dos pinos permitidos e proibidos; 6 fases, de 3 a 8 discos; jogo por clique, toque ou teclado |
+| **Jogo** | Cena 3D (Three.js) com câmera girável, discos animados e destaque dos pinos permitidos e proibidos; 7 fases, de 3 a 9 discos (9 = Lenda, 511 movimentos); jogo por clique, toque ou teclado |
 | **Telemetria** | Cronômetro, movimentos, eficiência, erros de regra, dicas, desfazer e reinícios |
 | **Ajudas** | Dica com o próximo movimento ótimo a partir de qualquer posição, desfazer e demonstração automática da solução (só no Treino) |
 | **Treino** | Jogo livre; o recorde fica salvo no navegador |
@@ -46,7 +46,7 @@ Plataforma web para campeonatos escolares de **Torre de Hanói em 3D**, com modo
 
 ## Modo Aula
 
-1. **Professor → Modo Aula:** escolhe a **turma**, marca um ou mais **desafios** (3 a 8 discos) e, se quiser, dá um nome para a aula. Clica em **Abrir aula** e recebe um código de 5 letras.
+1. **Professor → Modo Aula:** escolhe a **turma**, marca um ou mais **desafios** (3 a 9 discos) e, se quiser, dá um nome para a aula. Clica em **Abrir aula** e recebe um código de 5 letras.
 2. **Professor → Abrir placar no telão:** projeta o placar ao vivo, com o código e o endereço do site em destaque.
 3. **Alunos → aba Aula:** digitam o código e **escolhem o próprio nome na lista da turma**. O link `…/hanoi3D/#aula-CÓDIGO` já preenche o código. Em aula sem turma, o aluno digita o primeiro nome (nomes repetidos são recusados).
 4. Com **Liberar em sequência** (padrão), o aluno só abre o próximo desafio depois de concluir o anterior (o servidor também confere). Cada aluno joga quantas vezes quiser; vale o **melhor tempo final** (relógio + penalidades) em cada desafio, validado no servidor como no campeonato. Com vários desafios, o placar soma os melhores tempos e coloca à frente quem completou mais desafios.

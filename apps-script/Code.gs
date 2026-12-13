@@ -17,7 +17,7 @@
  * ARQUIVO GERADO por tools/build_gas.py — edite Code.template.gs.
  */
 const SHEET_ID = '1mnSHH4GPM7WLbfdL-o3YDxWqU6c1AATDqQVsGFsf4-M';
-const FASES = [3, 4, 5, 6, 7, 8];
+const FASES = [3, 4, 5, 6, 7, 8, 9];
 const FASES_TEMPO_PADRAO = [3, 4, 5, 6];   // fases que valem na modalidade Tempo (o professor pode mudar)
 const AO_VIVO_TTL = 120;                  // segundos que o estado ao vivo de um finalista fica guardado
 const SEG_MIN_POR_MOV = 0.3;        // tempo mínimo plausível por movimento (animação do jogo ≈ 0,4 s)
@@ -28,7 +28,7 @@ const CAB = {
   Alunos: ['ID', 'ID da turma', 'Matrícula', 'Nome'],
   Tentativas: ['Data/hora', 'ID da turma', 'Turma', 'ID do aluno', 'Nome', 'Fase (discos)', 'Movimentos', 'Desfazer', 'Tempo (s)', 'Erros', 'Dicas', 'Reinícios', 'Pontos', 'Cliente', 'ID do envio', 'Log de movimentos', 'Grande Final', 'Tempo final (s)'],
   Aula: ['Data/hora', 'Código da aula', 'Nome da aula', 'Turma', 'Fase (discos)', 'Aluno', 'ID do aluno', 'Aparelho', 'Tempo (s)', 'Penalidades (s)', 'Tempo final (s)', 'Movimentos', 'Erros', 'Dicas', 'Desfazer', 'ID do envio', 'Log de movimentos'],
-  Ranking: ['Posição', 'Nome', 'Turma', '3 discos', '4 discos', '5 discos', '6 discos', '7 discos', '8 discos', 'Total', 'Desempate', 'Última partida']
+  Ranking: ['Posição', 'Nome', 'Turma', '3 discos', '4 discos', '5 discos', '6 discos', '7 discos', '8 discos', '9 discos', 'Total', 'Desempate', 'Última partida']
 };
 // colunas (1-based) da aba Tentativas
 // colunas (1-based) da aba Aula
@@ -216,7 +216,7 @@ function finalCfg() {
   const st = String(c.final_status || '').trim().toUpperCase();
   return {
     status: st === 'ABERTA' ? 'aberta' : st === 'ENCERRADA' ? 'encerrada' : 'nao',
-    fase: Math.min(8, Math.max(3, inteiro(c.final_fase) || 5)),
+    fase: Math.min(9, Math.max(3, inteiro(c.final_fase) || 5)),
     tentativas: Math.min(5, Math.max(1, inteiro(c.final_tentativas) || 1)),
     alunos: String(c.final_alunos || '').split(',').map(function (x) { return x.trim(); }).filter(String)
   };
@@ -398,7 +398,7 @@ function salaPublica(s) {
 function salvarSala(b) {
   if (b.fechar) { setConfig('aula_status', 'NAO'); cache().remove('sala'); return { ok: true, msg: 'Aula encerrada. O placar saiu do telão; os resultados ficam na aba Aula da planilha.' }; }
   const fs = fasesDe(b.fases != null ? b.fases : b.fase);
-  if (!fs.length || (b.fase != null && b.fases == null && FASES.indexOf(inteiro(b.fase)) < 0)) return { ok: false, msg: 'Fase da aula inválida: escolha pelo menos um desafio (3 a 8 discos).' };
+  if (!fs.length || (b.fase != null && b.fases == null && FASES.indexOf(inteiro(b.fase)) < 0)) return { ok: false, msg: 'Fase da aula inválida: escolha pelo menos um desafio (3 a 9 discos).' };
   let turma = null;
   if (b.turma) {
     const t = turmas().filter(function (x) { return x.id === String(b.turma); })[0];

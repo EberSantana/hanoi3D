@@ -48,7 +48,7 @@ test('estado inicial: todos os discos no pino A, do maior para o menor', () => {
 });
 
 test('mínimo de movimentos = 2^n − 1', () => {
-  assert.deepEqual([3, 4, 5, 6, 7, 8].map(Engine.min), [7, 15, 31, 63, 127, 255]);
+  assert.deepEqual([3, 4, 5, 6, 7, 8, 9].map(Engine.min), [7, 15, 31, 63, 127, 255, 511]);
 });
 
 test('regra de movimento: todos os 6 movimentos em todos os 3^n estados (n = 1..8)', () => {
@@ -114,7 +114,7 @@ test('discos todos no pino B NÃO contam como vitória', () => {
 });
 
 test('pontuação: limites, penalidades e monotonicidade', () => {
-  for (const n of [3, 4, 5, 6, 7, 8]) {
+  for (const n of [3, 4, 5, 6, 7, 8, 9]) {
     const m = Engine.min(n);
     assert.equal(Engine.pts(n, m, 0.5, 0, 0, 0), 1000 * (n - 2), 'perfeito = máximo');
     assert.ok(Engine.pts(n, m + 2, 1, 0, 0, 0) < Engine.pts(n, m, 1, 0, 0, 0), 'mais movimentos → menos pontos');

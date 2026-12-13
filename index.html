@@ -11,7 +11,7 @@
 <meta property="og:url" content="https://ebersantana.github.io/hanoi3D/">
 <meta property="og:type" content="website">
 
-<meta name="claude:search" content="Plataforma de campeonato da Torre de Hanói em 3D: o jogador se identifica, escolhe uma fase de 3 a 8 discos e move os discos coloridos entre três pinos numa cena 3D girável. Mostra cronômetro, movimentos, eficiência, dicas e pontuação, com ranking compartilhado e um modo Telão para projetar a classificação ao vivo. Parecido com um jogo de quebra-cabeça clássico em mesa de madeira, com fundo verde-escuro.">
+<meta name="claude:search" content="Plataforma de campeonato da Torre de Hanói em 3D: o jogador se identifica, escolhe uma fase de 3 a 9 discos e move os discos coloridos entre três pinos numa cena 3D girável. Mostra cronômetro, movimentos, eficiência, dicas e pontuação, com ranking compartilhado e um modo Telão para projetar a classificação ao vivo. Parecido com um jogo de quebra-cabeça clássico em mesa de madeira, com fundo verde-escuro.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -558,7 +558,7 @@ td.vazio{text-align:center;color:var(--mut);padding:28px}
      <div class="srow"><div><b>Nome do campeonato</b><small>Aparece no topo do site e no Telão.</small></div><input class="fld" id="cNome" maxlength="80"></div>
      <div class="srow"><div><b>Modalidade</b><small>Como a classificação é calculada.</small></div><select class="fld" id="cModal"><option value="tempo">Tempo: menor tempo final vence</option><option value="pontos">Pontos: maior pontuação vence</option></select></div>
      <div class="srow"><div><b>Fases que valem</b><small>Na modalidade Tempo, soma o melhor tempo de cada fase marcada. As demais viram fases de honra.</small></div>
-      <div style="display:grid;gap:8px"><div id="cFases" class="chips"><label><input type="checkbox" value="3">3 discos</label><label><input type="checkbox" value="4">4 discos</label><label><input type="checkbox" value="5">5 discos</label><label><input type="checkbox" value="6">6 discos</label><label><input type="checkbox" value="7">7 discos</label><label><input type="checkbox" value="8">8 discos</label></div><p class="prev" id="cFasesInfo"></p></div></div>
+      <div style="display:grid;gap:8px"><div id="cFases" class="chips"><label><input type="checkbox" value="3">3 discos</label><label><input type="checkbox" value="4">4 discos</label><label><input type="checkbox" value="5">5 discos</label><label><input type="checkbox" value="6">6 discos</label><label><input type="checkbox" value="7">7 discos</label><label><input type="checkbox" value="8">8 discos</label><label><input type="checkbox" value="9">9 discos</label></div><p class="prev" id="cFasesInfo"></p></div></div>
      <div class="srow"><div><b>Campeonato aberto</b><small>Desligado, o site não aceita novas partidas oficiais.</small></div><label class="sw" aria-label="Campeonato aberto"><input type="checkbox" id="cAberto"></label></div>
      <div class="srow"><div><b>Nomes abreviados (LGPD)</b><small>No Ranking e no Telão aparece “Ana C. S.” em vez do nome completo.</small></div><label class="sw" aria-label="Nomes abreviados"><input type="checkbox" id="cAbrev"></label></div>
      <div class="box-f"><button type="button" class="pri" id="bCfg">Salvar alterações</button></div>
@@ -568,7 +568,7 @@ td.vazio{text-align:center;color:var(--mut);padding:28px}
    <section class="pane" data-pane="final" hidden>
     <div class="pane-h"><div><h2>Grande Final</h2><p>Disputa presencial entre os melhores da classificatória, acompanhada ao vivo no Telão.</p></div><div class="acts"><span class="tag" id="fStatus">fechada</span></div></div>
     <div class="box">
-     <div class="srow"><div><b>Fase da final</b><small>Todos os finalistas jogam a mesma quantidade de discos.</small></div><select class="fld" id="fFase"><option value="3">3 discos · Aprendiz</option><option value="4">4 discos · Explorador</option><option value="5" selected>5 discos · Estrategista</option><option value="6">6 discos · Especialista</option><option value="7">7 discos · Mestre</option><option value="8">8 discos · Grão-Mestre</option></select></div>
+     <div class="srow"><div><b>Fase da final</b><small>Todos os finalistas jogam a mesma quantidade de discos.</small></div><select class="fld" id="fFase"><option value="3">3 discos · Aprendiz</option><option value="4">4 discos · Explorador</option><option value="5" selected>5 discos · Estrategista</option><option value="6">6 discos · Especialista</option><option value="7">7 discos · Mestre</option><option value="8">8 discos · Grão-Mestre</option><option value="9">9 discos · Lenda</option></select></div>
      <div class="srow"><div><b>Tentativas</b><small>Vale o melhor tempo final entre as tentativas.</small></div><select class="fld" id="fTent"><option value="1">Tentativa única</option><option value="2">2 tentativas</option><option value="3">Melhor de 3</option></select></div>
     </div>
     <div class="box">
@@ -586,7 +586,7 @@ td.vazio{text-align:center;color:var(--mut);padding:28px}
     <div class="box">
      <div class="box-h"><div><h3>Nova aula</h3><p>Os alunos entram na aba <b>Aula</b> com o código e escolhem o nome na lista da turma.</p></div></div>
      <div class="srow"><div><b>Turma</b><small>Sem turma, cada aluno digita o primeiro nome.</small></div><select class="fld" id="aTurma"><option value="">Sem turma (alunos digitam o nome)</option></select></div>
-     <div class="srow"><div><b>Desafios</b><small>Marque um ou mais. Com vários, vale a soma dos melhores tempos.</small></div><div style="display:grid;gap:8px"><div id="aFases" class="chips"><label><input type="checkbox" value="3">3 discos</label><label><input type="checkbox" value="4" checked>4 discos</label><label><input type="checkbox" value="5">5 discos</label><label><input type="checkbox" value="6">6 discos</label><label><input type="checkbox" value="7">7 discos</label><label><input type="checkbox" value="8">8 discos</label></div><p class="prev" id="aFasesInfo"></p></div></div>
+     <div class="srow"><div><b>Desafios</b><small>Marque um ou mais. Com vários, vale a soma dos melhores tempos.</small></div><div style="display:grid;gap:8px"><div id="aFases" class="chips"><label><input type="checkbox" value="3">3 discos</label><label><input type="checkbox" value="4" checked>4 discos</label><label><input type="checkbox" value="5">5 discos</label><label><input type="checkbox" value="6">6 discos</label><label><input type="checkbox" value="7">7 discos</label><label><input type="checkbox" value="8">8 discos</label><label><input type="checkbox" value="9">9 discos</label></div><p class="prev" id="aFasesInfo"></p></div></div>
      <div class="srow"><div><b>Liberar em sequência</b><small>O aluno só abre o próximo desafio depois de concluir o anterior.</small></div><label class="sw" aria-label="Liberar desafios em sequência"><input type="checkbox" id="aSeq" checked></label></div>
      <div class="srow"><div><b>Nome da aula</b><small>Opcional. Aparece no placar.</small></div><input class="fld" id="aNome" maxlength="60" placeholder="ex.: Lógica · aula 12"></div>
      <div class="box-f"><button type="button" class="pri" id="aAbrir">Abrir aula</button></div>
@@ -697,7 +697,7 @@ const Engine=(()=>{
 })();
 /*/ENGINE*/
 
-const FASES=[3,4,5,6,7,8], PEGS=['A','B','C'], minOf=Engine.min;
+const FASES=[3,4,5,6,7,8,9], PEGS=['A','B','C'], minOf=Engine.min;
 const fmt=s=>{s=Math.max(0,s);const m=Math.floor(s/60),r=s-m*60;return String(m).padStart(2,'0')+':'+r.toFixed(1).padStart(4,'0')};
 const nf=v=>Number(v||0).toLocaleString('pt-BR');
 const norm=s=>String(s||'').trim().replace(/\s+/g,' ').toLowerCase();
@@ -980,7 +980,7 @@ function showWin(r,rec){
  const L=porTempo()||r.final?[['Tempo no relógio',fmtS(r.tempo)],['Penalidades',pen?'+'+fmtS(pen):'nenhuma'],['Tempo final',fmtS(r.tf)],['Movimentos',`${r.mov} (mínimo ${min})`],['Erros de regra',r.err],['Dicas',r.dic],['Desfazer',r.und]]
   :[['Movimentos',`${r.mov} (mínimo ${min})`],['Eficiência',Math.round(Math.min(1,min/r.mov)*100)+'%'],['Tempo',fmt(r.tempo)],['Erros de regra',r.err],['Dicas',r.dic],['Desfazer',r.und],['Reinícios',r.rein]];
  $('#wBrk').innerHTML=L.map(([a,b])=>`<div><span>${a}</span><b>${esc(b)}</b></div>`).join('');
- const prox=MODO==='aula'?aulaFases().find(x=>x>r.n):r.n+1;$('#bWinNext').hidden=r.n>=8||r.final||!prox;$('#bWinNext').dataset.n=prox||'';$('#bWinAgain').hidden=r.final&&finalUsadas()+1>=FINAL.tentativas;
+ const prox=MODO==='aula'?aulaFases().find(x=>x>r.n):r.n+1;$('#bWinNext').hidden=r.n>=9||r.final||!prox;$('#bWinNext').dataset.n=prox||'';$('#bWinAgain').hidden=r.final&&finalUsadas()+1>=FINAL.tentativas;
  openDlg('#dWin');setTimeout(()=>($('#bWinNext').hidden?$('#bWinAgain'):$('#bWinNext')).focus(),50);
 }
 
@@ -1005,7 +1005,7 @@ function updUI(){
  $('#bUndo').disabled=S.done||S.demo||!S.hist.length;$('#bDica').disabled=S.done||S.demo;
 }
 setInterval(()=>{if(S.running){$('#hTempo').textContent=fmt(elapsed());updUI()}},100);
-const NOMES={3:'Aprendiz',4:'Explorador',5:'Estrategista',6:'Especialista',7:'Mestre',8:'Grão-Mestre'};
+const NOMES={3:'Aprendiz',4:'Explorador',5:'Estrategista',6:'Especialista',7:'Mestre',8:'Grão-Mestre',9:'Lenda'};
 function renderPhases(){
  const fin=isFinalista(),honra=n=>MODO==='campeonato'&&porTempo()&&!FT.includes(n);
  $('#phases').innerHTML=FASES.map(n=>{const b=bestDe(n),off=(fin&&n!==FINAL.fase)||(emAula()&&!liberada(n));
@@ -1033,7 +1033,7 @@ document.addEventListener('keydown',e=>{
  else if(k==='z'){e.preventDefault();undo()}else if(k==='h'){e.preventDefault();dica()}else if(k==='r'){e.preventDefault();pedirReset()}
  else if(k==='escape'){cancelSel(true);banner('Seleção cancelada.')}
 });
-$('#bWinNext').onclick=()=>{closeDlg('#dWin');const n=Math.min(8,+$('#bWinNext').dataset.n||S.n+1);if(emAula())pedirFase(n);else setFase(n)};
+$('#bWinNext').onclick=()=>{closeDlg('#dWin');const n=Math.min(9,+$('#bWinNext').dataset.n||S.n+1);if(emAula())pedirFase(n);else setFase(n)};
 $('#bWinAgain').onclick=()=>{closeDlg('#dWin');newRound(false)};
 $('#bWinRank').onclick=()=>{closeDlg('#dWin');location.hash=MODO==='aula'?'placar':'ranking'};
 $('#dWin').addEventListener('close',()=>{});
@@ -1184,13 +1184,13 @@ function renderRank(){
  const q=norm($('#fBusca').value),tf=sel.value;
  const list=all.map((r,i)=>({...r,pos:i+1})).filter(r=>(!tf||r.turma===tf)&&(!q||norm(r.nome).includes(q)));
  $('#rkHead').innerHTML=T4?`<tr><th>#</th><th>Competidor</th><th>Turma</th>${FT.map(n=>`<th class="n">${n}</th>`).join('')}<th class="n">Fases</th><th class="n">Penalidades</th><th class="n">Tempo total</th></tr>`
-  :'<tr><th>#</th><th>Competidor</th><th>Turma</th><th class="n">3</th><th class="n">4</th><th class="n">5</th><th class="n">6</th><th class="n">7</th><th class="n">8</th><th class="n">Total</th></tr>';
+  :`<tr><th>#</th><th>Competidor</th><th>Turma</th>${FASES.map(n=>`<th class="n">${n}</th>`).join('')}<th class="n">Total</th></tr>`;
  $('#rkNota').textContent=T4?`Modalidade Tempo: melhor tempo final (com penalidades) em cada fase de ${listaFases()}. Só disputa o pódio quem completou as ${NF()} fases. Desempate: menos penalidades → melhor tempo nos ${FT[FT.length-1]} discos → quem concluiu primeiro.`
-  :'Colunas 3 a 8: melhor pontuação em cada fase (número de discos). O total soma as melhores marcas.';
+  :'Colunas 3 a 9: melhor pontuação em cada fase (número de discos). O total soma as melhores marcas.';
  $('#rkSrc').textContent=rows?`Ranking oficial · modalidade ${T4?'Tempo':'Pontos'} · ${all.length} competidor${all.length===1?'':'es'}`:(backend==='local'?'O ranking oficial fica no site ebersantana.github.io/hanoi3D.':'Carregando ranking…');
  const linha=r=>T4?`${FT.map(n=>`<td class="n">${r.tfases&&r.tfases[n]?fmtS(r.tfases[n].tf):'—'}</td>`).join('')}<td class="n">${r.completas||0}/${NF()}</td><td class="n">${fmtS(r.penTotal||0)}</td><td class="n tot">${completo(r)?fmtS(r.totalTempo):'—'}</td>`
   :`${FASES.map(n=>`<td class="n">${r.fases&&r.fases[n]?nf(r.fases[n].pts):'—'}</td>`).join('')}<td class="n tot">${nf(r.total)}</td>`;
- $('#rkBody').innerHTML=list.length?list.map(r=>`<tr class="${isMe(r)?'me':''}"><td class="pos">${T4&&!completo(r)?'—':r.pos+'º'}</td><td>${esc(r.nome)}</td><td>${esc(r.turma||'—')}</td>${linha(r)}</tr>`).join(''):`<tr><td colspan="10" class="vazio">Nenhum competidor ainda. Seja o primeiro a concluir uma fase!</td></tr>`;
+ $('#rkBody').innerHTML=list.length?list.map(r=>`<tr class="${isMe(r)?'me':''}"><td class="pos">${T4&&!completo(r)?'—':r.pos+'º'}</td><td>${esc(r.nome)}</td><td>${esc(r.turma||'—')}</td>${linha(r)}</tr>`).join(''):`<tr><td colspan="12" class="vazio">Nenhum competidor ainda. Seja o primeiro a concluir uma fase!</td></tr>`;
 }
 $('#fBusca').addEventListener('input',renderRank);$('#fTurma').addEventListener('change',renderRank);
 const MED={1:{c:['#fff6c2','#f7d35a','#d4a017','#8a6100'],r:['#d32f2f','#8e0000','#ffd54f']},2:{c:['#ffffff','#e3e8ee','#a9b2bd','#5f6873'],r:['#2f6fe8','#123f9e','#e8eef5']},3:{c:['#ffe0c4','#eba36a','#b8642c','#6e340d'],r:['#f07a2a','#a84508','#ffc499']}};

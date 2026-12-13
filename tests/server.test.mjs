@@ -256,8 +256,8 @@ test('TEMPO: aba Ranking mostra tempos e "incompleto (x/4)"', () => {
   post(base(3, 'Ana Souza', { tempo: 5 }));
   const linha = sheets.Ranking.d[1];
   assert.equal(linha[3], 5);
-  assert.equal(linha[9], 'incompleto (1/4)');
-  assert.match(String(linha[10]), /penalidades/);
+  assert.equal(linha[10], 'incompleto (1/4)');
+  assert.match(String(linha[11]), /penalidades/);
 });
 
 /* ========================== Grande Final ========================== */
@@ -270,7 +270,7 @@ function comFinal() {
 test('final: exige pelo menos 2 finalistas e parâmetros válidos', () => {
   const { admin, ids } = comFinal();
   assert.equal(admin('final', { status: 'aberta', fase: 5, tentativas: 1, alunos: [ids[0]] }).ok, false);
-  assert.equal(admin('final', { status: 'aberta', fase: 9, tentativas: 1, alunos: ids }).ok, false);
+  assert.equal(admin('final', { status: 'aberta', fase: 10, tentativas: 1, alunos: ids }).ok, false);
   assert.equal(admin('final', { status: 'aberta', fase: 5, tentativas: 9, alunos: ids }).ok, false);
   assert.equal(admin('final', { status: 'xx', fase: 5, tentativas: 1, alunos: ids }).ok, false);
   const r = admin('final', { status: 'aberta', fase: 5, tentativas: 1, alunos: [...ids, 'inexistente', ids[0]] });
@@ -332,7 +332,7 @@ test('planilha antiga (sem colunas novas) é atualizada e continua funcionando',
 test('professor escolhe as fases que valem (ex.: 3, 4 e 5); total, completas e desempate seguem a escolha', () => {
   const { admin, post, get, sheets, base } = comTurma();
   assert.equal(admin('config', { fases: [] }).ok, false);
-  assert.equal(admin('config', { fases: [9, 'x'] }).ok, false);
+  assert.equal(admin('config', { fases: [10, 'x'] }).ok, false);
   const r = admin('config', { fases: [5, 3, 4, 4] });
   assert.deepEqual(r.config.fases, [3, 4, 5]);
   assert.deepEqual(get().fasesTempo, [3, 4, 5]);
@@ -342,7 +342,7 @@ test('professor escolhe as fases que valem (ex.: 3, 4 e 5); total, completas e d
   assert.equal(row.completas, 3); assert.equal(row.totalTempo, 60);
   assert.equal(row.tfases[6], undefined, 'fase não escolhida não entra');
   post(base(3, 'Bruno Lima', { tempo: 10 }));
-  assert.equal(sheets.Ranking.d[2][9], 'incompleto (1/3)');
+  assert.equal(sheets.Ranking.d[2][10], 'incompleto (1/3)');
 });
 
 test('desempate usa a fase mais difícil escolhida', () => {
@@ -487,7 +487,7 @@ test('aula: nova sala troca o código e zera o placar; nome com HTML volta como 
   assert.equal(get({ acao: 'sala' }).placar[0].nick, '<b>Ana</b>');
   const r = admin('sala', { abrir: true, fase: 5, nome: 'Outra' });
   assert.notEqual(r.sala.cod, cod); assert.deepEqual(r.sala.placar, []); assert.equal(r.sala.fase, 5);
-  assert.match(admin('sala', { abrir: true, fase: 9 }).msg, /Fase/);
+  assert.match(admin('sala', { abrir: true, fase: 10 }).msg, /Fase/);
 });
 
 test('aula: cada partida fica guardada na aba Aula (e continua lá depois de encerrar)', () => {
@@ -548,7 +548,7 @@ test('aula por turma: aluno digita o código, recebe a lista da turma e escolhe 
 
 test('aula com vários desafios: aluno escolhe a fase; placar soma os melhores tempos e prioriza quem completou mais', () => {
   const env = mockEnv();
-  const ab = env.admin('sala', { abrir: true, fases: [5, 3, 3, 9, 4] });
+  const ab = env.admin('sala', { abrir: true, fases: [5, 3, 3, 10, 4] });
   assert.equal(ab.ok, true, ab.msg); assert.deepEqual(ab.sala.fases, [3, 4, 5]);
   const cod = ab.sala.cod;
   const entrar = (tok, nick) => env.post({ acao: 'salaEntrar', cod, tok, nick });
