@@ -87,7 +87,8 @@ async def main():
             await pg.wait_for_selector('#dWin[open]', timeout=5000)
             txt = (await pg.text_content('#wPts')).strip()
             if txt.endswith(' s'):
-                ui = float(txt[:-2].replace('.', '').replace(',', '.'))
+                mm, _, ss = txt[:-2].rpartition(' min ')
+                ui = (int(mm) * 60 if mm else 0) + float(ss.replace('.', '').replace(',', '.'))
                 exp = await pg.evaluate(f"window.__H3D.Engine.tempoFinal({n},{st['moves']},+window.__H3D.S.tAcc.toFixed(1),0,0,0)")
                 check(f'{n} discos: tempo final exibido = fórmula ({exp} s)', abs(ui - exp) < 0.051, txt)
             else:

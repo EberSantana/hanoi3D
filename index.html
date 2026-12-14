@@ -743,6 +743,7 @@ dialog::backdrop{background:rgba(2,18,13,.7)}
 <dialog id="dWin"><div class="dlg">
  <h2 id="wTit">Torre concluída!</h2>
  <div class="big" id="wPts">0</div>
+ <div class="note" id="wSeg" hidden></div>
  <div class="brk" id="wBrk"></div>
  <p class="msg" id="wMsg"></p>
  <div class="row"><button type="button" id="bWinRank">Ver ranking</button><button type="button" id="bWinAgain">Jogar de novo</button><button class="pri" type="button" id="bWinNext">Próxima fase</button></div>
@@ -824,7 +825,10 @@ let FT=LS.get('h3d-ft',[3,4,5,6]);if(!Array.isArray(FT)||!FT.length)FT=[3,4,5,6]
 const NF=()=>FT.length,completo=r=>(r.completas||0)>=FT.length;
 const listaFases=()=>FT.length===1?FT[0]+' discos':FT.slice(0,-1).join(', ')+' e '+FT[FT.length-1]+' discos';
 const setFT=f=>{if(Array.isArray(f)&&f.length&&JSON.stringify(f)!==JSON.stringify(FT)){FT=f;LS.set('h3d-ft',f)}};
-const fmtS=s=>s==null||!isFinite(s)?'—':Number(s).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+' s';
+const segs=s=>Number(s).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+' s';
+// Tempos a partir de 1 minuto aparecem em minutos e segundos: 71,4 → "1 min 11,4 s"; 120 → "2 min 0,0 s".
+const fmtS=s=>{if(s==null||!isFinite(s))return '—';s=Math.round(Number(s)*10)/10;const a=Math.abs(s);if(a<60)return segs(s);
+ const m=Math.floor(a/60),r=Math.round((a-m*60)*10)/10;return (s<0?'−':'')+m+' min '+segs(r)};
 const setModal=m=>{if(m!=='tempo'&&m!=='pontos')return;if(m!==MODAL){MODAL=m;LS.set('h3d-modal',m)}};
 const isFinalista=()=>!!(MODO==='campeonato'&&P&&FINAL&&FINAL.status==='aberta'&&FINAL.alunos.includes(P.aluno));
 const finalUsadas=()=>{const r=FINAL&&FINAL.resultado&&FINAL.resultado.find(x=>P&&x.id===P.aluno);return r?r.usadas:0};
@@ -1079,6 +1083,7 @@ function showWin(r,rec){
  $('#wTit').textContent=(r.final?'Grande Final · ':'')+`${r.n} discos concluídos${rec&&!r.final?' · novo recorde!':''}`;
  const pen=Math.round((r.tf-r.tempo)*10)/10;
  $('#wPts').textContent=porTempo()||r.final?fmtS(r.tf):nf(r.pts)+' pts';
+ {const t=porTempo()||r.final;$('#wSeg').hidden=!(t&&r.tf>=60);$('#wSeg').textContent=t?`= ${segs(r.tf)} no total`:''}
  const L=porTempo()||r.final?[['Tempo no relógio',fmtS(r.tempo)],['Penalidades',pen?'+'+fmtS(pen):'nenhuma'],['Tempo final',fmtS(r.tf)],['Movimentos',`${r.mov} (mínimo ${min})`],['Erros de regra',r.err],['Dicas',r.dic],['Desfazer',r.und]]
   :[['Movimentos',`${r.mov} (mínimo ${min})`],['Eficiência',Math.round(Math.min(1,min/r.mov)*100)+'%'],['Tempo',fmt(r.tempo)],['Erros de regra',r.err],['Dicas',r.dic],['Desfazer',r.und],['Reinícios',r.rein]];
  $('#wBrk').innerHTML=L.map(([a,b])=>`<div><span>${a}</span><b>${esc(b)}</b></div>`).join('');
@@ -1755,7 +1760,7 @@ newRound(false);log(`Fase de ${S.n} discos carregada. Mínimo: ${minOf(S.n)} mov
 if(TESTE){
  window.__H3D={Engine,S,click:clickPeg,undo,dica,setFase,newRound,startDemo,stopDemo,reset:pedirReset,
   speed:x=>{SPD=x},discY:()=>gl?discs.slice(1).map((d,i)=>({k:i+1,x:+d.position.x.toFixed(2),y:+d.position.y.toFixed(2)})):[],
-  geo:{PX,baseTop,H},q:()=>Q.length+tweens.length+(shake?1:0),backend:()=>backend,BEST:()=>BEST,modo:()=>MODO,P:()=>P,parseLista,final:f=>{FINAL=f;renderTelao()}};
+  geo:{PX,baseTop,H},fmtS,q:()=>Q.length+tweens.length+(shake?1:0),backend:()=>backend,BEST:()=>BEST,modo:()=>MODO,P:()=>P,parseLista,final:f=>{FINAL=f;renderTelao()}};
 }
 route();renderRank();renderTelao();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!location.search.includes('teste'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));

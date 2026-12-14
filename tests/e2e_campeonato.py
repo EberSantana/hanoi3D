@@ -144,6 +144,8 @@ async def main():
         await aluno.wait_for_function("!document.querySelector('#wMsg').textContent.includes('Registrando')", timeout=15000)
         msg = await aluno.text_content('#wMsg')
         check('modalidade Tempo: vitória registrada como melhor tempo oficial', 'Novo melhor tempo oficial' in msg, msg)
+        fm = await aluno.evaluate("[71.4,59.9,125.05,600].map(v=>window.__H3D.fmtS(v))")
+        check('tempos de 1 minuto ou mais aparecem em minutos e segundos', fm == ['1 min 11,4 s', '59,9 s', '2 min 5,1 s', '10 min 0,0 s'], fm)
         check('diálogo mostra tempo final com penalidades', (await aluno.text_content('#wPts')).endswith(' s') and 'Penalidades' in await aluno.text_content('#wBrk'))
         planilha = json.load(urllib.request.urlopen(BASE + '/planilha'))
         linha = planilha['Tentativas'][1]
