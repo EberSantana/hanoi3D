@@ -905,7 +905,7 @@ function animMove(k,a,b,speed,cb){
  tweenPath(m,[m.position.clone(),V(PX[a],LIFT),V(PX[b],LIFT),V(PX[b],y)],speed,cb);
 }
 let shake=null;const flashes=[];
-function shakeDisc(k){if(gl)shake={m:discs[k],x:discs[k].position.x,t:0}}
+function shakeDisc(k){if(!gl)return;if(shake)shake.m.position.x=shake.x;shake={m:discs[k],x:discs[k].position.x,t:0}}
 function flashPad(p,color,ms=700,op=.6){flashes.push({p,color,until:performance.now()+ms,op})}
 let hover=-1,confetti=[];
 function loop(now){

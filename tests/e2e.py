@@ -141,6 +141,16 @@ async def main():
         check('estado consistente após entrada rápida', not await pg.evaluate(CONSISTENT))
         await pg.evaluate("window.__H3D.speed(60)")
 
+        print('\n[6b] Dois erros seguidos: a tremida de um disco não deixa outro fora do pino')
+        await pg.evaluate("window.__H3D.speed(4)")
+        await pg.evaluate("""async()=>{const h=window.__H3D,w=ms=>new Promise(r=>setTimeout(r,ms)),c=p=>h.click(p);
+         h.setFase(3);await w(300);c(0);c(2);await w(400);c(0);c(1);await w(400);
+         c(0);c(1);await w(140);c(1);c(2);await w(900)}""")
+        await settle(pg)
+        e = await pg.evaluate(CONSISTENT)
+        check('discos voltam ao eixo do pino após dois erros em sequência', not e, e)
+        await pg.evaluate("window.__H3D.speed(60)")
+
         print('\n[7] Fuzz: 1.500 ações aleatórias (teclas, botões, desfazer, dica, Esc) em todas as fases')
         rnd = random.Random(7); fails = []
         for n in [3, 4, 5, 6, 7, 8]:
