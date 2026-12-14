@@ -434,7 +434,7 @@ td.vazio{text-align:center;color:var(--mut);padding:28px}
    <li>Menor tempo final define 1º, 2º e 3º lugar; empate: vence quem ficou à frente na classificatória.</li></ul>
   </article>
   <article><h3>Treino, Campeonato e Aula</h3><ul>
-   <li><b>Treino:</b> jogo livre, com demonstração. Não vale no ranking; o recorde fica neste navegador.</li>
+   <li><b>Treino:</b> jogo livre, com demonstração. Não vale no ranking; o recorde pessoal fica neste navegador.<span id="regTreino"> Cada partida também é registrada de forma anônima na planilha do professor, para pesquisa.</span></li>
    <li><b>Campeonato:</b> escolha 1) a turma, 2) o seu nome e 3) digite o código da turma dado pelo professor. A demonstração fica desligada e cada fase concluída é conferida pelo servidor, movimento a movimento.</li>
    <li><b>Aula:</b> disputa rápida da turma, com o código que o professor mostra no quadro. Não vale no campeonato.</li></ul>
   </article>
@@ -1732,7 +1732,7 @@ function route(){
  $$('.view').forEach(s=>s.classList.toggle('on',s.id===(jogo?'v-jogar':'v-'+v)));
  $('#navJogar').setAttribute('href','#'+MODO);$('.profIco').toggleAttribute('aria-current',v==='professor');$$('.mnav a').forEach(a=>{const on=a.dataset.v===v||(jogo&&a.dataset.v==='jogar');a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  if(jogo)aplicarModo();
- if(v==='regras'){$('#regFases').textContent=listaFases();const t=porTempo();$('#rgTempo').hidden=!t;$('#rgPontos').hidden=t;$('#regModal').textContent=`Modalidade em vigor: ${t?'Tempo (menor tempo final vence)':'Pontos (maior pontuação vence)'}.`}
+ if(v==='regras'){$('#regFases').textContent=listaFases();$('#regTreino').hidden=!(backend==='gas'&&TREINO_REG);const t=porTempo();$('#rgTempo').hidden=!t;$('#rgPontos').hidden=t;$('#regModal').textContent=`Modalidade em vigor: ${t?'Tempo (menor tempo final vence)':'Pontos (maior pontuação vence)'}.`}
  if(v==='placar'){renderPlacar();loadSala()}
  if(v==='ranking'){renderRank();loadRanking()}if(v==='telao'){renderTelao();loadRanking()}
  if(v==='professor'){renderProf();loadRanking();if(senhaProf&&!painelDados)adm('painel').then(r=>{if(r.ok){painelDados=r;renderProf()}}).catch(()=>{})}
