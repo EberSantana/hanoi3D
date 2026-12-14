@@ -10,6 +10,13 @@
 <meta property="og:description" content="IFS Campus Tobias Barreto · Treine em 3D, dispute o campeonato e acompanhe o ranking ao vivo.">
 <meta property="og:url" content="https://ebersantana.github.io/hanoi3D/">
 <meta property="og:type" content="website">
+<meta property="og:image" content="https://ebersantana.github.io/hanoi3D/icons/icon-512.png">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/icon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hanói 3D">
 
 <meta name="claude:search" content="Plataforma de campeonato da Torre de Hanói em 3D: o jogador se identifica, escolhe uma fase de 3 a 9 discos e move os discos coloridos entre três pinos numa cena 3D girável. Mostra cronômetro, movimentos, eficiência, dicas e pontuação, com ranking compartilhado e um modo Telão para projetar a classificação ao vivo. Parecido com um jogo de quebra-cabeça clássico em mesa de madeira, com fundo verde-escuro.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -46,6 +53,10 @@ header{position:sticky;top:0;z-index:30;background:rgba(6,34,26,.92);-webkit-bac
 .mnav a.on svg{color:var(--ok)}
 .who{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 4px 4px 12px;min-height:40px;flex:none}
 .who[hidden]{display:none!important}
+.profIco{display:none;place-items:center;width:44px;height:44px;border-radius:12px;color:var(--mut);flex:none;margin-inline-start:auto}
+.profIco svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.profIco[aria-current]{color:var(--ok);background:rgba(123,224,138,.14)}
+.profIco+.who{margin-inline-start:8px!important}
 .who span{font-weight:600;font-size:13.5px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tag{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:#2b6a55;color:var(--mut)}
 .tag.of{background:var(--ok);color:#06331f}
@@ -58,12 +69,14 @@ header{position:sticky;top:0;z-index:30;background:rgba(6,34,26,.92);-webkit-bac
  .hbar{min-height:56px;padding:6px 14px;gap:10px}
  .logo svg{width:32px;height:32px}.logo b{font-size:18px}
  .who{margin-inline-start:auto;min-height:36px;padding-left:10px}.who span{max-width:110px;font-size:13px}.who .tag{display:none}
- .mnav{position:fixed;z-index:40;left:0;right:0;bottom:0;margin:0;border-radius:0;border:0;border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;background:rgba(6,34,26,.96);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px)}
+ .mnav{position:fixed;z-index:40;left:0;right:0;bottom:0;margin:0;border-radius:0;border:0;border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;background:rgba(6,34,26,.96);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px)}
  .mnav a{flex-direction:column;justify-content:center;gap:3px;padding:4px 0;min-height:52px;font-size:12px;font-weight:600;border-radius:12px;letter-spacing:-.01em}
  .mnav a svg{width:22px;height:22px}
  .mnav a.on{background:transparent;color:var(--ok)}
  .mnav a.on svg{background:rgba(123,224,138,.16);border-radius:999px;padding:3px 12px;width:46px;height:28px;box-sizing:border-box}
  body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+ .mnav a[data-v="professor"]{display:none}
+ .profIco{display:grid}
 }
 </style>
 <header>
@@ -79,6 +92,7 @@ header{position:sticky;top:0;z-index:30;background:rgba(6,34,26,.92);-webkit-bac
    <a href="#regras" data-v="regras"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10l4 4v12H5zM15 4v4h4M8.5 12h7M8.5 16h5"/></svg>Regras</a>
    <a href="#professor" data-v="professor"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>Professor</a>
   </nav>
+  <a class="profIco" href="#professor" aria-label="Área do professor" title="Área do professor"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></a>
   <div class="who" id="whoBox" hidden><span id="whoNome">Modo Treino</span><i class="tag" id="whoTag">Treino</i><button id="btnSair" type="button" hidden>Sair</button></div>
  </div>
 </header>
@@ -357,6 +371,7 @@ td.vazio{text-align:center;color:var(--mut);padding:28px}
 </section>
 
 <style>
+.rules article[hidden],.box-f [hidden]{display:none!important}
 .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
 .rules article{background:var(--card);border-radius:var(--r);padding:18px 20px}
 .rules h3{font-size:20px;margin-bottom:8px}
@@ -364,9 +379,9 @@ td.vazio{text-align:center;color:var(--mut);padding:28px}
 .rules li{margin:4px 0}
 .formula{background:var(--bg2);border-radius:12px;padding:12px;font-size:15px;margin:10px 0}
 .steps{display:grid;gap:6px;margin-top:8px}
-.steps div{display:grid;grid-template-columns:70px minmax(0,1fr) 70px;gap:8px;align-items:center;font-size:14px}
+.steps>div{display:grid;grid-template-columns:70px minmax(0,1fr) 70px;gap:8px;align-items:center;font-size:14px}
 .steps small{font-size:13px;color:var(--mut)}
-.steps .trk{background:var(--bg2);border-radius:99px}.steps span{display:block;height:12px;border-radius:99px;background:var(--ok)}
+.steps .trk{display:block;background:var(--bg2);border-radius:99px}.steps span{display:block;height:12px;border-radius:99px;background:var(--ok)}
 </style>
 <style>
 .btnl{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600}
@@ -388,7 +403,7 @@ td.vazio{text-align:center;color:var(--mut);padding:28px}
 
 <section class="view" id="v-regras">
  <h1 class="sr">Regras do campeonato</h1>
- <div class="top"><h2>Regras do campeonato</h2></div>
+ <div class="top"><div><h2>Regras do campeonato</h2><p class="note" id="regModal"></p></div></div>
  <div class="rules">
   <article><h3>O desafio</h3><ol>
    <li>Leve todos os discos do pino A para o pino C.</li>
@@ -397,16 +412,17 @@ td.vazio{text-align:center;color:var(--mut);padding:28px}
    <li>Com n discos, o mínimo de movimentos é 2ⁿ − 1.</li></ol>
    <div class="steps" id="stepsBars"></div>
   </article>
-  <article><h3>Pontuação por fase</h3>
+  <article id="rgPontos"><h3>Modalidade Pontos</h3><p class="note" style="margin:0 0 4px">Vale a maior pontuação em cada fase.</p>
    <div class="formula">Pontos = (700 × eficiência + 300 × bônus de tempo − penalidades) × (n − 2)</div>
    <ul>
     <li>Eficiência = mínimo ÷ movimentos feitos.</li>
     <li>Bônus de tempo cheio até 1,5 s por movimento mínimo + 5 s.</li>
     <li>Penalidades: dica 40, desfazer 15, erro de regra 10.</li>
-    <li>Fase de 3 discos vale até 1.000 pontos; a de 8 discos, até 6.000.</li>
+    <li>Fase de 3 discos vale até 1.000 pontos; a de 9 discos, até 7.000.</li>
+    <li>Classificação: soma das melhores pontuações de cada fase. Empate: vence o menor tempo somado.</li>
     <li>Rodadas com demonstração não pontuam.</li></ul>
   </article>
-  <article><h3>Modalidade Tempo</h3><ul>
+  <article id="rgTempo"><h3>Modalidade Tempo</h3><ul>
    <li>Vale o <b>menor tempo final</b> em cada fase escolhida pelo professor (agora: <b id="regFases">3, 4, 5 e 6 discos</b>); as demais são fases de honra.</li>
    <li>Tempo final = tempo real + penalidades: <b>+2 s</b> por movimento acima do mínimo, <b>+10 s</b> por dica, <b>+3 s</b> por desfazer, <b>+5 s</b> por erro de regra.</li>
    <li>Classificação: soma dos melhores tempos; só quem completou todas as fases escolhidas disputa o pódio.</li>
@@ -417,11 +433,10 @@ td.vazio{text-align:center;color:var(--mut);padding:28px}
    <li>Todos jogam a mesma fase, em tentativa única ou melhor de 3.</li>
    <li>Menor tempo final define 1º, 2º e 3º lugar; empate: vence quem ficou à frente na classificatória.</li></ul>
   </article>
-  <article><h3>Treino e Campeonato</h3><ul>
-   <li><b>Treino:</b> jogo livre, com demonstração; o recorde fica só neste navegador.</li>
-   <li><b>Campeonato:</b> escolha 1) a turma, 2) o seu nome e 3) digite o código da turma dado pelo professor.</li>
-   <li>No Campeonato a demonstração fica desligada e cada fase concluída é conferida pelo servidor, movimento a movimento.</li>
-   <li>Vale a melhor marca de cada fase; o total soma as seis fases. Empate: vence o menor tempo somado.</li></ul>
+  <article><h3>Treino, Campeonato e Aula</h3><ul>
+   <li><b>Treino:</b> jogo livre, com demonstração. Não vale no ranking; o recorde fica neste navegador.</li>
+   <li><b>Campeonato:</b> escolha 1) a turma, 2) o seu nome e 3) digite o código da turma dado pelo professor. A demonstração fica desligada e cada fase concluída é conferida pelo servidor, movimento a movimento.</li>
+   <li><b>Aula:</b> disputa rápida da turma, com o código que o professor mostra no quadro. Não vale no campeonato.</li></ul>
   </article>
  </div>
 </section>
@@ -506,6 +521,16 @@ td.vazio{text-align:center;color:var(--mut);padding:28px}
 .st i{width:9px;height:9px;border-radius:50%;background:currentColor;opacity:.7}
 .st.on{color:var(--ok)}.st.on i{opacity:1;box-shadow:0 0 0 4px rgba(123,224,138,.18)}
 .st.hot{color:var(--hint)}.st.hot i{opacity:1;box-shadow:0 0 0 4px rgba(255,224,102,.2)}
+.guia .box-h b{color:var(--ok)}
+.passos{list-style:none;margin:0;padding:6px 18px 14px;display:grid;gap:4px}
+.passos li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--ln)}
+.passos li:last-child{border-bottom:0}
+.passos .ck{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:800 13px Sora;background:var(--s2);color:var(--tx2);border:1px solid var(--ln)}
+.passos li.ok .ck{background:var(--ok);color:#06331f;border-color:var(--ok)}
+.passos li.ok .tx b{text-decoration:line-through;text-decoration-color:rgba(255,255,255,.35);color:var(--tx2)}
+.passos .tx small{display:block;color:var(--tx2);font-size:13px}
+.passos li.ok button{display:none}
+.guia-bar{height:6px;background:var(--s2);border-radius:99px;margin:0 18px;overflow:hidden}.guia-bar i{display:block;height:100%;background:var(--ok);border-radius:99px}
 .mods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media(max-width:700px){.mods{grid-template-columns:minmax(0,1fr)}}
 .mod{background:var(--s1);border:1px solid var(--ln);border-radius:14px;padding:16px;display:grid;gap:8px;align-content:start}
@@ -595,6 +620,7 @@ td.vazio{text-align:center;color:var(--mut);padding:28px}
 
    <section class="pane" data-pane="geral">
     <div class="pane-h"><div><h2>Visão geral</h2><p>Situação do campeonato, das turmas e das aulas. Clique em um módulo para gerenciar.</p></div></div>
+    <div class="box guia" id="pfGuia" hidden></div>
     <div class="kpis" id="pfKpis"></div>
     <div class="mods" id="pfMods"></div>
     <div class="box"><div class="box-h"><div><h3>Atalhos</h3><p>Telas para projetar em sala.</p></div></div>
@@ -632,7 +658,7 @@ td.vazio{text-align:center;color:var(--mut);padding:28px}
       <div class="acts"><button type="button" id="fTop8">8 melhores</button><button type="button" id="fTurma2">2 por turma</button><button type="button" class="ghost" id="fLimpar">Limpar</button><button type="button" class="ghost" id="fAtualizar">Atualizar</button></div></div>
      <div class="box-b"><label class="chk sw"><input type="checkbox" id="fTodos">Mostrar também alunos que ainda não jogaram</label>
       <ul class="al fl" id="fLista" style="max-height:380px;margin:0"></ul></div>
-     <div class="box-f"><button type="button" class="danger" id="fCancelar">Cancelar final</button><button type="button" id="fEncerrar">Encerrar e mostrar pódio</button><button type="button" class="pri" id="fAbrir">Abrir Grande Final</button></div>
+     <div class="box-f"><span class="note" id="fDica" style="margin-inline-end:auto;align-self:center"></span><button type="button" class="danger" id="fCancelar">Cancelar final</button><button type="button" id="fEncerrar">Encerrar e mostrar pódio</button><button type="button" class="pri" id="fAbrir">Abrir Grande Final</button></div>
     </div>
    </section>
 
@@ -722,7 +748,7 @@ dialog::backdrop{background:rgba(2,18,13,.7)}
  <div class="row"><button type="button" id="bWinRank">Ver ranking</button><button type="button" id="bWinAgain">Jogar de novo</button><button class="pri" type="button" id="bWinNext">Próxima fase</button></div>
 </div></dialog>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="vendor/three.min.js"></script>
 <script>
 {
 /* =====================================================================
@@ -1229,6 +1255,7 @@ async function loadRanking(){
 async function treinoSubmit(res){
  const base='Treino: não vale no ranking (para valer, jogue na aba Campeonato). Recorde salvo neste navegador.';
  if(backend!=='gas'||!TREINO_REG)return base;
+ if(!navigator.onLine)return 'Sem internet: o treino funciona normalmente, mas esta partida não foi registrada para a pesquisa.';
  const body={acao:'treino',tok:TOK,n:res.n,log:res.log,tempo:res.tempo,err:res.err,dic:res.dic,rein:res.rein,id:cid+'-t-'+res.data};
  if(P){body.turma=P.turma;body.aluno=P.aluno;body.codigo=P.codigo}
  for(let i=0;i<2;i++){try{const r=await gas(body);if(r.ok){if(r.gravado===false)return base;
@@ -1443,6 +1470,16 @@ function renderKpis(){
   ['camp','Campeonato',`Modalidade ${d.config.modalidade==='pontos'?'Pontos':'Tempo'}${d.config.modalidade!=='pontos'?' · fases '+(d.config.fases||[]).join(', '):''}.`,'Ajustar regras',st(ab?'on':'',ab?'Aberto':'Fechado')],
   ['final','Grande Final',fs==='aberta'?`${d.final.alunos.length} finalistas · ${d.final.fase} discos.`:'Escolha os finalistas e abra a final presencial.','Gerenciar final',st(fs==='aberta'?'hot':fs==='encerrada'?'on':'',fsTxt)],
   ['aula','Modo Aula',slAb?`${sl.nome} · código ${sl.cod} · ${sl.placar.length} aluno${sl.placar.length===1?'':'s'}.`:'Disputa rápida em sala, fora do campeonato.',slAb?'Ver aula':'Abrir aula',st(slAb?'hot':'',slAb?'Aula aberta':'Fechada')]];
+ {const fl=k=>{try{return localStorage.getItem(k)==='1'}catch(_){return false}};
+  const P5=[[d.turmas.length>0,'Crie uma turma','Cada turma recebe um código próprio para os alunos entrarem.','turmas','Criar turma'],
+   [nAl>0,'Cadastre os alunos','Cole a lista do SUAP (matrícula e nome) na turma.','turmas','Cadastrar'],
+   [fl('h3d-g-regras'),'Confira as regras','Escolha a modalidade (Tempo ou Pontos) e as fases que valem.','camp','Ver regras'],
+   [fl('h3d-g-senha'),'Troque a senha inicial','Use uma senha só sua antes de divulgar o campeonato.','conta','Trocar senha'],
+   [!!(rows&&rows.length),'Divulgue o código da turma','Passe o código no quadro. O passo fica concluído quando o primeiro aluno terminar uma fase.','turmas','Ver códigos']];
+  const ok=P5.filter(x=>x[0]).length,g=$('#pfGuia'),esc2=fl('h3d-g-ocultar');
+  g.hidden=ok===P5.length||esc2;
+  if(!g.hidden)g.innerHTML=`<div class="box-h"><div><h3>Primeiros passos · <b>${ok} de ${P5.length}</b></h3><p>Siga a ordem para deixar o campeonato pronto para os alunos.</p></div><div class="acts"><button type="button" class="ghost" id="gOcultar">Ocultar</button></div></div><div class="guia-bar"><i style="width:${ok/P5.length*100}%"></i></div><ol class="passos">${P5.map(([f,t,sub,p,btn],i)=>`<li class="${f?'ok':''}"><span class="ck">${f?'✓':i+1}</span><span class="tx"><b>${t}</b><small>${sub}</small></span><button type="button" data-ir="${p}">${btn}</button></li>`).join('')}</ol>`;
+ }
  $('#pfMods').innerHTML=M.map(([p,t,desc,btn,stt])=>`<div class="mod"><h3>${t}</h3>${stt}<p>${esc(desc)}</p><button type="button" data-ir="${p}">${btn}</button></div>`).join('');
  $('#bdTurmas').textContent=d.turmas.length;
  const bd=(id,cls,txt)=>{const e=$(id);e.className='bd '+cls;e.textContent=txt;e.hidden=!txt};
@@ -1464,6 +1501,7 @@ addEventListener('beforeunload',e=>{if(cfgSujo&&senhaProf){e.preventDefault();e.
 $('#pfNav').addEventListener('click',async e=>{const b=e.target.closest('button[data-pane]');if(!b)return;
  if(cfgSujo&&PANE==='camp'&&b.dataset.pane!=='camp'){if(!await ask('Você alterou as regras do campeonato e ainda não salvou. Sair sem salvar?'))return;setCfgSujo(false);if(painelDados)renderProf()}
  pane(b.dataset.pane);scrollTo({top:0})});
+$('#pfGuia').addEventListener('click',e=>{if(e.target.id==='gOcultar'){try{localStorage.setItem('h3d-g-ocultar','1')}catch(_){}$('#pfGuia').hidden=true;return}const b=e.target.closest('[data-ir]');if(b){pane(b.dataset.ir);scrollTo({top:0})}});
 $('#pfMods').addEventListener('click',e=>{const b=e.target.closest('[data-ir]');if(b){pane(b.dataset.ir);scrollTo({top:0})}});
 function filtrarTurmas(){const q=norm($('#tBusca').value||'');$$('#turmasList .tc').forEach(r=>r.hidden=!!q&&!r.dataset.busca.includes(q))}
 $('#tBusca').addEventListener('input',filtrarTurmas);
@@ -1534,16 +1572,25 @@ const fasesMarcadas=()=>$$('#cFases input:checked').map(c=>+c.value);
 function infoFases(){const f=fasesMarcadas(),mov=f.reduce((a,n)=>a+minOf(n),0);$('#cFasesInfo').textContent=f.length?`${f.length} fase${f.length>1?'s':''} · ${mov} movimentos no mínimo · cerca de ${Math.max(1,Math.round(mov*1.2/60))}–${Math.max(2,Math.round(mov*4/60))} min para completar todas`:'Escolha pelo menos uma fase.'}
 $('#cFases').addEventListener('change',infoFases);
 $('#bCfg').onclick=async()=>{const fases=fasesMarcadas();if(!fases.length){profMsg('Escolha pelo menos uma fase.',true);return}
- if(await admAcao('config',{nome:$('#cNome').value.trim(),aberto:$('#cAberto').checked,modalidade:$('#cModal').value,fases,abreviar:$('#cAbrev').checked,treino:$('#cTreino').checked})){setCfgSujo(false);TREINO_REG=$('#cTreino').checked;setModal($('#cModal').value);setFT(fases);loadRanking()}};
+ if(await admAcao('config',{nome:$('#cNome').value.trim(),aberto:$('#cAberto').checked,modalidade:$('#cModal').value,fases,abreviar:$('#cAbrev').checked,treino:$('#cTreino').checked})){setCfgSujo(false);try{localStorage.setItem('h3d-g-regras','1')}catch(_){}TREINO_REG=$('#cTreino').checked;setModal($('#cModal').value);setFT(fases);loadRanking()}};
 let finalSel=new Set(),finalEditado=false;
+function finalBotoes(){
+ const st=painelDados&&painelDados.final&&painelDados.final.status||'nao',n=finalSel.size;
+ const ab=$('#fAbrir'),en=$('#fEncerrar'),ca=$('#fCancelar');
+ ab.textContent=st==='aberta'?'Atualizar finalistas':st==='encerrada'?'Reabrir Grande Final':'Abrir Grande Final';
+ ab.className=st==='aberta'?'':'pri';ab.disabled=n<2;ab.title=n<2?'Selecione pelo menos 2 finalistas':'';
+ en.hidden=st!=='aberta';en.className='pri';
+ ca.hidden=st==='nao';ca.textContent=st==='encerrada'?'Fechar e tirar o pódio do Telão':'Cancelar final';
+ $('#fDica').textContent=st==='aberta'?'A final está ao vivo. Quando todos jogarem, clique em “Encerrar e mostrar pódio”.':st==='encerrada'?'Final encerrada: o pódio está no Telão.':n<2?'Selecione pelo menos 2 finalistas para abrir a final.':`${n} finalistas prontos. Abra a final quando todos estiverem no laboratório.`;
+}
 function renderFinalLista(){
  if(!painelDados)return;
  const T4=porTempo(),all=dataRows();
  const jaNoRank=new Set(all.map(r=>r.id)),extras=$('#fTodos').checked?painelDados.turmas.flatMap(t=>t.alunos.filter(a=>!jaNoRank.has(a.id)).map(a=>({id:a.id,nome:a.nome,turma:t.nome}))):[];
  $('#fLista').innerHTML=(all.length||extras.length)?all.map((r,i)=>`<li><label class="chk" style="flex:1"><input type="checkbox" data-f="${esc(r.id)}"${finalSel.has(r.id)?' checked':''}><span>${T4&&!completo(r)?'—':i+1+'º'} ${esc(r.nome)} <small class="note">· ${esc(r.turma)} · ${T4?(completo(r)?fmtS(r.totalTempo):r.completas+'/'+NF()+' fases'):nf(r.total)+' pts'}</small></span></label></li>`).join('')+extras.map(a=>`<li><label class="chk" style="flex:1"><input type="checkbox" data-f="${esc(a.id)}"${finalSel.has(a.id)?' checked':''}><span>— ${esc(a.nome)} <small class="note">· ${esc(a.turma)} · ainda não jogou</small></span></label></li>`).join(''):'<li>Ainda não há competidores no ranking.</li>';
- $('#fCont').textContent=`${finalSel.size} finalista${finalSel.size===1?'':'s'} selecionado${finalSel.size===1?'':'s'}.`;
+ $('#fCont').textContent=`${finalSel.size} finalista${finalSel.size===1?'':'s'} selecionado${finalSel.size===1?'':'s'}.`;finalBotoes();
 }
-$('#fLista').addEventListener('change',e=>{const c=e.target.closest('input[data-f]');if(!c)return;finalEditado=true;c.checked?finalSel.add(c.dataset.f):finalSel.delete(c.dataset.f);$('#fCont').textContent=`${finalSel.size} finalista${finalSel.size===1?'':'s'} selecionado${finalSel.size===1?'':'s'}.`});
+$('#fLista').addEventListener('change',e=>{const c=e.target.closest('input[data-f]');if(!c)return;finalEditado=true;c.checked?finalSel.add(c.dataset.f):finalSel.delete(c.dataset.f);$('#fCont').textContent=`${finalSel.size} finalista${finalSel.size===1?'':'s'} selecionado${finalSel.size===1?'':'s'}.`;finalBotoes()});
 const elegiveis=()=>dataRows().filter(r=>!porTempo()||completo(r));
 $('#fTop8').onclick=()=>{finalEditado=true;finalSel=new Set(elegiveis().slice(0,8).map(r=>r.id));renderFinalLista();if(!finalSel.size)profMsg('Ninguém completou todas as fases ainda.',true)};
 $('#fTurma2').onclick=()=>{finalEditado=true;const por={};elegiveis().forEach(r=>{(por[r.turma]=por[r.turma]||[]).length<2&&por[r.turma].push(r.id)});finalSel=new Set(Object.values(por).flat());renderFinalLista();if(!finalSel.size)profMsg('Ninguém completou todas as fases ainda.',true)};
@@ -1556,9 +1603,9 @@ async function salvarFinal(status,pergunta){
 }
 $('#fAbrir').onclick=()=>salvarFinal('aberta',`Abrir a Grande Final para ${finalSel.size} finalistas, fase de ${$('#fFase').value} discos? Os finalistas verão o aviso na aba Campeonato.`);
 $('#fEncerrar').onclick=()=>salvarFinal('encerrada','Encerrar a Grande Final? Ninguém mais poderá enviar tempos e o pódio aparecerá no Telão.');
-$('#fCancelar').onclick=()=>salvarFinal('nao','Cancelar a Grande Final? Ela volta a ficar fechada (as tentativas já feitas continuam na planilha).');
+$('#fCancelar').onclick=()=>salvarFinal('nao',painelDados&&painelDados.final&&painelDados.final.status==='encerrada'?'Fechar a Grande Final e tirar o pódio do Telão? Os tempos continuam na planilha.':'Cancelar a Grande Final? Ela volta a ficar fechada (as tentativas já feitas continuam na planilha).');
 $('#bSenha').onclick=async()=>{const s=$('#cSenha').value;if(s.length<6){profMsg('A nova senha precisa ter pelo menos 6 caracteres.',true);return}
- if(await admAcao('config',{novaSenha:s},'Senha alterada.')){senhaProf=s;try{sessionStorage.setItem('h3d-prof',s)}catch(_){}$('#cSenha').value=''}};
+ if(await admAcao('config',{novaSenha:s},'Senha alterada.')){try{localStorage.setItem('h3d-g-senha','1')}catch(_){}senhaProf=s;try{sessionStorage.setItem('h3d-prof',s)}catch(_){}$('#cSenha').value=''}};
 $('#turmasList').addEventListener('click',async e=>{
  const b=e.target.closest('button[data-a]');if(!b)return;
  const card=b.closest('.tc'),id=card.dataset.t,t=painelDados.turmas.find(x=>x.id===id),a=b.dataset.a;
@@ -1678,9 +1725,9 @@ function route(){
  const jogo=v==='treino'||v==='campeonato'||v==='aula';
  if(jogo&&v!==MODO){MODO=v;LS.set('h3d-modo',v);if(S.moves&&!S.done)newRound(false)}
  $$('.view').forEach(s=>s.classList.toggle('on',s.id===(jogo?'v-jogar':'v-'+v)));
- $('#navJogar').setAttribute('href','#'+MODO);$$('.mnav a').forEach(a=>{const on=a.dataset.v===v||(jogo&&a.dataset.v==='jogar');a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ $('#navJogar').setAttribute('href','#'+MODO);$('.profIco').toggleAttribute('aria-current',v==='professor');$$('.mnav a').forEach(a=>{const on=a.dataset.v===v||(jogo&&a.dataset.v==='jogar');a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  if(jogo)aplicarModo();
- if(v==='regras')$('#regFases').textContent=listaFases();
+ if(v==='regras'){$('#regFases').textContent=listaFases();const t=porTempo();$('#rgTempo').hidden=!t;$('#rgPontos').hidden=t;$('#regModal').textContent=`Modalidade em vigor: ${t?'Tempo (menor tempo final vence)':'Pontos (maior pontuação vence)'}.`}
  if(v==='placar'){renderPlacar();loadSala()}
  if(v==='ranking'){renderRank();loadRanking()}if(v==='telao'){renderTelao();loadRanking()}
  if(v==='professor'){renderProf();loadRanking();if(senhaProf&&!painelDados)adm('painel').then(r=>{if(r.ok){painelDados=r;renderProf()}}).catch(()=>{})}
@@ -1711,6 +1758,7 @@ if(TESTE){
   geo:{PX,baseTop,H},q:()=>Q.length+tweens.length+(shake?1:0),backend:()=>backend,BEST:()=>BEST,modo:()=>MODO,P:()=>P,parseLista,final:f=>{FINAL=f;renderTelao()}};
 }
 route();renderRank();renderTelao();
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!location.search.includes('teste'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 if(backend==='gas'){loadRanking();flushFila()}
 }
 </script>

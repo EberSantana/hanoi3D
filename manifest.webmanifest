@@ -1,0 +1,19 @@
+{
+  "name": "Hanói 3D — Campeonato de Torre de Hanói",
+  "short_name": "Hanói 3D",
+  "description": "Treine a Torre de Hanói em 3D, dispute o campeonato e acompanhe o ranking ao vivo. IFS Campus Tobias Barreto.",
+  "lang": "pt-BR",
+  "start_url": "./#treino",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b3a2c",
+  "theme_color": "#06221a",
+  "categories": ["education", "games"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

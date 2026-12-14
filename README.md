@@ -111,7 +111,7 @@ Navegador (GitHub Pages)                    Google Apps Script (Web App)        
 └─────────────────────────┘                └──────────────────────────┘        └──────────────┘
 ```
 
-- **Front-end:** um único `index.html`, sem build, com Three.js r128 via CDN.
+- **Front-end:** um único `index.html`, sem build. O Three.js r128 fica no próprio repositório (`vendor/`), e o site é um **PWA**: pode ser instalado no celular ou computador e o Treino abre mesmo sem internet (`sw.js` guarda o jogo; o servidor do campeonato nunca é guardado em cache).
 - **Motor do jogo (`Engine`):** regras, solução ótima, pontuação e verificação de partidas. O mesmo código roda no navegador e no servidor.
 - **Back-end:** Google Apps Script publicado como Web App, com `LockService` para escrita concorrente e `CacheService` para leitura rápida do ranking.
 
@@ -187,6 +187,10 @@ python3 tests/e2e_treino.py            # treino registrado → Desempenho → ex
 
 ```
 ├── index.html                 # aplicação completa (jogo, campeonato, professor)
+├── sw.js                      # service worker: jogo disponível offline
+├── manifest.webmanifest       # instalação como app (PWA)
+├── icons/                     # ícone do site e do app
+├── vendor/three.min.js        # Three.js r128 (licença MIT em vendor/three.LICENSE)
 ├── apps-script/
 │   ├── Code.template.gs       # fonte do servidor (edite este)
 │   └── Code.gs                # gerado: servidor + motor do jogo
@@ -199,7 +203,8 @@ python3 tests/e2e_treino.py            # treino registrado → Desempenho → ex
 │   ├── gasmock.mjs            # simulação de SpreadsheetApp/CacheService
 │   ├── e2e.py
 │   ├── e2e_aula.py
-│   └── e2e_campeonato.py
+│   ├── e2e_campeonato.py
+│   └── e2e_treino.py
 └── package.json
 ```
 
