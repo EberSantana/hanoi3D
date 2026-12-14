@@ -58,8 +58,8 @@ header{position:sticky;top:0;z-index:30;background:rgba(6,34,26,.92);-webkit-bac
  .hbar{min-height:56px;padding:6px 14px;gap:10px}
  .logo svg{width:32px;height:32px}.logo b{font-size:18px}
  .who{margin-inline-start:auto;min-height:36px;padding-left:10px}.who span{max-width:110px;font-size:13px}.who .tag{display:none}
- .mnav{position:fixed;z-index:40;left:0;right:0;bottom:0;margin:0;border-radius:0;border:0;border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;background:rgba(6,34,26,.96);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px)}
- .mnav a{flex-direction:column;justify-content:center;gap:3px;padding:4px 0;min-height:52px;font-size:11px;font-weight:600;border-radius:12px;letter-spacing:-.01em}
+ .mnav{position:fixed;z-index:40;left:0;right:0;bottom:0;margin:0;border-radius:0;border:0;border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;background:rgba(6,34,26,.96);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px)}
+ .mnav a{flex-direction:column;justify-content:center;gap:3px;padding:4px 0;min-height:52px;font-size:12px;font-weight:600;border-radius:12px;letter-spacing:-.01em}
  .mnav a svg{width:22px;height:22px}
  .mnav a.on{background:transparent;color:var(--ok)}
  .mnav a.on svg{background:rgba(123,224,138,.16);border-radius:999px;padding:3px 12px;width:46px;height:28px;box-sizing:border-box}
@@ -73,8 +73,7 @@ header{position:sticky;top:0;z-index:30;background:rgba(6,34,26,.92);-webkit-bac
    <span><b>Hanói 3D</b><small id="campNome">Campeonato de Torre de Hanói 2027</small></span>
   </a>
   <nav class="mnav" aria-label="Seções">
-   <a href="#treino" data-v="treino"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M12 4v16M6.5 15.5h11M8 11h8"/></svg>Treino</a>
-   <a href="#campeonato" data-v="campeonato"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 21h7M10 17h4v4h-4z"/></svg>Campeonato</a>
+   <a href="#treino" data-v="jogar" id="navJogar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M12 4v16M6.5 15.5h11M8 11h8"/></svg>Jogar</a>
    <a href="#ranking" data-v="ranking"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V12M10 20V5M16 20v-9M22 20H2"/></svg>Ranking</a>
    <a href="#telao" data-v="telao"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Telão</a>
    <a href="#regras" data-v="regras"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10l4 4v12H5zM15 4v4h4M8.5 12h7M8.5 16h5"/></svg>Regras</a>
@@ -87,11 +86,24 @@ header{position:sticky;top:0;z-index:30;background:rgba(6,34,26,.92);-webkit-bac
 <style>
 main{max-width:1280px;margin:auto;padding:16px}
 .view{display:none}.view.on{display:block}
+.sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.seg-l{display:block;font-size:13px;font-weight:600;color:var(--mut);margin:0 0 6px}
+
 .phases{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:12px}
 .ph{text-align:start;padding:10px 12px;background:var(--card);border:2px solid transparent;display:grid;gap:2px;line-height:1.25}
 .ph b{font:700 16px Sora}.ph small{color:var(--mut);font-size:13px}
 .ph.on{border-color:var(--ok);background:var(--card2)}
 .ph .best{color:var(--ok);font-weight:700;font-size:13px}
+@media(max-width:900px){
+ .phases{display:flex;overflow-x:auto;scroll-snap-type:x proximity;gap:8px;margin:0 -16px 10px;padding:2px 16px 6px;scrollbar-width:none}
+ .phases::-webkit-scrollbar{display:none}
+ .ph{flex:0 0 auto;min-width:118px;min-height:56px;padding:8px 12px;scroll-snap-align:start}
+ .ph small{font-size:12px}.ph .best{font-size:12px}
+ #modoTxt{font-size:13px}
+ .logo{min-height:44px;display:flex;align-items:center}
+ #bProfSair{min-height:44px!important}
+ .sw{padding:9px 0;display:inline-flex}
+}
 .play{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;align-items:start}
 @media(max-width:900px){.play{grid-template-columns:minmax(0,1fr)}}
 .stagebox{background:radial-gradient(120% 90% at 50% 10%,#1a6a50 0%,#0b3a2c 60%,#072a20 100%);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;position:relative}
@@ -136,8 +148,9 @@ main{max-width:1280px;margin:auto;padding:16px}
 </style>
 <main>
 <section class="view" id="v-jogar">
+ <h1 class="sr">Jogar Torre de Hanói</h1>
  <div class="modo">
-  <div class="seg" role="tablist" aria-label="Modalidade"><a href="#treino" data-m="treino" role="tab">Treino</a><a href="#campeonato" data-m="campeonato" role="tab">Campeonato</a><a href="#aula" data-m="aula" role="tab">Aula</a></div>
+  <span class="seg-l" id="segL">Como você quer jogar?</span><div class="seg" role="tablist" aria-labelledby="segL"><a href="#treino" data-m="treino" role="tab">Treino</a><a href="#campeonato" data-m="campeonato" role="tab">Campeonato</a><a href="#aula" data-m="aula" role="tab">Aula</a></div>
   <p id="modoTxt">Treino livre: nada é enviado ao ranking.</p>
  </div>
  <div class="aviso" id="semServidor" hidden>O campeonato oficial e a área do professor funcionam no site <a href="https://ebersantana.github.io/hanoi3D/#campeonato" style="color:var(--ok)">ebersantana.github.io/hanoi3D</a>. Aqui você pode treinar à vontade.</div>
@@ -201,9 +214,9 @@ main{max-width:1280px;margin:auto;padding:16px}
 .note{color:var(--mut);font-size:13.5px;margin:0}
 </style>
   <aside class="panel" aria-label="Telemetria da rodada">
-   <div class="pts"><h3 id="kPtsL">Pontuação prevista</h3><b id="kPts">0</b></div>
+   <div class="pts"><h3 id="kPtsL">Pontuação prevista</h3><b id="kPts">—</b></div>
    <div>
-    <div class="pts" style="margin-bottom:6px"><span>Eficiência</span><b id="kEf" style="font-size:20px">100%</b></div>
+    <div class="pts" style="margin-bottom:6px"><span>Eficiência</span><b id="kEf" style="font-size:20px">—</b></div>
     <div class="meter"><i id="mEf"></i></div>
    </div>
    <div class="kpis">
@@ -235,8 +248,24 @@ td.tot{font:800 17px Sora;color:var(--ok)}
 .pos{font:800 16px Sora}
 .src{margin-top:10px}
 td.vazio{text-align:center;color:var(--mut);padding:28px}
+@media(max-width:700px){
+ #v-ranking .scroll{overflow:visible}
+ #v-ranking table,#rkBody{display:block;width:100%}
+ #rkHead{display:none}
+ #rkBody tr{display:grid;grid-template-columns:44px minmax(0,1fr) auto;grid-template-areas:"p n t" "p m t";align-items:center;gap:2px 10px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:8px}
+ #rkBody tr.me{border-color:var(--ok)}
+ #rkBody td{padding:0;border:0;background:none;white-space:normal}
+ #rkBody td.pos{grid-area:p;font:800 18px Sora}
+ #rkBody td:nth-child(2){grid-area:n;font-weight:700;overflow-wrap:anywhere}
+ #rkBody td:nth-child(3){grid-area:m;color:var(--mut);font-size:13px}
+ #rkBody td.tot{grid-area:t;font:800 18px Sora;color:var(--ok)}
+ #rkBody td.n:not(.tot){display:none}
+ #rkBody td.vazio{display:block;grid-column:1/-1}
+ #rkBody tr:has(td.vazio){display:block}
+}
 </style>
 <section class="view" id="v-ranking">
+ <h1 class="sr">Ranking do campeonato</h1>
  <div class="top">
   <div><h2>Classificação geral</h2><p class="note" id="rkSrc">Carregando ranking…</p></div>
   <div class="filters">
@@ -252,7 +281,7 @@ td.vazio{text-align:center;color:var(--mut);padding:28px}
 #v-telao{padding:6px 0 30px}
 .tl-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;margin-bottom:18px}
 .tl-head h2{font-size:clamp(32px,5vw,56px)}
-.live{display:inline-flex;align-items:center;gap:8px;font-weight:700;color:var(--acc)}
+.live{display:inline-flex;align-items:center;gap:8px;font-weight:700;color:#ff8f80}
 .live i{width:12px;height:12px;border-radius:50%;background:var(--acc);animation:pulse 1.2s infinite}
 @keyframes pulse{50%{opacity:.25}}
 .tl-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:18px}
@@ -312,6 +341,7 @@ td.vazio{text-align:center;color:var(--mut);padding:28px}
 .finhead b{font:800 clamp(22px,3vw,32px) Sora;color:var(--hint)}
 </style>
 <section class="view" id="v-telao">
+ <h1 class="sr">Telão do campeonato</h1>
  <div class="tl-head">
   <div><span class="live"><i></i>AO VIVO</span><h2 id="tlTitulo">Campeonato de Torre de Hanói 2027</h2><p class="note" id="tlSub" style="margin:4px 0 0"></p></div>
   <div style="display:flex;flex-wrap:wrap;gap:8px"><a class="btnl" href="#placar">Placar da aula</a><button type="button" id="bFull">Tela cheia</button></div>
@@ -335,6 +365,7 @@ td.vazio{text-align:center;color:var(--mut);padding:28px}
 .formula{background:var(--bg2);border-radius:12px;padding:12px;font-size:15px;margin:10px 0}
 .steps{display:grid;gap:6px;margin-top:8px}
 .steps div{display:grid;grid-template-columns:70px minmax(0,1fr) 70px;gap:8px;align-items:center;font-size:14px}
+.steps small{font-size:13px;color:var(--mut)}
 .steps .trk{background:var(--bg2);border-radius:99px}.steps span{display:block;height:12px;border-radius:99px;background:var(--ok)}
 </style>
 <style>
@@ -346,6 +377,7 @@ td.vazio{text-align:center;color:var(--mut);padding:28px}
 .tl-row.eu{outline:2px solid var(--ok)}
 </style>
 <section class="view" id="v-placar">
+ <h1 class="sr">Placar da aula</h1>
  <div class="tl-head">
   <div><span class="live"><i></i>AO VIVO</span><h2 id="plTit">Placar da aula</h2><p class="note" id="plSub" style="margin:4px 0 0"></p></div>
   <button type="button" id="plFull">Tela cheia</button>
@@ -355,6 +387,7 @@ td.vazio{text-align:center;color:var(--mut);padding:28px}
 </section>
 
 <section class="view" id="v-regras">
+ <h1 class="sr">Regras do campeonato</h1>
  <div class="top"><h2>Regras do campeonato</h2></div>
  <div class="rules">
   <article><h3>O desafio</h3><ol>
@@ -429,6 +462,11 @@ td.vazio{text-align:center;color:var(--mut);padding:28px}
 .box-h .acts{display:flex;flex-wrap:wrap;gap:8px;margin:0;justify-content:flex-end}
 .box-b{padding:18px;display:grid;gap:14px}
 .box-f{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;padding:12px 18px;border-top:1px solid var(--ln);background:var(--s2)}
+.savebar{position:sticky;bottom:0;z-index:6;align-items:center;border-radius:0 0 var(--r) var(--r)}
+.savebar .sujo{margin-inline-end:auto;color:var(--hint);font-weight:700;font-size:14px;display:flex;align-items:center;gap:8px}
+.savebar .sujo::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--hint)}
+.savebar.dirty{box-shadow:0 -8px 24px rgba(0,0,0,.35);border-top-color:var(--hint)}
+@media(max-width:860px){.savebar{bottom:calc(70px + env(safe-area-inset-bottom))}}
 .srow{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:8px 24px;padding:16px 18px;border-bottom:1px solid var(--ln);align-items:center}
 .srow:last-child{border-bottom:0}
 .srow>div:first-child b{display:block;font-weight:600;font-size:14.5px}
@@ -528,6 +566,7 @@ td.vazio{text-align:center;color:var(--mut);padding:28px}
 #dTurma h2{font-size:24px}
 </style>
 <section class="view" id="v-professor">
+ <h1 class="sr">Área do professor</h1>
  <div class="adm-intro" id="admIntro"><h2>Painel do professor</h2><p class="note" id="profSub">Turmas, campeonato, Grande Final e aulas num só lugar.</p></div>
  <form class="adm-login form" id="fLogin">
   <span class="adm-lock"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>
@@ -564,29 +603,29 @@ td.vazio{text-align:center;color:var(--mut);padding:28px}
 
    <section class="pane" data-pane="turmas" hidden>
     <div class="pane-h"><div><h2>Turmas</h2><p>Cada turma tem um código próprio para os alunos entrarem no campeonato.</p></div>
-     <div class="acts"><input class="fld" id="tBusca" type="search" placeholder="Buscar turma ou aluno" style="width:220px"><button type="button" class="pri" id="bNovaTurma"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nova turma</button></div></div>
+     <div class="acts"><input class="fld" id="tBusca" aria-label="Buscar turma ou aluno" type="search" placeholder="Buscar turma ou aluno" style="width:220px"><button type="button" class="pri" id="bNovaTurma"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nova turma</button></div></div>
     <div class="box"><div class="tbl-h"><span>Turma</span><span>Alunos</span><span>Código</span><span style="text-align:end">Ações</span></div><div class="turmas" id="turmasList"></div></div>
    </section>
 
    <section class="pane" data-pane="camp" hidden>
     <div class="pane-h"><div><h2>Campeonato</h2><p>Regras gerais da disputa oficial. As mudanças valem assim que você salvar.</p></div></div>
     <div class="box">
-     <div class="srow"><div><b>Nome do campeonato</b><small>Aparece no topo do site e no Telão.</small></div><input class="fld" id="cNome" maxlength="80"></div>
-     <div class="srow"><div><b>Modalidade</b><small>Como a classificação é calculada.</small></div><select class="fld" id="cModal"><option value="tempo">Tempo: menor tempo final vence</option><option value="pontos">Pontos: maior pontuação vence</option></select></div>
+     <div class="srow"><div><b>Nome do campeonato</b><small>Aparece no topo do site e no Telão.</small></div><input class="fld" id="cNome" aria-label="Nome do campeonato" maxlength="80"></div>
+     <div class="srow"><div><b>Modalidade</b><small>Como a classificação é calculada.</small></div><select class="fld" id="cModal" aria-label="Modalidade"><option value="tempo">Tempo: menor tempo final vence</option><option value="pontos">Pontos: maior pontuação vence</option></select></div>
      <div class="srow"><div><b>Fases que valem</b><small>Na modalidade Tempo, soma o melhor tempo de cada fase marcada. As demais viram fases de honra.</small></div>
       <div style="display:grid;gap:8px"><div id="cFases" class="chips"><label><input type="checkbox" value="3">3 discos</label><label><input type="checkbox" value="4">4 discos</label><label><input type="checkbox" value="5">5 discos</label><label><input type="checkbox" value="6">6 discos</label><label><input type="checkbox" value="7">7 discos</label><label><input type="checkbox" value="8">8 discos</label><label><input type="checkbox" value="9">9 discos</label></div><p class="prev" id="cFasesInfo"></p></div></div>
      <div class="srow"><div><b>Campeonato aberto</b><small>Desligado, o site não aceita novas partidas oficiais.</small></div><label class="sw" aria-label="Campeonato aberto"><input type="checkbox" id="cAberto"></label></div>
      <div class="srow"><div><b>Registrar partidas do treino</b><small>Guarda as partidas do modo Treino na aba Treino da planilha, para pesquisa e acompanhamento. Anônimas, a não ser que o aluno já tenha se identificado no campeonato naquele aparelho. Não entram no ranking.</small></div><label class="sw" aria-label="Registrar partidas do treino"><input type="checkbox" id="cTreino" checked></label></div>
      <div class="srow"><div><b>Nomes abreviados (LGPD)</b><small>No Ranking e no Telão aparece “Ana C. S.” em vez do nome completo.</small></div><label class="sw" aria-label="Nomes abreviados"><input type="checkbox" id="cAbrev"></label></div>
-     <div class="box-f"><button type="button" class="pri" id="bCfg">Salvar alterações</button></div>
+     <div class="box-f savebar" id="cfgBar"><span class="sujo" id="cfgSujo" role="status" hidden>Alterações não salvas</span><button type="button" class="pri" id="bCfg">Salvar alterações</button></div>
     </div>
    </section>
 
    <section class="pane" data-pane="final" hidden>
     <div class="pane-h"><div><h2>Grande Final</h2><p>Disputa presencial entre os melhores da classificatória, acompanhada ao vivo no Telão.</p></div><div class="acts"><span class="tag" id="fStatus">fechada</span></div></div>
     <div class="box">
-     <div class="srow"><div><b>Fase da final</b><small>Todos os finalistas jogam a mesma quantidade de discos.</small></div><select class="fld" id="fFase"><option value="3">3 discos · Aprendiz</option><option value="4">4 discos · Explorador</option><option value="5" selected>5 discos · Estrategista</option><option value="6">6 discos · Especialista</option><option value="7">7 discos · Mestre</option><option value="8">8 discos · Grão-Mestre</option><option value="9">9 discos · Lenda</option></select></div>
-     <div class="srow"><div><b>Tentativas</b><small>Vale o melhor tempo final entre as tentativas.</small></div><select class="fld" id="fTent"><option value="1">Tentativa única</option><option value="2">2 tentativas</option><option value="3">Melhor de 3</option></select></div>
+     <div class="srow"><div><b>Fase da final</b><small>Todos os finalistas jogam a mesma quantidade de discos.</small></div><select class="fld" id="fFase" aria-label="Fase da final"><option value="3">3 discos · Aprendiz</option><option value="4">4 discos · Explorador</option><option value="5" selected>5 discos · Estrategista</option><option value="6">6 discos · Especialista</option><option value="7">7 discos · Mestre</option><option value="8">8 discos · Grão-Mestre</option><option value="9">9 discos · Lenda</option></select></div>
+     <div class="srow"><div><b>Tentativas</b><small>Vale o melhor tempo final entre as tentativas.</small></div><select class="fld" id="fTent" aria-label="Tentativas"><option value="1">Tentativa única</option><option value="2">2 tentativas</option><option value="3">Melhor de 3</option></select></div>
     </div>
     <div class="box">
      <div class="box-h"><div><h3>Finalistas</h3><p class="prev" id="fCont" style="margin:2px 0 0">0 finalistas selecionados.</p></div>
@@ -602,10 +641,10 @@ td.vazio{text-align:center;color:var(--mut);padding:28px}
     <div class="banner" id="aBanner"><span class="prev" id="aInfo">Nenhuma aula aberta.</span><span style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="aPlacar" hidden>Abrir placar no telão</button><button type="button" class="danger" id="aFechar" hidden>Encerrar aula</button></span></div>
     <div class="box">
      <div class="box-h"><div><h3>Nova aula</h3><p>Os alunos entram na aba <b>Aula</b> com o código e escolhem o nome na lista da turma.</p></div></div>
-     <div class="srow"><div><b>Turma</b><small>Sem turma, cada aluno digita o primeiro nome.</small></div><select class="fld" id="aTurma"><option value="">Sem turma (alunos digitam o nome)</option></select></div>
+     <div class="srow"><div><b>Turma</b><small>Sem turma, cada aluno digita o primeiro nome.</small></div><select class="fld" id="aTurma" aria-label="Turma da aula"><option value="">Sem turma (alunos digitam o nome)</option></select></div>
      <div class="srow"><div><b>Desafios</b><small>Marque um ou mais. Com vários, vale a soma dos melhores tempos.</small></div><div style="display:grid;gap:8px"><div id="aFases" class="chips"><label><input type="checkbox" value="3">3 discos</label><label><input type="checkbox" value="4" checked>4 discos</label><label><input type="checkbox" value="5">5 discos</label><label><input type="checkbox" value="6">6 discos</label><label><input type="checkbox" value="7">7 discos</label><label><input type="checkbox" value="8">8 discos</label><label><input type="checkbox" value="9">9 discos</label></div><p class="prev" id="aFasesInfo"></p></div></div>
      <div class="srow"><div><b>Liberar em sequência</b><small>O aluno só abre o próximo desafio depois de concluir o anterior.</small></div><label class="sw" aria-label="Liberar desafios em sequência"><input type="checkbox" id="aSeq" checked></label></div>
-     <div class="srow"><div><b>Nome da aula</b><small>Opcional. Aparece no placar.</small></div><input class="fld" id="aNome" maxlength="60" placeholder="ex.: Lógica · aula 12"></div>
+     <div class="srow"><div><b>Nome da aula</b><small>Opcional. Aparece no placar.</small></div><input class="fld" id="aNome" aria-label="Nome da aula" maxlength="60" placeholder="ex.: Lógica · aula 12"></div>
      <div class="box-f"><button type="button" class="pri" id="aAbrir">Abrir aula</button></div>
     </div>
    </section>
@@ -634,7 +673,7 @@ td.vazio{text-align:center;color:var(--mut);padding:28px}
     <div class="pane-h"><div><h2>Configurações</h2><p>Exportação de dados e segurança do painel.</p></div></div>
     <div class="box">
      <div class="srow"><div><b>Exportar ranking</b><small>Classificação oficial atual, para Excel ou Google Planilhas.</small></div><div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" id="bCsv">Baixar CSV</button><button type="button" id="bCsvCopy">Copiar para colar</button></div></div>
-     <div class="srow"><div><b>Trocar senha</b><small>Mínimo de 6 caracteres. Troque a senha inicial antes do campeonato.</small></div><div style="display:flex;flex-wrap:wrap;gap:8px"><input class="fld" id="cSenha" type="password" autocomplete="new-password" minlength="6" style="flex:1;min-width:180px"><button type="button" id="bSenha">Trocar senha</button></div></div>
+     <div class="srow"><div><b>Trocar senha</b><small>Mínimo de 6 caracteres. Troque a senha inicial antes do campeonato.</small></div><div style="display:flex;flex-wrap:wrap;gap:8px"><input class="fld" id="cSenha" aria-label="Nova senha" type="password" autocomplete="new-password" minlength="6" style="flex:1;min-width:180px"><button type="button" id="bSenha">Trocar senha</button></div></div>
     </div>
    </section>
   </div>
@@ -1034,9 +1073,9 @@ function log(t,cls){const li=document.createElement('li');if(cls)li.className=cl
 function updUI(){
  const min=minOf(S.n),ef=S.moves?Math.min(1,min/S.moves):1;
  $('#hMov').textContent=`${S.moves} / ${min}`;$('#kMin').textContent=min;$('#kErr').textContent=S.err;$('#kDica').textContent=S.dic;$('#kUndo').textContent=S.und;$('#kRein').textContent=S.rein;
- $('#kEf').textContent=Math.round(ef*100)+'%';$('#mEf').style.width=ef*100+'%';$('#mEf').style.background=ef>.8?'var(--ok)':ef>.5?'var(--hint)':'var(--acc)';
+ const comecou=S.moves>0||S.done;$('#kEf').textContent=comecou?Math.round(ef*100)+'%':'—';$('#mEf').style.width=(comecou?ef*100:0)+'%';$('#mEf').style.background=ef>.8?'var(--ok)':ef>.5?'var(--hint)':'var(--acc)';
  $('#kPtsL').textContent=porTempo()?'Tempo final previsto':'Pontuação prevista';
- $('#kPts').textContent=S.demo?'—':porTempo()?fmtS(Engine.tempoFinal(S.n,S.moves,elapsed(),S.err,S.dic,S.und)):nf(Engine.pts(S.n,Math.max(S.moves,min),elapsed(),S.err,S.dic,S.und));
+ $('#kPts').textContent=S.demo||!comecou?'—':porTempo()?fmtS(Engine.tempoFinal(S.n,S.moves,elapsed(),S.err,S.dic,S.und)):nf(Engine.pts(S.n,Math.max(S.moves,min),elapsed(),S.err,S.dic,S.und));
  {const b=bestDe(S.n);$('#kBest').textContent=b?(porTempo()?fmtS(b.tf):nf(b.pts)):'—';$('#kBestL').textContent=MODO==='campeonato'?'Recorde oficial':'Recorde pessoal'}
  $$('#pegbtns button').forEach((b,i)=>{b.classList.toggle('sel',i===S.sel);b.classList.toggle('ok',S.sel>=0&&i!==S.sel&&Engine.valid(S.pegs,S.sel,i));b.setAttribute('aria-pressed',i===S.sel)});
  $('#bUndo').disabled=S.done||S.demo||!S.hist.length;$('#bDica').disabled=S.done||S.demo;
@@ -1049,6 +1088,7 @@ function renderPhases(){
   const sub=`${NOMES[n]} · `+(fin&&n===FINAL.fase?'Grande Final':emAula()&&aulaFases().includes(n)?(liberada(n)?'desafio da aula':`bloqueado · conclua ${aulaFases()[aulaFases().indexOf(n)-1]} discos`):honra(n)?'fase de honra':`mín ${minOf(n)}`);
   return `<button type="button" class="ph${n===S.n?' on':''}" data-n="${n}" aria-pressed="${n===S.n}"${off?' disabled':''}><b>${n} discos</b><small>${sub}</small><span class="best">${b?(porTempo()?'Melhor '+fmtS(b.tf):'Recorde '+nf(b.pts)+' pts'):'<span class="nj">Não jogado</span>'}</span></button>`}).join('');
 }
+new MutationObserver(()=>{const o=$('#phases .ph.on');if(o&&matchMedia('(max-width:900px)').matches)o.scrollIntoView({block:'nearest',inline:'center'})}).observe($('#phases'),{childList:true});
 $('#phases').addEventListener('click',e=>{const b=e.target.closest('.ph');if(b)pedirFase(+b.dataset.n)});
 $('#pegbtns').addEventListener('click',e=>{const b=e.target.closest('button');if(b)clickPeg(+b.dataset.p)});
 async function pedirReset(){
@@ -1366,8 +1406,8 @@ function renderProf(){
  if(local){$('#profSub').textContent='A área do professor funciona no site ebersantana.github.io/hanoi3D.';return}
  if(!senhaProf||!painelDados)return;
  const d=painelDados,abertos=new Set($$('.tc details[open]').map(x=>x.closest('.tc').dataset.t));
- $('#cNome').value=d.config.nome;$('#cAberto').checked=!!d.config.aberto;$('#cModal').value=d.config.modalidade||'tempo';$('#cAbrev').checked=!!d.config.abreviar;$('#cTreino').checked=d.config.treino!==false;renderAula();
- if(d.config.fases){setFT(d.config.fases);$$('#cFases input').forEach(c=>c.checked=d.config.fases.includes(+c.value));infoFases()}
+ if(!cfgSujo){$('#cNome').value=d.config.nome;$('#cAberto').checked=!!d.config.aberto;$('#cModal').value=d.config.modalidade||'tempo';$('#cAbrev').checked=!!d.config.abreviar;$('#cTreino').checked=d.config.treino!==false}renderAula();
+ if(d.config.fases){setFT(d.config.fases);if(!cfgSujo){$$('#cFases input').forEach(c=>c.checked=d.config.fases.includes(+c.value));infoFases()}}
  if(d.final){if(!finalEditado){finalSel=new Set(d.final.alunos);$('#fFase').value=String(d.final.fase);$('#fTent').value=String(Math.min(3,d.final.tentativas))}const st={nao:'fechada',aberta:'ABERTA',encerrada:'encerrada'}[d.final.status];$('#fStatus').textContent=st;$('#fStatus').classList.toggle('of',d.final.status==='aberta')}
  renderFinalLista();
  $('#turmasList').innerHTML=d.turmas.length?d.turmas.map(t=>`<div class="tc" data-t="${esc(t.id)}" data-busca="${esc(norm(t.nome+' '+t.alunos.map(a=>a.nome).join(' ')))}">
@@ -1416,7 +1456,14 @@ function pane(p){
  $$('#pfNav button').forEach(b=>{const on=b.dataset.pane===p;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
 }
 pane(PANE);
-$('#pfNav').addEventListener('click',e=>{const b=e.target.closest('button[data-pane]');if(b){pane(b.dataset.pane);scrollTo({top:0})}});
+var cfgSujo=false;
+function setCfgSujo(v){cfgSujo=v;$('#cfgSujo').hidden=!v;$('#cfgBar').classList.toggle('dirty',v)}
+$('.pane[data-pane="camp"]').addEventListener('input',e=>{if(e.target.closest('.box'))setCfgSujo(true)});
+$('.pane[data-pane="camp"]').addEventListener('change',e=>{if(e.target.closest('.box'))setCfgSujo(true)});
+addEventListener('beforeunload',e=>{if(cfgSujo&&senhaProf){e.preventDefault();e.returnValue=''}});
+$('#pfNav').addEventListener('click',async e=>{const b=e.target.closest('button[data-pane]');if(!b)return;
+ if(cfgSujo&&PANE==='camp'&&b.dataset.pane!=='camp'){if(!await ask('Você alterou as regras do campeonato e ainda não salvou. Sair sem salvar?'))return;setCfgSujo(false);if(painelDados)renderProf()}
+ pane(b.dataset.pane);scrollTo({top:0})});
 $('#pfMods').addEventListener('click',e=>{const b=e.target.closest('[data-ir]');if(b){pane(b.dataset.ir);scrollTo({top:0})}});
 function filtrarTurmas(){const q=norm($('#tBusca').value||'');$$('#turmasList .tc').forEach(r=>r.hidden=!!q&&!r.dataset.busca.includes(q))}
 $('#tBusca').addEventListener('input',filtrarTurmas);
@@ -1487,7 +1534,7 @@ const fasesMarcadas=()=>$$('#cFases input:checked').map(c=>+c.value);
 function infoFases(){const f=fasesMarcadas(),mov=f.reduce((a,n)=>a+minOf(n),0);$('#cFasesInfo').textContent=f.length?`${f.length} fase${f.length>1?'s':''} · ${mov} movimentos no mínimo · cerca de ${Math.max(1,Math.round(mov*1.2/60))}–${Math.max(2,Math.round(mov*4/60))} min para completar todas`:'Escolha pelo menos uma fase.'}
 $('#cFases').addEventListener('change',infoFases);
 $('#bCfg').onclick=async()=>{const fases=fasesMarcadas();if(!fases.length){profMsg('Escolha pelo menos uma fase.',true);return}
- if(await admAcao('config',{nome:$('#cNome').value.trim(),aberto:$('#cAberto').checked,modalidade:$('#cModal').value,fases,abreviar:$('#cAbrev').checked,treino:$('#cTreino').checked})){TREINO_REG=$('#cTreino').checked;setModal($('#cModal').value);setFT(fases);loadRanking()}};
+ if(await admAcao('config',{nome:$('#cNome').value.trim(),aberto:$('#cAberto').checked,modalidade:$('#cModal').value,fases,abreviar:$('#cAbrev').checked,treino:$('#cTreino').checked})){setCfgSujo(false);TREINO_REG=$('#cTreino').checked;setModal($('#cModal').value);setFT(fases);loadRanking()}};
 let finalSel=new Set(),finalEditado=false;
 function renderFinalLista(){
  if(!painelDados)return;
@@ -1631,7 +1678,7 @@ function route(){
  const jogo=v==='treino'||v==='campeonato'||v==='aula';
  if(jogo&&v!==MODO){MODO=v;LS.set('h3d-modo',v);if(S.moves&&!S.done)newRound(false)}
  $$('.view').forEach(s=>s.classList.toggle('on',s.id===(jogo?'v-jogar':'v-'+v)));
- $$('.mnav a').forEach(a=>{const on=a.dataset.v===v;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ $('#navJogar').setAttribute('href','#'+MODO);$$('.mnav a').forEach(a=>{const on=a.dataset.v===v||(jogo&&a.dataset.v==='jogar');a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  if(jogo)aplicarModo();
  if(v==='regras')$('#regFases').textContent=listaFases();
  if(v==='placar'){renderPlacar();loadSala()}
@@ -1651,7 +1698,7 @@ setInterval(()=>{if(backend==='gas'&&location.hash==='#professor'&&painelDados&&
 setInterval(()=>{const v=location.hash.slice(1);if(backend==='gas'&&FINAL&&FINAL.status==='aberta'&&!document.hidden&&(v==='telao'||v==='campeonato'))loadRanking()},5000);
 setInterval(()=>{const v=location.hash.slice(1);if(backend==='gas'&&!document.hidden&&v==='campeonato'&&P&&!S.running)loadRanking()},30000);
 
-$('#stepsBars').innerHTML=FASES.map(n=>`<div><b>${n} discos</b><div class="trk"><span style="width:${Math.max(2,minOf(n)/255*100)}%"></span></div><small>${minOf(n)} mov.</small></div>`).join('');
+$('#stepsBars').innerHTML=FASES.map(n=>`<div><b>${n} discos</b><div class="trk"><span style="width:${Math.max(2,minOf(n)/minOf(9)*100)}%"></span></div><small>${minOf(n)} mov.</small></div>`).join('');
 
 /* ---------- início ---------- */
 if(hasGL){try{setupGL();buildDiscs()}catch(e){gl=false;const l=$('#loading');if(l)l.textContent='Seu navegador não conseguiu abrir a cena 3D. Use os botões A, B e C.'}}
