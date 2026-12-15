@@ -374,12 +374,13 @@ td.vazio{text-align:center;color:var(--mut);padding:28px}
 .rules article[hidden],.box-f [hidden]{display:none!important}
 .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
 .rules article{background:var(--card);border-radius:var(--r);padding:18px 20px}
-.rules .sobre{grid-column:1/-1;background:linear-gradient(135deg,rgba(255,176,58,.14),rgba(123,224,138,.08)),var(--card);border:1px solid rgba(255,176,58,.35)}
-.sobre p{margin:.2em 0 .8em;max-width:90ch;line-height:1.6}
+.rules .sobre{grid-column:1/-1}
+.sobre-g{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:8px 32px}
+@media(max-width:760px){.sobre-g{grid-template-columns:minmax(0,1fr)}}
+.sobre-t{margin:0 0 4px;font-weight:700;color:var(--mut);font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+.sobre-g ul+.sobre-t{margin-top:12px}
 .sobre a{color:var(--ok);text-underline-offset:3px}
-.sobre .fontes{font-size:14px;color:var(--mut)}
-.sobre details.fontes summary{cursor:pointer;min-height:32px;display:flex;align-items:center;font-weight:600}
-.sobre details.fontes ol{margin:.3em 0 0;padding-left:1.3em;display:grid;gap:4px}
+.sobre .fontes{margin:0;font-size:14px;line-height:1.9}.sobre .fontes a{white-space:nowrap}
 .rules h3{font-size:20px;margin-bottom:8px}
 .rules ol,.rules ul{padding-inline-start:20px;margin:0}
 .rules li{margin:4px 0}
@@ -413,17 +414,23 @@ td.vazio{text-align:center;color:var(--mut);padding:28px}
  <div class="rules">
   <article class="sobre" id="sobre">
    <h3>Sobre · Origem e lenda</h3>
-   <p>O quebra-cabeça foi criado e comercializado em <b>1883</b> pelo matemático francês <b>Édouard Lucas</b>. Ele se inspirou na lenda da “Torre de Brama”, na qual monges moveriam <b>64 discos de ouro</b> entre três hastes, e o mundo acabaria quando terminassem. A 1 movimento por segundo, isso levaria cerca de <b>585 bilhões de anos</b> (2<sup>64</sup> − 1 movimentos).</p>
-   <p>Hoje o jogo também é usado em testes de planejamento e memória de trabalho, e está presente em acervos e centros de ciência no Brasil, como o Centro de Ciências de Araraquara.</p>
-   <p class="fontes">Saiba mais: <a href="https://pt.wikipedia.org/wiki/Torre_de_Han%C3%B3i" target="_blank" rel="noopener">Torre de Hanói – Wikipédia</a> · <a href="https://clubes.obmep.org.br/blog/torre-de-hanoi/" target="_blank" rel="noopener">Jogo: Torre de Hanói – Clubes de Matemática da OBMEP</a></p>
-   <details class="fontes"><summary>Fontes</summary><ol>
-    <li><a href="https://www.youtube.com/watch?v=CLouA-TA6nc" target="_blank" rel="noopener">Vídeo no YouTube sobre a Torre de Hanói</a></li>
-    <li><a href="https://www.protagonismodigital.sed.ms.gov.br/roteiro-de-estudo/construindo-uma-torre-de-hanoi-56377" target="_blank" rel="noopener">Construindo uma Torre de Hanói – Protagonismo Digital (SED/MS)</a></li>
-    <li><a href="https://clubes.obmep.org.br/blog/torre-de-hanoi/" target="_blank" rel="noopener">Clubes de Matemática da OBMEP</a></li>
-    <li><a href="https://pt.wikipedia.org/wiki/Torre_de_Han%C3%B3i" target="_blank" rel="noopener">Wikipédia</a></li>
-    <li><a href="https://pbc.uem.br/kit/topicos-especiais/torre-de-hanoi.pdf" target="_blank" rel="noopener">Torre de Hanói – UEM (PDF)</a></li>
-    <li><a href="https://www.instagram.com/reel/DRkG27aiWhh/" target="_blank" rel="noopener">Reel no Instagram</a></li>
-   </ol></details>
+   <div class="sobre-g">
+    <ul>
+     <li>Criado e comercializado em <b>1883</b> pelo matemático francês <b>Édouard Lucas</b>.</li>
+     <li>Inspirado na lenda da <b>“Torre de Brama”</b>: monges moveriam <b>64 discos de ouro</b> entre três hastes, e o mundo acabaria quando terminassem.</li>
+     <li>A 1 movimento por segundo, seriam 2<sup>64</sup> − 1 movimentos: cerca de <b>585 bilhões de anos</b>.</li>
+     <li>Hoje é usado em testes de <b>planejamento</b> e <b>memória de trabalho</b>, e está em acervos e centros de ciência no Brasil, como o Centro de Ciências de Araraquara.</li>
+    </ul>
+    <div>
+     <p class="sobre-t">Saiba mais</p>
+     <ul>
+      <li><a href="https://pt.wikipedia.org/wiki/Torre_de_Han%C3%B3i" target="_blank" rel="noopener">Torre de Hanói – Wikipédia</a></li>
+      <li><a href="https://clubes.obmep.org.br/blog/torre-de-hanoi/" target="_blank" rel="noopener">Jogo: Torre de Hanói – Clubes de Matemática da OBMEP</a></li>
+     </ul>
+     <p class="sobre-t">Fontes</p>
+     <p class="fontes"><a href="https://www.youtube.com/watch?v=CLouA-TA6nc" target="_blank" rel="noopener">[1] YouTube</a> · <a href="https://www.protagonismodigital.sed.ms.gov.br/roteiro-de-estudo/construindo-uma-torre-de-hanoi-56377" target="_blank" rel="noopener">[2] Protagonismo Digital (SED/MS)</a> · <a href="https://clubes.obmep.org.br/blog/torre-de-hanoi/" target="_blank" rel="noopener">[3] OBMEP</a> · <a href="https://pt.wikipedia.org/wiki/Torre_de_Han%C3%B3i" target="_blank" rel="noopener">[4] Wikipédia</a> · <a href="https://pbc.uem.br/kit/topicos-especiais/torre-de-hanoi.pdf" target="_blank" rel="noopener">[5] UEM (PDF)</a> · <a href="https://www.instagram.com/reel/DRkG27aiWhh/" target="_blank" rel="noopener">[6] Instagram</a></p>
+    </div>
+   </div>
   </article>
   <article><h3>O desafio</h3><ol>
    <li>Leve todos os discos do pino A para o pino C.</li>
